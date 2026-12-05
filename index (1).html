@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Lab · ฝึกเขียนภาษา C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, modern study tool. IDEA: a course outline beside a code workbench.
+   PICTURE: the live editor, syntax-coloured, with test results under it.
+   COLOUR and TYPE: grey ground, white cards, one blue; green/orange only for pass/fail, always with an icon. IBM Plex Sans Thai + JetBrains Mono.
+   LAYOUT: sticky top bar, outline left, problem | editor+results; phones get tabs and a bottom action bar. */
+:root{color-scheme:light dark;--bg:light-dark(#F5F6F8,#0E1116);--card:light-dark(#fff,#161B22);--ink:light-dark(#0F172A,#E6EAF0);--mute:light-dark(#5B6577,#9AA4B2);--line:light-dark(#E4E7EC,#262D38);--soft:light-dark(#F1F5F9,#1D2430);--code:light-dark(#FBFCFD,#12171E);--ac:light-dark(#1D4ED8,#7AA2FF);--acs:light-dark(#EEF2FF,#1A2442);--acink:light-dark(#fff,#0E1116);--ok:light-dark(#15803D,#4ADE80);--no:light-dark(#C2410C,#FB923C);--nos:light-dark(#FFF4ED,#2E1B10);--noink:light-dark(#9A3412,#FDBA74);--tk:light-dark(#1D4ED8,#7AA2FF);--ts:light-dark(#B45309,#F5B66B);--tn:light-dark(#0F766E,#5EEAD4);--tp:light-dark(#9333EA,#D49BFF);--tc:light-dark(#7C8698,#6B7585);--sans:"IBM Plex Sans Thai",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+code,pre,.mono{font-family:var(--mono)}pre{margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.btn{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.warn{border-color:var(--no);color:var(--no)}
+.go{min-height:46px;padding:0 22px;border:0;border-radius:10px;background:var(--ac);color:var(--acink);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.go:disabled{opacity:.6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-tab="prob">
+
+<style>
+.top{position:sticky;top:0;z-index:20;height:64px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--ac);color:var(--acink);display:grid;place-items:center;font:600 15px var(--mono);flex:none}
+.brand b{font-size:17px}.brand span{color:var(--mute);font-size:14px}
+.picker{display:none;align-items:center;gap:6px;min-height:48px;padding:0 6px;border:0;background:transparent;border-radius:10px;text-align:left}
+.picker small{display:block;font-size:12px;color:var(--mute);line-height:1.3}.picker strong{display:block;font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.prog{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);white-space:nowrap}
+.prog b{color:var(--ink)}
+.pbar{width:160px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--ac);transition:width .4s}
+@media(max-width:899px){.top{padding:0 10px 0 4px}.brand{display:none}.picker{display:flex}.pbar{display:none}.prog{background:var(--soft);padding:5px 10px;border-radius:99px;font-size:13px}}
+</style>
+<header class="top">
+  <div class="brand"><div class="logo">C</div><b>C Lab</b><span>ฝึกเขียนภาษา C · Lab Week 1–2</span></div>
+  <button class="picker" id="picker" type="button" aria-label="เลือกข้อ"><span><small id="mcrumb"></small><strong id="mtitle"></strong></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div class="prog"><span>ผ่านแล้ว <b id="pc">0</b>/<span id="pt">0</span></span><div class="pbar"><i id="pbar"></i></div></div>
+</header>
+
+<style>
+.shell{display:flex;align-items:flex-start}
+.side{flex:0 0 300px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;background:var(--card);border-right:1px solid var(--line);padding:16px 12px 24px 14px}
+.side h2{margin:0 0 8px 10px;font-size:13px;color:var(--mute);font-weight:600}
+.gh{width:100%;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:0;background:transparent;border-radius:8px;font-weight:600;font-size:14px;text-align:left}
+.gh svg{flex:none;transition:transform .2s;color:var(--mute)}.gh[aria-expanded=true] svg{transform:rotate(90deg)}
+.gh .cnt{margin-left:auto;font-size:13px;color:var(--mute)}.gh .cnt.full{color:var(--ok)}
+.gl{display:flex;flex-direction:column;gap:2px;margin:2px 0 10px}
+.it{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-size:14px;text-align:left;width:100%}
+.it:hover{background:var(--soft)}.it[aria-current=true]{background:var(--acs);font-weight:600}
+.it .no{width:22px;flex:none;color:var(--mute);font:13px var(--mono)}.it .tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{flex:none;width:18px;height:18px}
+.scrim{display:none}
+@media(max-width:899px){.side{position:fixed;z-index:40;top:0;left:0;bottom:0;height:auto;width:min(86vw,340px);transform:translateX(-102%);transition:transform .25s ease}body.nav .side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.18)}body.nav .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(15,23,42,.4)}}
+</style>
+<div class="shell">
+  <aside class="side" id="side" aria-label="รายการโจทย์"><h2>รายการโจทย์</h2><nav id="nav"></nav></aside>
+  <div class="scrim" id="scrim"></div>
+
+<style>
+.main{flex:999 1 560px;padding:24px 28px 48px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px;max-width:1240px}
+.crumb{font-size:14px;color:var(--mute)}.head h1{margin:2px 0 0;font-size:30px;line-height:1.2}
+.nb{display:flex;gap:8px}
+.mtabs{display:none}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:1240px;align-items:start}
+@media(min-width:1180px){.cols{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}.prob{position:sticky;top:88px}}
+.work{display:flex;flex-direction:column;gap:20px}
+@media(max-width:899px){
+  .main{padding:0 0 110px}.head{display:none}
+  .mtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px 10px 10px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:64px;z-index:10}
+  .mtabs button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px}
+  .mtabs button[aria-selected=true]{background:var(--acs);color:var(--ac);font-weight:600}
+  .cols{gap:0;padding:12px 10px}.work{gap:0}
+  [data-pane]{display:none}
+  body[data-tab=prob] [data-pane=prob],body[data-tab=code] [data-pane=code],body[data-tab=res] [data-pane=res]{display:block}
+}
+.badge{font-size:12px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--soft);color:var(--mute)}
+.badge.ok{color:var(--ok)}.badge.no{background:var(--nos);color:var(--noink)}
+</style>
+  <main class="main">
+    <div id="exview">
+      <div class="head">
+        <div><div class="crumb" id="crumb"></div><h1 id="title"></h1></div>
+        <div class="nb"><button class="btn" id="prev" type="button"></button><button class="btn" id="next" type="button"></button></div>
+      </div>
+      <div class="mtabs" role="tablist" aria-label="มุมมอง">
+        <button type="button" role="tab" data-t="prob">โจทย์</button>
+        <button type="button" role="tab" data-t="code">โค้ด</button>
+        <button type="button" role="tab" data-t="res">ผลตรวจ <span class="badge" id="mbadge" hidden></span></button>
+      </div>
+      <div class="cols">
+
+<style>
+.ptabs{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--line)}
+.ptabs button{min-height:40px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-size:14px}
+.ptabs button[aria-selected=true]{background:var(--acs);color:var(--ac);font-weight:600}
+.pbody{padding:20px 22px 24px}
+.desc{margin:0 0 14px}.desc small{color:var(--mute);font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.tag{font:12px var(--mono);padding:4px 8px;border-radius:6px;background:var(--soft);color:var(--mute)}
+.pbody h3{margin:0 0 10px;font-size:15px}
+.io{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.io .r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.io .r+.r{border-top:1px solid var(--line)}
+.io .r>*{padding:10px 14px}.io .r>*+*{border-left:1px solid var(--line)}
+.io .h{background:var(--soft);font-size:12px;font-weight:600;color:var(--mute)}.io .h>*{padding:8px 14px}
+.io pre{font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.io.one .r{grid-template-columns:minmax(0,1fr)}
+.note{margin:14px 0 0;font-size:13px;color:var(--mute)}
+.solgate{padding:18px;border:1px dashed var(--line);border-radius:10px;text-align:center;color:var(--mute)}
+.solgate p{margin:0 0 12px}
+.solcode{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13.5px;line-height:1.6;overflow-x:auto;margin-bottom:12px}
+</style>
+        <section class="card prob" data-pane="prob">
+          <div class="ptabs" role="tablist" aria-label="รายละเอียดโจทย์">
+            <button type="button" role="tab" data-p="desc" aria-selected="true">โจทย์</button>
+            <button type="button" role="tab" data-p="hint" aria-selected="false">คำใบ้</button>
+            <button type="button" role="tab" data-p="sol" aria-selected="false">เฉลย</button>
+          </div>
+          <div class="pbody">
+            <div data-pp="desc">
+              <p class="desc" id="desc"></p>
+              <div class="tags" id="tags"></div>
+              <h3>ตัวอย่าง</h3>
+              <div class="io" id="io"></div>
+              <p class="note" id="iocount"></p>
+            </div>
+            <div data-pp="hint" hidden><p class="desc" id="hint"></p></div>
+            <div data-pp="sol" hidden>
+              <div class="solgate" id="solgate"><p>ลองทำเองก่อน ติดตรงไหนค่อยเปิดดู</p><button class="btn" id="showsol" type="button">แสดงเฉลย</button></div>
+              <div id="solbox" hidden><pre class="solcode" id="solcode"></pre><p class="desc" id="explain"></p><button class="btn" id="usesol" type="button"></button></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="work">
+<style>
+.etb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--line)}
+.etb .fn{font:600 13px var(--mono);color:var(--mute)}.etb div{display:flex;gap:6px}
+.etb .btn{min-height:36px;font-size:13px;padding:0 12px}
+.ed{display:flex;background:var(--code);height:clamp(320px,50vh,560px);position:relative}
+.gut{flex:none;width:50px;padding:12px 12px 12px 0;text-align:right;color:var(--tc);overflow:hidden;user-select:none;border-right:1px solid var(--line)}
+.gut div{height:24px}.gut .e{color:#fff;background:var(--no);border-radius:0 4px 4px 0}
+.ew{flex:1;position:relative;overflow:hidden}
+.et,.hl{font:15px/24px var(--mono);tab-size:4;padding:12px 14px;margin:0;white-space:pre;letter-spacing:0;word-spacing:0}
+.hl{position:absolute;top:0;left:0;min-width:100%;pointer-events:none;color:var(--ink)}
+.et{position:absolute;inset:0;width:100%;height:100%;border:0;outline:0;resize:none;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink);overflow:auto}
+.et::selection{background:color-mix(in srgb,var(--ac) 28%,transparent)}
+.hl .tk{color:var(--tk)}.hl .ts{color:var(--ts)}.hl .tn{color:var(--tn)}.hl .tp{color:var(--tp)}.hl .tc{color:var(--tc);font-style:italic}
+.sym{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
+.sym button{flex:none;min-width:42px;height:38px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:var(--card);font:15px var(--mono)}
+.efoot{display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:12px 16px;border-top:1px solid var(--line)}
+.efoot>span{font-size:13px;color:var(--mute)}
+.own{border-top:1px solid var(--line);padding:14px 16px;display:grid;gap:10px}
+.own label{font-size:13px;font-weight:600}
+.own textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font:15px/1.5 var(--mono);padding:10px;resize:vertical}
+.own pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;min-height:44px;white-space:pre-wrap;overflow-wrap:anywhere}
+.own .row{display:flex;gap:8px;align-items:center}
+@media(max-width:899px){.ed{height:max(300px,calc(100dvh - 330px))}.et,.hl{font-size:16px}.sym{flex-wrap:nowrap;overflow-x:auto}.sym button{height:44px;min-width:44px;font-size:16px}.efoot{display:none}.card{border-radius:12px}}
+</style>
+          <section class="card" data-pane="code">
+            <div class="etb"><span class="fn">main.c</span><div><button class="btn" id="owntoggle" type="button" aria-expanded="false">Input ของฉัน</button><button class="btn" id="reset" type="button"></button></div></div>
+            <div class="ed">
+              <div class="gut" id="gut" aria-hidden="true"></div>
+              <div class="ew"><pre class="hl" id="hl" aria-hidden="true"></pre><textarea class="et" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="โค้ดภาษา C"></textarea></div>
+            </div>
+            <div class="sym" id="sym" aria-label="แทรกสัญลักษณ์"></div>
+            <div class="own" id="own" hidden>
+              <label for="ownin">Input ของฉัน (บรรทัดละค่า)</label>
+              <textarea id="ownin" placeholder="เช่น 1 2 3 4 3"></textarea>
+              <div class="row"><button class="btn" id="ownrun" type="button">รันด้วย Input นี้</button></div>
+              <pre id="ownout">ผลลัพธ์จะแสดงที่นี่</pre>
+            </div>
+            <div class="efoot"><span>Ctrl + Enter</span><button class="go" id="run" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span>ตรวจคำตอบ</span></button></div>
+          </section>
+
+<style>
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.rhead b{display:block;font-size:18px;line-height:1.3}.rhead span{font-size:13px;color:var(--mute)}
+.segs{display:flex;gap:4px;flex:none}.segs i{width:26px;height:6px;border-radius:3px;background:var(--line)}.segs .ok{background:var(--ok)}.segs .no{background:var(--no)}
+.empty{padding:26px 18px;text-align:center;color:var(--mute)}
+.err{margin:14px 18px 0;padding:12px 14px;border-radius:10px;background:var(--nos);color:var(--noink);font-size:14px}
+.err b{display:block}
+.tc{border-top:1px solid var(--line)}.rhead+.tc{border-top:0}
+.tch{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 18px;font-weight:600;font-size:14px;width:100%;border:0;background:transparent;text-align:left}
+.tch .sm{margin-left:auto;font:400 13px var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.tcb{padding:0 18px 16px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmp>div{background:var(--soft);border-radius:8px;padding:10px 12px}
+.cmp h4{margin:0 0 2px;font-size:12px;font-weight:500;color:var(--mute)}
+.cmp pre{font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmp .bad{background:var(--nos);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--no) 45%,transparent)}.cmp .bad h4,.cmp .bad pre{color:var(--noink)}
+.cmp mark{background:color-mix(in srgb,var(--no) 22%,transparent);color:inherit;border-radius:3px;font-weight:600}
+.tip{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--acs);color:var(--ink);font-size:14px}
+.tip svg{flex:none;margin-top:2px;color:var(--ac)}
+.rnext{padding:14px 18px;border-top:1px solid var(--line)}
+@media(max-width:600px){.cmp{grid-template-columns:minmax(0,1fr)}.rhead{padding:14px 16px}}
+</style>
+          <section class="card" data-pane="res" id="res" aria-live="polite"></section>
+        </div>
+      </div>
+    </div>
+
+<style>
+.quiz{max-width:900px}
+.quiz h1{margin:0 0 4px;font-size:30px;line-height:1.2}
+.quiz .lead{color:var(--mute);margin:0 0 18px}
+.quiz .card{padding:6px 20px 10px;margin-bottom:20px}
+.quiz h2{font-size:18px;margin:14px 0 4px}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.qrow .q{font-weight:500}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button,.opts input{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:600 14px var(--mono);padding:0 12px}
+.opts input{width:100px;font-size:16px}
+.opts button.ok{background:var(--ok);border-color:var(--ok);color:var(--acink)}.opts button.no{border-color:var(--no);color:var(--no)}
+.fb{grid-column:1/-1;margin:0;font-size:14px}.fb.ok{color:var(--ok)}.fb.no{color:var(--noink)}
+.given{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.given code{background:var(--soft);padding:5px 10px;border-radius:6px;font-size:13px}
+@media(max-width:899px){.quiz{padding:16px 12px}.quiz h1{font-size:24px}}
+@media(max-width:600px){.qrow{grid-template-columns:minmax(0,1fr)}}
+</style>
+    <div class="quiz" id="quizview" hidden>
+      <div class="crumb">Week 2 › ข้อ 19–20</div>
+      <h1>ทบทวนชนิดข้อมูล</h1>
+      <p class="lead">ไม่ต้องเขียนโปรแกรม เลือกหรือพิมพ์คำตอบแล้วดูเหตุผลได้เลย</p>
+      <section class="card"><h2>ข้อ 19 · ควรประกาศตัวแปรชนิดไหน</h2><div id="q19"></div></section>
+      <section class="card"><h2>ข้อ 20 · y มีค่าเท่าไร</h2><p class="lead" style="margin:0">y เป็น float และทุกข้อใช้ค่าเดิมของตัวแปร</p><div class="given"><code>int a = 5</code><code>int b = 3</code><code>int c = 2</code><code>float d = 0.5</code></div><div id="q20"></div></section>
+    </div>
+
+<style>
+.foot{max-width:1240px;color:var(--mute);font-size:13px;margin-top:28px}
+.foot p{margin:0 0 4px;max-width:90ch}
+@media(max-width:899px){.foot{padding:0 14px}}
+</style>
+    <footer class="foot"><p>ตัวรันโค้ดในหน้านี้จำลองภาษา C ในเบราว์เซอร์ รองรับ int, float, double, char, อาร์เรย์ 1 มิติ, if, switch, ลูป, ฟังก์ชัน, printf, scanf และ string.h, math.h บางตัว ยังไม่รองรับ pointer, struct และอาร์เรย์ 2 มิติ</p><p>เฉลยทุกข้อทดสอบกับ gcc แล้ว แต่ก่อนส่งงานควรลองกับ grader จริงอีกครั้ง โค้ดและความคืบหน้าจำไว้ในเบราว์เซอร์นี้เท่านั้น</p></footer>
+  </main>
+</div>
+
+<style>
+.mbar{display:none}
+@media(max-width:899px){.mbar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:15;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}.mbar .btn{min-height:50px;font-size:15px;border-radius:12px}.mbar .go{flex:1;min-height:50px;border-radius:12px;font-size:16px}body.typing .mbar,body.quiz .mbar{display:none}body.quiz .main{padding-bottom:30px}}
+</style>
+<div class="mbar" id="mbar"></div>
+
+<script>
+const W1 = [
+{ id: 'w1-1', title: 'แสดงชื่อภาควิชา', tag: 'printf',
+  desc: 'เขียนโปรแกรมแสดงผลดังรูป<br><small>ข้อนี้ไม่มี Input</small>',
+  tests: [['', 'Department of Computer Science and Information Sciences']],
+  hint: 'ใช้ printf("ข้อความ\\n"); พิมพ์ให้ตรงทุกตัวอักษร ตัวพิมพ์ใหญ่และเล็กต้องตรงด้วย',
+  sol: `#include <stdio.h>
+
+int main() {
+    printf("Department of Computer Science and Information Sciences\\n");
+
+    return 0;
+}`,
+  explain: '<code>\\n</code> คือขึ้นบรรทัดใหม่ ส่วนข้อความต้องอยู่ใน <code>" "</code>' },
+
+{ id: 'w1-2', title: 'สี่เหลี่ยมดาว', tag: 'printf',
+  desc: 'เขียนโปรแกรมแสดงผลดังรูป<br><small>ข้อนี้ไม่มี Input</small>',
+  tests: [['', '****\n****\n****\n****']],
+  hint: 'printf 4 บรรทัด บรรทัดละ "****\\n" หรือใช้ for วน 4 รอบก็ได้',
+  sol: `#include <stdio.h>
+
+int main() {
+    printf("****\\n");
+    printf("****\\n");
+    printf("****\\n");
+    printf("****\\n");
+
+    return 0;
+}`,
+  explain: 'แต่ละบรรทัดต้องจบด้วย <code>\\n</code> ไม่อย่างนั้นดาวจะต่อกันเป็นบรรทัดเดียว' },
+
+{ id: 'w1-3', title: 'ดาวกับบวก', tag: 'printf',
+  desc: 'เขียนโปรแกรมแสดงผลดังรูป<br><small>ข้อนี้ไม่มี Input</small>',
+  tests: [['', '*+++\n**++\n***+\n****']],
+  hint: 'บรรทัดที่ n มีดาว n ตัว ตามด้วย + จนครบ 4 ตัว',
+  sol: `#include <stdio.h>
+
+int main() {
+    printf("*+++\\n");
+    printf("**++\\n");
+    printf("***+\\n");
+    printf("****\\n");
+
+    return 0;
+}`,
+  explain: 'สังเกตรูปแบบ: ดาวเพิ่มทีละ 1 ส่วน + ลดทีละ 1 รวมแล้วบรรทัดละ 4 ตัวเสมอ' },
+
+{ id: 'w1-4', title: 'สามเหลี่ยมพีระมิด', tag: 'printf',
+  desc: 'เขียนโปรแกรมแสดงผลดังรูป<br><small>ข้อนี้ไม่มี Input</small>',
+  tests: [['', '+++*+++\n++***++\n+*****+\n*******']],
+  hint: 'แต่ละบรรทัดยาว 7 ตัว ดาวอยู่ตรงกลางเป็น 1, 3, 5, 7 ตัว',
+  sol: `#include <stdio.h>
+
+int main() {
+    printf("+++*+++\\n");
+    printf("++***++\\n");
+    printf("+*****+\\n");
+    printf("*******\\n");
+
+    return 0;
+}`,
+  explain: 'ดาวเพิ่มทีละ 2 (ซ้ายและขวา) ส่วน + แต่ละข้างลดทีละ 1' },
+
+{ id: 'w1-5', title: 'ข้อความในเครื่องหมายคำพูด', tag: 'escape',
+  desc: 'เขียนโปรแกรมแสดงข้อความ <code>"I love KMUTNB"</code> โดยให้มีเครื่องหมายคำพูดด้วย<br><small>ข้อนี้ไม่มี Input</small>',
+  tests: [['', '"I love KMUTNB"']],
+  hint: 'จะพิมพ์ " ข้างในข้อความ ต้องเขียน \\" (มี \\ นำหน้า)',
+  sol: `#include <stdio.h>
+
+int main() {
+    printf("\\"I love KMUTNB\\"\\n");
+
+    return 0;
+}`,
+  explain: 'ถ้าเขียน " ตรงๆ C จะคิดว่าข้อความจบแล้ว จึงต้องใช้ <code>\\"</code> เพื่อบอกว่าเป็นตัวอักษร "' },
+
+{ id: 'w1-6', title: 'ข้อความ 4 บรรทัด', tag: 'printf',
+  desc: 'เขียนโปรแกรมแสดงข้อความดังรูป<br><small>ข้อนี้ไม่มี Input</small>',
+  tests: [['', 'KOR ma di KUB\nONE TO ONE\nI get Grade F\nElection Cheat in TH']],
+  hint: 'printf ทีละบรรทัด หรือรวมเป็น printf เดียวแล้วใส่ \\n คั่น',
+  sol: `#include <stdio.h>
+
+int main() {
+    printf("KOR ma di KUB\\n");
+    printf("ONE TO ONE\\n");
+    printf("I get Grade F\\n");
+    printf("Election Cheat in TH\\n");
+
+    return 0;
+}`,
+  explain: 'ระวังตัวพิมพ์ใหญ่และเล็ก เช่น <code>ma di</code> เป็นตัวเล็ก' },
+
+{ id: 'w1-7', title: "' \" และ \\ ในข้อความ", tag: 'escape',
+  desc: 'เขียนโปรแกรมแสดงข้อความดังรูป<br><small>ข้อนี้ไม่มี Input</small>',
+  tests: [['', "'10 / 2 = 5'\n\"21 - 20 = 1\"\n\\Who \\are \\YoU."]],
+  hint: "' พิมพ์ได้ตรงๆ แต่ \" ต้องเขียน \\\" และ \\ ต้องเขียน \\\\ (สองตัว)",
+  sol: `#include <stdio.h>
+
+int main() {
+    printf("'10 / 2 = 5'\\n");
+    printf("\\"21 - 20 = 1\\"\\n");
+    printf("\\\\Who \\\\are \\\\YoU.\\n");
+
+    return 0;
+}`,
+  explain: '<code>\\</code> มีความหมายพิเศษ (เช่น <code>\\n</code>) จึงต้องเขียน <code>\\\\</code> เพื่อแสดง \\ หนึ่งตัว และ <code>%</code> จะใช้ <code>%%</code>' },
+
+{ id: 'w1-8', title: 'GOOD BOY / BAD boy', tag: 'escape',
+  desc: 'เขียนโปรแกรมแสดงข้อความดังรูป<br><small>ข้อนี้ไม่มี Input</small>',
+  tests: [['', "You \"GOOD BOY\"\nI 'BAD boy'"]],
+  hint: 'บรรทัดแรกใช้ \\" ส่วนบรรทัดสองใช้ \' ได้เลย',
+  sol: `#include <stdio.h>
+
+int main() {
+    printf("You \\"GOOD BOY\\"\\n");
+    printf("I 'BAD boy'\\n");
+
+    return 0;
+}`,
+  explain: "ใน \" \" ใส่ ' ได้ตรงๆ แต่ \" ต้องมี \\ นำหน้า" },
+
+{ id: 'w1-9', title: 'กรอบดาวด้วย Tab', tag: '\\t', ws: true,
+  desc: 'เขียนโปรแกรมแสดงข้อความดังรูป<br><small>ข้อนี้ไม่มี Input · ระบบไม่นับจำนวนช่องว่าง ขอแค่ลำดับ | และ * ถูกต้อง</small>',
+  tests: [['', '|\t*\t\t\t|\n|\t*\t*\t\t|\n|\t*\t*\t*\t|']],
+  hint: 'ใช้ \\t (Tab) เว้นระยะให้ตรงคอลัมน์ บรรทัดแรก "|\\t*\\t\\t\\t|"',
+  sol: `#include <stdio.h>
+
+int main() {
+    printf("|\\t*\\t\\t\\t|\\n");
+    printf("|\\t*\\t*\\t\\t|\\n");
+    printf("|\\t*\\t*\\t*\\t|\\n");
+
+    return 0;
+}`,
+  explain: '<code>\\t</code> เลื่อนไปคอลัมน์ถัดไป (ทุก 8 ช่อง) ทำให้ | ด้านขวาตรงกันทุกบรรทัด' },
+
+{ id: 'w1-10', title: 'คำนวณนิพจน์', tag: 'operator',
+  desc: 'เขียนโปรแกรมแสดงผลการคำนวณต่อไปนี้ บรรทัดละค่า ทศนิยม 2 ตำแหน่ง<br>2 − 2³ × 2<br>2 / 3 × 4⁴<br>1 + 2 / 3 × 4 + 5<br>10 − 5 / 6<br>9² ÷ 4<br><small>ชีทไม่ได้กำหนดรูปแบบผลลัพธ์ หน้านี้ตรวจแบบคิดทศนิยม (ไม่ให้ int หารตัดเศษ)</small>',
+  tests: [['', '-14.00\n170.67\n8.67\n9.17\n20.25']],
+  hint: 'ยกกำลังใช้ pow(ฐาน, เลขชี้กำลัง) จาก math.h และเขียน 2.0 แทน 2 เพื่อให้หารแบบทศนิยม',
+  sol: `#include <stdio.h>
+#include <math.h>
+
+int main() {
+    printf("%.2f\\n", 2 - pow(2, 3) * 2);
+    printf("%.2f\\n", 2.0 / 3 * pow(4, 4));
+    printf("%.2f\\n", 1 + 2.0 / 3 * 4 + 5);
+    printf("%.2f\\n", 10 - 5.0 / 6);
+    printf("%.2f\\n", pow(9, 2) / 4);
+
+    return 0;
+}`,
+  explain: 'ถ้าเขียน 2 / 3 แบบ int จะได้ 0 ทำให้บรรทัด 2–4 ผิด ลองเปลี่ยน 2.0 เป็น 2 แล้วกดรันดูความต่าง' }
+].map(e => (e.wk = 1, e));
+
+const EX = [...W1,
+{ id: '1', title: 'บวกเลข 3 ค่า', tag: 'int',
+  desc: 'เขียนโปรแกรมบวกเลข 3 ค่า โดยใช้ตัวแปร <b>int</b> เท่านั้น รับ Input 3 ค่าทาง Console แล้วแสดงคำตอบ',
+  tests: [['3\n4\n5', '12'], ['1\n2\n3', '6'], ['-5\n10\n0', '5']],
+  hint: 'ประกาศ int 4 ตัว (a, b, c, sum) รับด้วย scanf("%d", &a) แล้วพิมพ์ด้วย printf("%d\\n", sum)',
+  sol: `#include <stdio.h>
+
+int main() {
+    int a, b, c, sum;
+
+    scanf("%d", &a);
+    scanf("%d", &b);
+    scanf("%d", &c);
+
+    sum = a + b + c;
+
+    printf("%d\\n", sum);
+
+    return 0;
+}`,
+  explain: '<code>%d</code> ใช้กับ int และต้องมี <code>&</code> หน้าชื่อตัวแปรใน scanf เพื่อบอกที่อยู่ที่จะเก็บค่า' },
+
+{ id: '2', title: 'หารเลข 2 ค่า หาผลหารและเศษ', tag: 'int / %',
+  desc: 'เขียนโปรแกรมหารเลข 2 ค่า โดยใช้ตัวแปร <b>int</b> เท่านั้น รับ Input 2 ค่า แล้วแสดงผลหาร ถ้ามีเศษให้แสดงว่าเศษเท่าใด (บรรทัดละค่า)',
+  tests: [['3\n4', '0\n3'], ['4\n3', '1\n1'], ['17\n5', '3\n2']],
+  hint: 'int หาร int จะตัดทศนิยมทิ้ง (a / b) ส่วนเศษใช้เครื่องหมาย % (a % b)',
+  sol: `#include <stdio.h>
+
+int main() {
+    int a, b;
+
+    scanf("%d", &a);
+    scanf("%d", &b);
+
+    printf("%d\\n", a / b);
+    printf("%d\\n", a % b);
+
+    return 0;
+}`,
+  explain: '3 / 4 ได้ 0 เพราะ int ตัดทศนิยมทิ้ง และ 3 % 4 ได้เศษ 3' },
+
+{ id: '3', title: 'ลดราคา 5%', tag: 'float',
+  desc: 'รับราคาสินค้าเป็นทศนิยม ลดราคาได้ 5% ให้แสดงราคาหลังลด (ทศนิยม 2 ตำแหน่ง)',
+  tests: [['100', '95.00'], ['250.50', '237.98'], ['80', '76.00']],
+  hint: 'ส่วนลด = ราคา × 0.05 แล้วเอาราคาลบส่วนลด หรือคูณ 0.95 ทีเดียว แสดงด้วย %.2f',
+  sol: `#include <stdio.h>
+
+int main() {
+    float price, discount, newPrice;
+
+    scanf("%f", &price);
+
+    discount = price * 0.05;
+    newPrice = price - discount;
+
+    printf("%.2f\\n", newPrice);
+
+    return 0;
+}`,
+  explain: '5% เขียนเป็น 0.05 เพราะ 5 ÷ 100 = 0.05 และ <code>%.2f</code> แสดงทศนิยม 2 ตำแหน่ง' },
+
+{ id: '4', title: 'ต่อข้อความ 3 ข้อความ', tag: 'char[ ]',
+  desc: 'รับข้อความ 3 ข้อความ (ข้อความละ 1 คำ) แล้วแสดงผลต่อกันโดยไม่เว้นวรรค',
+  tests: [['Hello\nWorld\nC', 'HelloWorldC'], ['KM\nUT\nNB', 'KMUTNB'], ['ab\ncd\nef', 'abcdef']],
+  hint: 'ใช้ char a[50] เก็บข้อความ รับด้วย scanf("%s", a) (ไม่ต้องใส่ &) แล้ว printf("%s%s%s", ...)',
+  sol: `#include <stdio.h>
+
+int main() {
+    char a[50], b[50], c[50];
+
+    scanf("%s", a);
+    scanf("%s", b);
+    scanf("%s", c);
+
+    printf("%s%s%s\\n", a, b, c);
+
+    return 0;
+}`,
+  explain: 'ภาษา C ไม่มีชนิด string ต้องใช้อาร์เรย์ char และ <code>%s</code> อ่านได้ทีละคำ' },
+
+{ id: '5', title: 'ค่าเฉลี่ย 5 ตัว', tag: 'int → float',
+  desc: 'รับตัวเลขจำนวนเต็ม 5 ตัว แล้วหาค่าเฉลี่ย แสดงทศนิยม 1 ตำแหน่ง',
+  tests: [['1\n2\n3\n4\n3', '2.6'], ['10\n20\n30\n40\n50', '30.0'], ['1\n1\n1\n1\n2', '1.2']],
+  hint: 'ระวัง! sum / 5 เป็น int หาร int ทศนิยมหาย ต้องหารด้วย 5.0',
+  sol: `#include <stdio.h>
+
+int main() {
+    int a, b, c, d, e, sum;
+    float avg;
+
+    scanf("%d %d %d %d %d", &a, &b, &c, &d, &e);
+
+    sum = a + b + c + d + e;
+    avg = sum / 5.0;
+
+    printf("%.1f\\n", avg);
+
+    return 0;
+}`,
+  explain: '13 / 5 ได้ 2 แต่ 13 / 5.0 ได้ 2.6 เพราะมีตัวหนึ่งเป็นทศนิยม' },
+
+{ id: '6', title: 'ยกกำลังสองแล้วรวม', tag: 'float',
+  desc: 'รับตัวเลข 3 ตัวเป็นทศนิยม นำแต่ละตัวมายกกำลัง 2 แล้วรวมกันทั้งหมด แสดงทศนิยม 2 ตำแหน่ง',
+  tests: [['1.5\n2\n3', '15.25'], ['0.5\n0.5\n0.5', '0.75'], ['10\n0\n1', '101.00']],
+  hint: 'C ไม่มีเครื่องหมายยกกำลัง ให้เขียน a * a (ห้ามใช้ a^2)',
+  sol: `#include <stdio.h>
+
+int main() {
+    float a, b, c, sum;
+
+    scanf("%f %f %f", &a, &b, &c);
+
+    sum = (a * a) + (b * b) + (c * c);
+
+    printf("%.2f\\n", sum);
+
+    return 0;
+}`,
+  explain: '<code>^</code> ในภาษา C คือ XOR ไม่ใช่ยกกำลัง' },
+
+{ id: '7', title: 'ยกกำลังสอง', tag: 'float',
+  desc: 'รับตัวเลขที่เป็นทศนิยม 1 ตัว แล้วนำมายกกำลัง 2 แสดงทศนิยม 2 ตำแหน่ง',
+  tests: [['1.5', '2.25'], ['3', '9.00'], ['-2.5', '6.25']],
+  hint: 'ยกกำลัง 2 คือคูณตัวเอง x * x',
+  sol: `#include <stdio.h>
+
+int main() {
+    float x;
+
+    scanf("%f", &x);
+
+    printf("%.2f\\n", x * x);
+
+    return 0;
+}`,
+  explain: 'เลขติดลบยกกำลัง 2 ได้ค่าบวกเสมอ เพราะลบคูณลบได้บวก' },
+
+{ id: '8', title: 'หารทศนิยม 2 ตัว', tag: 'float',
+  desc: 'รับตัวเลขที่เป็นทศนิยม 2 ตัว นำตัวแรกเป็นตัวตั้ง หารด้วยตัวที่สอง แสดงผลหารเป็นทศนิยม 2 ตำแหน่ง',
+  tests: [['10\n4', '2.50'], ['7\n3', '2.33'], ['9\n2', '4.50']],
+  hint: 'ใช้ float ทั้งสองตัว ผลหารจึงมีทศนิยมไม่ถูกตัดทิ้ง',
+  sol: `#include <stdio.h>
+
+int main() {
+    float a, b;
+
+    scanf("%f %f", &a, &b);
+
+    printf("%.2f\\n", a / b);
+
+    return 0;
+}`,
+  explain: 'ต่างจากข้อ 2 ที่ใช้ int เพราะ float หาร float ได้ทศนิยมครบ 7 / 3 = 2.33' },
+
+{ id: '9', title: 'ฟาเรนไฮต์เป็นเซลเซียส (1 ค่า)', tag: 'float',
+  desc: 'รับตัวเลขที่เป็นทศนิยม 1 ตัว แปลงจาก Fahrenheit เป็น Celsius แสดงทศนิยม 2 ตำแหน่ง<br>°C = (F − 32) × 5/9',
+  tests: [['212', '100.00'], ['98.6', '37.00'], ['0', '-17.78']],
+  hint: 'เขียน (f - 32) * 5 / 9 อย่าเขียน 5 / 9 ก่อน เพราะ int หาร int ได้ 0',
+  sol: `#include <stdio.h>
+
+int main() {
+    float f, c;
+
+    scanf("%f", &f);
+
+    c = (f - 32) * 5 / 9;
+
+    printf("%.2f\\n", c);
+
+    return 0;
+}`,
+  explain: 'ถ้าอยากเขียนตามสูตรเป๊ะๆ ให้ใช้ <code>5.0 / 9</code> แทน <code>5 / 9</code>' },
+
+{ id: '10', title: 'เซลเซียสเป็นฟาเรนไฮต์', tag: 'float',
+  desc: 'รับตัวเลขที่เป็นทศนิยม 1 ตัว แปลงจาก Celsius เป็น Fahrenheit แสดงทศนิยม 2 ตำแหน่ง<br>°F = (1.8 × °C) + 32',
+  tests: [['100', '212.00'], ['37', '98.60'], ['-40', '-40.00']],
+  hint: 'สูตรนี้ไม่มีกับดัก int หาร int เพราะ 1.8 เป็นทศนิยมอยู่แล้ว',
+  sol: `#include <stdio.h>
+
+int main() {
+    float c, f;
+
+    scanf("%f", &c);
+
+    f = (1.8 * c) + 32;
+
+    printf("%.2f\\n", f);
+
+    return 0;
+}`,
+  explain: '−40 องศาเป็นจุดเดียวที่เซลเซียสกับฟาเรนไฮต์เท่ากันพอดี' },
+
+{ id: '11', title: 'AND OR XOR ระดับบิต', tag: 'bitwise',
+  desc: 'รับจำนวนเต็มบวก 2 ตัว แสดงผล AND, OR, XOR บรรทัดละค่า<br><small>เช่น 0000 1101 AND 0001 0101 = 0000 0101 คือ 5</small>',
+  tests: [['13\n21', '5\n29\n24'], ['12\n10', '8\n14\n6'], ['7\n7', '7\n7\n0']],
+  hint: 'AND ใช้ & , OR ใช้ | , XOR ใช้ ^ (ตัวเดียว ไม่ใช่ && หรือ ||)',
+  sol: `#include <stdio.h>
+
+int main() {
+    int a, b;
+
+    scanf("%d", &a);
+    scanf("%d", &b);
+
+    printf("%d\\n", a & b);
+    printf("%d\\n", a | b);
+    printf("%d\\n", a ^ b);
+
+    return 0;
+}`,
+  explain: 'AND ได้ 1 เมื่อทั้งคู่เป็น 1, OR มี 1 ตัวเดียวก็พอ, XOR ได้ 1 เมื่อต่างกัน' },
+
+{ id: '12', title: 'Shift บิต', tag: 'bitwise',
+  desc: 'รับจำนวนเต็ม 2 ตัว ถ้าตัวที่สองเป็นบวกให้ shift ซ้าย ถ้าติดลบให้ shift ขวา ตามจำนวนครั้งนั้น',
+  tests: [['10\n3', '80'], ['1024\n-5', '32'], ['1\n4', '16']],
+  hint: 'ใช้ if เช็ก n >= 0 แล้วใช้ a << n ถ้าติดลบใช้ a >> -n',
+  sol: `#include <stdio.h>
+
+int main() {
+    int a, n;
+
+    scanf("%d %d", &a, &n);
+
+    if (n >= 0)
+        printf("%d\\n", a << n);
+    else
+        printf("%d\\n", a >> -n);
+
+    return 0;
+}`,
+  explain: 'shift ซ้าย 1 ครั้ง = คูณ 2, shift ขวา 1 ครั้ง = หาร 2 และห้าม shift ด้วยเลขติดลบ' },
+
+{ id: '13', title: 'หาความยาวจากพื้นที่', tag: 'float',
+  desc: 'คำนวณความยาว (length) โดยกำหนดพื้นที่ (area) ความกว้าง (width) และความยาวเป็นจำนวนจริง รับพื้นที่และความกว้างจากผู้ใช้ แสดงผลตามตัวอย่าง',
+  tests: [['5\n17', 'Area = 5.00 , width = 17.00 and length = 0.29'], ['20\n4', 'Area = 20.00 , width = 4.00 and length = 5.00']],
+  hint: 'ยาว = พื้นที่ ÷ กว้าง แล้วพิมพ์ข้อความให้ตรงทุกตัวอักษร รวมช่องว่างก่อน ,',
+  sol: `#include <stdio.h>
+
+int main() {
+    float area, width, length;
+
+    scanf("%f", &area);
+    scanf("%f", &width);
+
+    length = area / width;
+
+    printf("Area = %.2f , width = %.2f and length = %.2f\\n", area, width, length);
+
+    return 0;
+}`,
+  explain: 'printf บรรทัดเดียวแสดงได้หลายค่า โดยเรียงตามลำดับตัวแปรหลังเครื่องหมายจุลภาค' },
+
+{ id: '14', title: 'แสดง rate / comm / day', tag: 'printf', blank: true,
+  desc: 'กำหนดค่าตัวแปร commission = 5000.00, percent = 0.05, no_of_day = 7 (ห้ามใช้ #define ใน grader) แล้วแสดงผลตามตาราง<br><small>ข้อนี้ไม่มี Input · ระบบไม่สนใจบรรทัดว่าง จึงใช้ \\n หรือ \\n\\n ก็ผ่าน</small>',
+  tests: [['', 'rate:   0.05%\ncomm  :5000.00\n\nno.of day:7days']],
+  hint: '%7.2f จองที่ 7 ช่อง และพิมพ์เครื่องหมาย % ต้องเขียน %%',
+  sol: `#include <stdio.h>
+
+int main() {
+    float commission = 5000.00;
+    float percent = 0.05;
+    int no_of_day = 7;
+
+    printf("rate:%7.2f%%", percent);
+    printf("\\ncomm  :%6.2f", commission);
+    printf("\\n\\nno.of day:%ddays", no_of_day);
+
+    return 0;
+}`,
+  explain: '0.05 มี 4 ตัวอักษร จึงเติมช่องว่างหน้า 3 ช่องให้ครบ 7' },
+
+{ id: '15', title: 'ฟาเรนไฮต์เป็นเซลเซียส', tag: 'float',
+  desc: 'รับอุณหภูมิ 3 ค่าเป็นฟาเรนไฮต์ แปลงเป็นเซลเซียสด้วยสูตร C = 5*(F-32)/9 แสดงบรรทัดละค่า ทศนิยม 2 ตำแหน่ง',
+  tests: [['15\n32\n0', '-9.44\n0.00\n-17.78'], ['212\n98.6\n50', '100.00\n37.00\n10.00']],
+  hint: 'ใส่วงเล็บ (F - 32) และระวังอย่าเขียน 5 / 9 ก่อน เพราะ int หาร int ได้ 0',
+  sol: `#include <stdio.h>
+
+int main() {
+    float f1, f2, f3;
+
+    scanf("%f %f %f", &f1, &f2, &f3);
+
+    printf("%.2f\\n", 5 * (f1 - 32) / 9);
+    printf("%.2f\\n", 5 * (f2 - 32) / 9);
+    printf("%.2f\\n", 5 * (f3 - 32) / 9);
+
+    return 0;
+}`,
+  explain: 'f1 เป็น float ผลทั้งก้อนจึงเป็นทศนิยม แต่ 5 / 9 * (f1 - 32) จะได้ 0 ทุกครั้ง' },
+
+{ id: '16', title: 'มัธยฐานของ 4 ค่า', tag: 'float',
+  desc: 'รับข้อมูล 4 ค่า (เรียงจากน้อยไปมากแล้ว) เก็บใน x1, x2, x3, x4 แล้วหาค่ามัธยฐาน (Median) แสดงทศนิยม 1 ตำแหน่ง',
+  tests: [['1\n2\n3\n4', '2.5'], ['2\n4\n6\n9', '5.0'], ['10\n11\n11\n30', '11.0']],
+  hint: 'ข้อมูลเป็นเลขคู่ ค่ากลางคือค่าเฉลี่ยของตัวที่ 2 กับตัวที่ 3',
+  sol: `#include <stdio.h>
+
+int main() {
+    float x1, x2, x3, x4, median;
+
+    scanf("%f %f %f %f", &x1, &x2, &x3, &x4);
+
+    median = (x2 + x3) / 2;
+
+    printf("%.1f\\n", median);
+
+    return 0;
+}`,
+  explain: 'ต้องใส่วงเล็บ (x2 + x3) ไม่อย่างนั้นจะได้ x2 + (x3 / 2)' },
+
+{ id: '17', title: 'ปริมาตรทรงกระบอก', tag: 'float',
+  desc: 'รับความสูงและรัศมีของทรงกระบอก (ตามลำดับ) คำนวณปริมาตร = 3.1416 × ความสูง × รัศมี × รัศมี แสดงทศนิยม 1 ตำแหน่ง',
+  tests: [['3.0\n4.0', '150.8'], ['10\n1', '31.4'], ['2\n3', '56.5']],
+  hint: 'รับความสูงก่อน แล้วค่อยรับรัศมี จากนั้นใส่สูตรตรงๆ',
+  sol: `#include <stdio.h>
+
+int main() {
+    float h, r, volume;
+
+    scanf("%f", &h);
+    scanf("%f", &r);
+
+    volume = 3.1416 * h * r * r;
+
+    printf("%.1f\\n", volume);
+
+    return 0;
+}`,
+  explain: 'r * r คือรัศมียกกำลัง 2' },
+
+{ id: '18', title: 'ใบส่งของ (Invoice)', tag: 'string + loop',
+  desc: 'รับเลขใบส่งของ, วันที่ส่ง, วันครบกำหนด และชื่อลูกค้า (ข้อความ อาจมีเว้นวรรค) แล้วรับสินค้า 3 รายการ (ชื่อ, จำนวน, ราคาต่อหน่วย) คำนวณยอดรวม, VAT 7% และยอดชำระ แสดงผลตามตัวอย่าง<br><small>ข้อนี้ตรวจแบบ "ถูกต้องจริง" ซึ่งต่างจากเฉลยในชีทที่พิมพ์ผิด</small>',
+  tests: [['A230/02\n19/11/2012\n28/11/2012\nApple Store\nIphone5\n3\n20000\nEarphones\n10\n1000\nUSB\n9\n500',
+    'Invoice No.: A230/02\nDate: 19/11/2012\nCustomer: Apple Store\nDue Date: 28/11/2012\nTotal Amount: 74500.00\nVAT: 5215.00\nAmount Due: 79715.00'],
+    ['INV-77\n01/12/2026\n15/12/2026\nKMUTNB Shop\nMouse\n2\n350\nKeyboard\n1\n890\nMonitor\n1\n4590',
+    'Invoice No.: INV-77\nDate: 01/12/2026\nCustomer: KMUTNB Shop\nDue Date: 15/12/2026\nTotal Amount: 6180.00\nVAT: 432.60\nAmount Due: 6612.60']],
+  hint: 'อ่านทั้งบรรทัดด้วย scanf(" %[^\\n]", name) (มีช่องว่างหน้า %) และใช้ for 3 รอบบวกยอดสะสม',
+  sol: `#include <stdio.h>
+
+int main() {
+    char invoiceNo[20], date[20], dueDate[20], customer[50], item[50];
+    int qty, i;
+    float price, total = 0, vat, amountDue;
+
+    scanf(" %[^\\n]", invoiceNo);
+    scanf(" %[^\\n]", date);
+    scanf(" %[^\\n]", dueDate);
+    scanf(" %[^\\n]", customer);
+
+    for (i = 0; i < 3; i++) {
+        scanf(" %[^\\n]", item);
+        scanf("%d", &qty);
+        scanf("%f", &price);
+        total = total + qty * price;
+    }
+
+    vat = total * 0.07;
+    amountDue = total + vat;
+
+    printf("Invoice No.: %s\\n", invoiceNo);
+    printf("Date: %s\\n", date);
+    printf("Customer: %s\\n", customer);
+    printf("Due Date: %s\\n", dueDate);
+    printf("Total Amount: %.2f\\n", total);
+    printf("VAT: %.2f\\n", vat);
+    printf("Amount Due: %.2f\\n", amountDue);
+
+    return 0;
+}`,
+  explain: '<code>%s</code> อ่านได้คำเดียว "Apple Store" จะเหลือแค่ "Apple" จึงต้องใช้ <code>" %[^\\n]"</code> และ total ต้องเริ่มที่ 0' }
+];
+
+const QUIZ19 = [
+  ['ระดับปริมาณฝุ่น PM2.5', 'float', 'ค่าฝุ่นมีทศนิยมได้ เช่น 37.5'],
+  ['ความยาวเส้นรอบวงกลม', 'float', 'ได้จาก 2πr จึงมีทศนิยม'],
+  ['จำนวนผู้ติดเชื้อ covid19 รายวัน', 'int', 'นับเป็นคน ไม่มีเศษ'],
+  ['หมู่เลือด เช่น A B O AB', 'char[ ]', 'AB มี 2 ตัวอักษร จึงต้องเป็นข้อความ char blood[3]'],
+  ['คะแนนเฉลี่ยของนักเรียน', 'float', 'ค่าเฉลี่ยมักมีทศนิยม']
+];
+const QUIZ20 = [
+  ['y = a*b+c;', 17, 'คูณก่อนบวก 5×3 + 2'],
+  ['y = b+c*b;', 9, '3 + (2×3) ไม่ใช่ (3+2)×3'],
+  ['y = a*a+b*b+c*c;', 38, '25 + 9 + 4'],
+  ['y = c%5;', 2, '2 หาร 5 ไม่ได้ เศษจึงเป็น 2 ทั้งก้อน'],
+  ['y = a/c;', 2, 'int หาร int ตัดทศนิยมทิ้ง 5/2 = 2 แม้ y จะเป็น float'],
+  ['y = a/d;', 10, 'd เป็น float จึงหารแบบทศนิยม 5 ÷ 0.5 = 10']
+];
+if (typeof module !== 'undefined') module.exports = { EX, QUIZ19, QUIZ20 };
+
+</script>
+<script>
+const CInt = (() => {
+  class CErr extends Error { constructor(msg, line) { super(msg); this.line = line; } }
+  const TYPES = new Set(['int','float','double','char','long','short','unsigned','signed','void','const']);
+  const KW = new Set([...TYPES, 'if','else','for','while','do','return','break','continue','switch','case','default','sizeof']);
+  const HDR = { 'stdio.h': 'printf scanf puts putchar getchar fgets fflush', 'math.h': 'pow sqrt fabs floor ceil round sin cos tan log log10 exp',
+    'string.h': 'strlen strcpy strcat strcmp', 'ctype.h': 'toupper tolower isdigit isalpha isupper islower isspace', 'stdlib.h': 'abs exit' };
+  const FN_HDR = {}; for (const h in HDR) for (const f of HDR[h].split(' ')) FN_HDR[f] = h;
+  const SIZE = { char: 1, int: 4, long: 8, float: 4, double: 8 };
+  const isFl = t => t === 'float' || t === 'double';
+
+  function preprocess(src) {
+    const lines = src.split('\n'), defs = {}, inc = new Set();
+    for (let i = 0; i < lines.length; i++) {
+      const t = lines[i].trim();
+      if (!t.startsWith('#')) continue;
+      let m;
+      if ((m = /^#\s*include\s*[<"]\s*([\w./]+)\s*[>"]/.exec(t))) inc.add(m[1]);
+      else if (/^#\s*define\s+[A-Za-z_]\w*\(/.test(t)) throw new CErr('ยังไม่รองรับ #define แบบมีวงเล็บ (macro function)', i + 1);
+      else if ((m = /^#\s*define\s+([A-Za-z_]\w*)\s*(.*)$/.exec(t))) defs[m[1]] = m[2].replace(/\/\/.*$/, '').trim();
+      else throw new CErr('ไม่รองรับคำสั่ง ' + t.split(/\s/)[0], i + 1);
+      lines[i] = '';
+    }
+    return { code: lines.join('\n'), defs, inc };
+  }
+
+  function esc(code, j) {
+    const c = code[j + 1], map = { n: 10, t: 9, r: 13, '0': 0, a: 7, b: 8, '\\': 92, "'": 39, '"': 34, '?': 63 };
+    return { ch: c in map ? map[c] : code.charCodeAt(j + 1), j: j + 2 };
+  }
+
+  const P3 = ['<<=', '>>='], P2 = ['++','--','&&','||','==','!=','<=','>=','+=','-=','*=','/=','%=','&=','|=','^=','<<','>>','->'];
+  function lex(code, defs, depth = 0, baseLine = 0) {
+    const toks = []; let i = 0, line = 1; const n = code.length;
+    const L = () => baseLine || line;
+    while (i < n) {
+      const c = code[i];
+      if (c === '\n') { line++; i++; continue; }
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === '/' && code[i + 1] === '/') { while (i < n && code[i] !== '\n') i++; continue; }
+      if (c === '/' && code[i + 1] === '*') {
+        const st = line; i += 2;
+        while (i < n && !(code[i] === '*' && code[i + 1] === '/')) { if (code[i] === '\n') line++; i++; }
+        if (i >= n) throw new CErr('คอมเมนต์ /* ไม่ได้ปิดด้วย */', st);
+        i += 2; continue;
+      }
+      if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(code[i + 1]))) {
+        const m = /^(0[xX][0-9a-fA-F]+|(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?)([fFlLuU]*)/.exec(code.slice(i));
+        const hex = /^0[xX]/.test(m[1]), fl = !hex && /[.eE]/.test(m[1]);
+        toks.push({ k: 'num', v: hex ? parseInt(m[1], 16) : Number(m[1]), t: fl ? (/[fF]/.test(m[4]) ? 'float' : 'double') : 'int', line: L() });
+        i += m[0].length;
+        if (/[A-Za-z_]/.test(code[i] || '')) throw new CErr('ตัวเลขติดกับตัวอักษร "' + m[0] + code[i] + '" ชื่อตัวแปรห้ามขึ้นต้นด้วยตัวเลข', L());
+        continue;
+      }
+      if (/[A-Za-z_]/.test(c)) {
+        let j = i; while (j < n && /\w/.test(code[j])) j++;
+        const w = code.slice(i, j); i = j;
+        if (defs[w] !== undefined && depth < 8) { toks.push(...lex(defs[w], defs, depth + 1, L())); continue; }
+        toks.push({ k: KW.has(w) ? 'kw' : 'id', v: w, line: L() });
+        continue;
+      }
+      if (c === "'") {
+        let j = i + 1, ch;
+        if (code[j] === '\\') { const r = esc(code, j); ch = r.ch; j = r.j; } else { ch = code.charCodeAt(j); j++; }
+        if (code[j] !== "'") throw new CErr("ใน ' ' ใส่ได้ตัวอักษรเดียว ถ้าเป็นข้อความให้ใช้ \" \"", L());
+        toks.push({ k: 'num', v: ch, t: 'int', line: L() }); i = j + 1; continue;
+      }
+      if (c === '"') {
+        let j = i + 1, s = '';
+        while (j < n && code[j] !== '"') {
+          if (code[j] === '\n') throw new CErr('ข้อความใน " " ไม่ได้ปิดเครื่องหมายคำพูด', L());
+          if (code[j] === '\\') { const r = esc(code, j); s += String.fromCharCode(r.ch); j = r.j; } else { s += code[j]; j++; }
+        }
+        if (j >= n) throw new CErr('ข้อความใน " " ไม่ได้ปิดเครื่องหมายคำพูด', L());
+        i = j + 1;
+        const last = toks[toks.length - 1];
+        if (last && last.k === 'str') last.v += s; else toks.push({ k: 'str', v: s, line: L() });
+        continue;
+      }
+      const p3 = code.substr(i, 3), p2 = code.substr(i, 2);
+      if (P3.includes(p3)) { toks.push({ k: 'p', v: p3, line: L() }); i += 3; continue; }
+      if (P2.includes(p2)) { toks.push({ k: 'p', v: p2, line: L() }); i += 2; continue; }
+      if ('+-*/%=<>!&|^~?:;,(){}[].'.includes(c)) { toks.push({ k: 'p', v: c, line: L() }); i++; continue; }
+      throw new CErr('ไม่รู้จักตัวอักษร "' + c + '" (ถ้าเป็นภาษาไทยต้องอยู่ใน " ")', L());
+    }
+    return toks;
+  }
+
+  function parse(toks) {
+    let p = 0;
+    const lastLine = toks.length ? toks[toks.length - 1].line : 1;
+    const peek = (o = 0) => toks[p + o] || { k: 'eof', v: '', line: lastLine };
+    const isP = (v, o = 0) => { const t = peek(o); return t.k === 'p' && t.v === v; };
+    const isKw = (v, o = 0) => { const t = peek(o); return t.k === 'kw' && t.v === v; };
+    const isType = (o = 0) => { const t = peek(o); return t.k === 'kw' && TYPES.has(t.v); };
+    const next = () => { const t = peek(); p++; return t; };
+    const expect = v => {
+      const t = peek();
+      if ((t.k === 'p' || t.k === 'kw') && t.v === v) { p++; return t; }
+      const prev = toks[p - 1];
+      if ((v === ';' || v === ')') && prev) throw new CErr(`ขาด "${v}" ${v === ';' ? 'ท้ายคำสั่ง' : 'ปิดวงเล็บ'}`, prev.line);
+      throw new CErr(`ต้องมี "${v}" ${t.k === 'eof' ? 'ก่อนจบโปรแกรม' : 'ก่อน "' + t.v + '"'}`, t.line);
+    };
+    const parseType = () => {
+      const ws = []; while (isType()) ws.push(next().v);
+      if (isP('*')) throw new CErr('ยังไม่รองรับ pointer (*)', peek().line);
+      if (ws.includes('double')) return 'double';
+      if (ws.includes('float')) return 'float';
+      if (ws.includes('char')) return 'char';
+      if (ws.includes('void')) return 'void';
+      return 'int';
+    };
+    const ident = () => {
+      const t = next();
+      if (t.k !== 'id') throw new CErr(t.k === 'kw' ? `"${t.v}" เป็นคำสงวน ใช้เป็นชื่อตัวแปรไม่ได้` : `ต้องมีชื่อตัวแปรก่อน "${t.v}"`, t.line);
+      return t;
+    };
+
+    function parseDecl() {
+      const line = peek().line, type = parseType(), items = [];
+      if (type === 'void') throw new CErr('ประกาศตัวแปรชนิด void ไม่ได้', line);
+      do {
+        const nt = ident(); let arr = false, size = null, init = null;
+        if (isP('[')) { next(); arr = true; if (!isP(']')) size = parseExpr(); expect(']'); if (isP('[')) throw new CErr('ยังไม่รองรับอาร์เรย์ 2 มิติ', nt.line); }
+        if (isP('=')) {
+          next();
+          if (isP('{')) { next(); init = { list: [] }; while (!isP('}')) { init.list.push(parseAssign()); if (!isP('}')) expect(','); } next(); }
+          else init = parseAssign();
+        }
+        items.push({ name: nt.v, arr, size, init, line: nt.line });
+      } while (isP(',') && next());
+      expect(';');
+      return { k: 'decl', type, items, line };
+    }
+    function parseBlock() {
+      const t = expect('{'), body = [];
+      while (!isP('}')) { if (peek().k === 'eof') throw new CErr('ขาด "}" ปิดบล็อกที่เปิดไว้', t.line); body.push(parseStmt()); }
+      next();
+      return { k: 'block', body, line: t.line };
+    }
+    function parseStmt() {
+      const t = peek();
+      if (isP('{')) return parseBlock();
+      if (isP(';')) { next(); return { k: 'empty', line: t.line }; }
+      if (isType()) return parseDecl();
+      if (t.k === 'kw') {
+        next();
+        switch (t.v) {
+          case 'if': { expect('('); const c = parseExpr(); expect(')'); const th = parseStmt(); let el = null; if (isKw('else')) { next(); el = parseStmt(); } return { k: 'if', c, th, el, line: t.line }; }
+          case 'while': { expect('('); const c = parseExpr(); expect(')'); return { k: 'while', c, body: parseStmt(), line: t.line }; }
+          case 'do': { const body = parseStmt(); expect('while'); expect('('); const c = parseExpr(); expect(')'); expect(';'); return { k: 'do', c, body, line: t.line }; }
+          case 'for': {
+            expect('('); let init = null;
+            if (isP(';')) next(); else if (isType()) init = parseDecl(); else { init = { k: 'expr', e: parseExpr(), line: t.line }; expect(';'); }
+            const cond = isP(';') ? null : parseExpr(); expect(';');
+            const step = isP(')') ? null : parseExpr(); expect(')');
+            return { k: 'for', init, cond, step, body: parseStmt(), line: t.line };
+          }
+          case 'return': { const e = isP(';') ? null : parseExpr(); expect(';'); return { k: 'ret', e, line: t.line }; }
+          case 'break': expect(';'); return { k: 'break', line: t.line };
+          case 'continue': expect(';'); return { k: 'cont', line: t.line };
+          case 'switch': {
+            expect('('); const e = parseExpr(); expect(')'); expect('{'); const body = [];
+            while (!isP('}')) {
+              if (peek().k === 'eof') throw new CErr('ขาด "}" ปิด switch', t.line);
+              if (isKw('case')) { const ct = next(); const v = parseCond(); expect(':'); body.push({ k: 'case', v, line: ct.line }); }
+              else if (isKw('default')) { const ct = next(); expect(':'); body.push({ k: 'default', line: ct.line }); }
+              else body.push(parseStmt());
+            }
+            next();
+            return { k: 'switch', e, body, line: t.line };
+          }
+          case 'else': throw new CErr('เจอ else ที่ไม่มี if คู่กัน (ตรวจ { } และ ; หลัง if)', t.line);
+          default: p--;
+        }
+      }
+      const e = parseExpr(); expect(';');
+      return { k: 'expr', e, line: t.line };
+    }
+    function parseExpr() { let e = parseAssign(); while (isP(',')) { const t = next(); e = { k: 'comma', a: e, b: parseAssign(), line: t.line }; } return e; }
+    const ASSIGN = ['=','+=','-=','*=','/=','%=','&=','|=','^=','<<=','>>='];
+    function parseAssign() {
+      const l = parseCond(), t = peek();
+      if (t.k === 'p' && ASSIGN.includes(t.v)) { next(); return { k: 'assign', op: t.v, l, r: parseAssign(), line: t.line }; }
+      return l;
+    }
+    function parseCond() {
+      const c = parseBin(0);
+      if (isP('?')) { const t = next(); const a = parseExpr(); expect(':'); return { k: 'cond', c, a, b: parseCond(), line: t.line }; }
+      return c;
+    }
+    const PREC = [['||'],['&&'],['|'],['^'],['&'],['==','!='],['<','>','<=','>='],['<<','>>'],['+','-'],['*','/','%']];
+    function parseBin(lv) {
+      if (lv >= PREC.length) return parseUnary();
+      let l = parseBin(lv + 1);
+      while (peek().k === 'p' && PREC[lv].includes(peek().v)) { const t = next(); l = { k: 'bin', op: t.v, l, r: parseBin(lv + 1), line: t.line }; }
+      return l;
+    }
+    function parseUnary() {
+      const t = peek();
+      if (t.k === 'p' && ['-','+','!','~','&','++','--','*'].includes(t.v)) {
+        next();
+        if (t.v === '*') throw new CErr('ยังไม่รองรับ pointer (*)', t.line);
+        return { k: 'un', op: t.v, e: parseUnary(), line: t.line };
+      }
+      if (isP('(') && isType(1)) { next(); const ty = parseType(); expect(')'); return { k: 'cast', ty, e: parseUnary(), line: t.line }; }
+      if (isKw('sizeof')) {
+        next();
+        if (isP('(') && isType(1)) { next(); const ty = parseType(); expect(')'); return { k: 'num', v: SIZE[ty] || 4, t: 'int', line: t.line }; }
+        return { k: 'sizeof', e: parseUnary(), line: t.line };
+      }
+      return parsePostfix();
+    }
+    function parsePostfix() {
+      let e = parsePrimary();
+      for (;;) {
+        if (isP('[')) { const t = next(); const i = parseExpr(); expect(']'); e = { k: 'idx', a: e, i, line: t.line }; }
+        else if (isP('(')) {
+          const t = next();
+          if (e.k !== 'id') throw new CErr('เรียกฟังก์ชันไม่ถูกต้อง', t.line);
+          const args = []; while (!isP(')')) { if (peek().k === 'eof') expect(')'); args.push(parseAssign()); if (!isP(')')) expect(','); }
+          next(); e = { k: 'call', name: e.name, args, line: t.line };
+        }
+        else if (isP('++') || isP('--')) { const t = next(); e = { k: 'post', op: t.v, e, line: t.line }; }
+        else return e;
+      }
+    }
+    function parsePrimary() {
+      const t = next();
+      if (t.k === 'num') return { k: 'num', v: t.v, t: t.t, line: t.line };
+      if (t.k === 'str') return { k: 'str', v: t.v, line: t.line };
+      if (t.k === 'id') return { k: 'id', name: t.v, line: t.line };
+      if (t.k === 'p' && t.v === '(') { const e = parseExpr(); expect(')'); return e; }
+      if (t.k === 'eof') throw new CErr('โปรแกรมจบก่อนเวลา อาจลืม } หรือ ;', t.line);
+      throw new CErr(`ไม่คาดว่าจะเจอ "${t.v}" ตรงนี้`, t.line);
+    }
+
+    const prog = { globals: [], funcs: {} };
+    while (peek().k !== 'eof') {
+      if (!isType()) throw new CErr(`ไม่คาดว่าจะเจอ "${peek().v}" นอกฟังก์ชัน (โค้ดต้องอยู่ใน int main() { ... })`, peek().line);
+      const save = p, type = parseType(), nt = ident();
+      if (isP('(')) {
+        next(); const params = [];
+        while (!isP(')')) {
+          if (isKw('void') && isP(')', 1)) { next(); break; }
+          const pt = parseType(), pn = ident(); let arr = false;
+          if (isP('[')) { next(); if (!isP(']')) parseExpr(); expect(']'); arr = true; }
+          params.push({ type: pt, name: pn.v, arr });
+          if (!isP(')')) expect(',');
+        }
+        next();
+        if (isP(';')) { next(); continue; }
+        prog.funcs[nt.v] = { type, params, body: parseBlock(), line: nt.line };
+      } else { p = save; prog.globals.push(parseDecl()); }
+    }
+    return prog;
+  }
+
+  // ---------- formatting ----------
+  function fixed(x, p) {
+    if (!isFinite(x)) return isNaN(x) ? 'nan' : 'inf';
+    if (x >= 1e21) return BigInt(Math.round(x)).toString() + (p ? '.' + '0'.repeat(p) : '');
+    const full = x.toFixed(Math.min(100, p + 40)), dot = full.indexOf('.');
+    const frac = full.slice(dot + 1), rest = frac.slice(p);
+    const d = (full.slice(0, dot) + frac.slice(0, p)).split('').map(Number);
+    let up = false;
+    if (rest[0] > '5') up = true;
+    else if (rest[0] === '5') up = /[1-9]/.test(rest.slice(1)) || d[d.length - 1] % 2 === 1;
+    if (up) { let k = d.length - 1; while (k >= 0 && d[k] === 9) d[k--] = 0; if (k < 0) d.unshift(1); else d[k]++; }
+    const s = d.join(''), il = s.length - p;
+    return p ? s.slice(0, il) + '.' + s.slice(il) : s;
+  }
+  function expo(x, p, up) {
+    let e = x === 0 ? 0 : Math.floor(Math.log10(x)), m = x === 0 ? 0 : x / Math.pow(10, e);
+    if (m >= 10) { m /= 10; e++; } else if (m && m < 1) { m *= 10; e--; }
+    let s = fixed(m, p);
+    if (/^10/.test(s)) { e++; s = fixed(m / 10, p); }
+    const r = s + 'e' + (e < 0 ? '-' : '+') + String(Math.abs(e)).padStart(2, '0');
+    return up ? r.toUpperCase() : r;
+  }
+  function gfmt(x, p, up, alt) {
+    const P = p === 0 ? 1 : p;
+    if (x === 0) return alt ? fixed(0, P - 1) : '0';
+    const X = +expo(x, P - 1).split('e')[1];
+    let s = (P > X && X >= -4) ? fixed(x, P - 1 - X) : expo(x, P - 1, up);
+    if (!alt) s = s.replace(/\.?0+(?=$|e|E)/, m => (m.startsWith('.') || s.includes('.')) ? '' : m);
+    return s;
+  }
+
+  function run(src, input = '', opts = {}) {
+    let out = '', ip = 0, steps = 0, depth = 0;
+    const MAXSTEPS = opts.maxSteps || 3e6;
+    input = String(input).replace(/\r/g, '');
+    src = String(src).replace(/\r/g, '').replace(/[“”„″]/g, '"').replace(/[‘’′]/g, "'").replace(/ /g, ' ');
+    const BRK = { s: 'b' }, CNT = { s: 'c' };
+    class Exit { constructor(c) { this.code = c; } }
+    let pre, prog;
+    try {
+      pre = preprocess(src);
+      prog = parse(lex(pre.code, pre.defs));
+      if (!prog.funcs.main) throw new CErr('ไม่พบฟังก์ชัน main (ต้องมี int main() { ... })', 1);
+    } catch (e) { return { out: '', err: e instanceof CErr ? { msg: e.message, line: e.line } : { msg: String(e.message || e), line: 0 } }; }
+
+    const globals = new Map();
+    let scopes = [globals];
+    globals.set('stdin', { t: 'int', v: 0, init: true, name: 'stdin' });
+    const conv = (t, x) => {
+      switch (t) {
+        case 'int': return Math.trunc(x) | 0;
+        case 'char': return ((Math.trunc(x) | 0) << 24) >> 24;
+        case 'float': return Math.fround(x);
+        default: return +x;
+      }
+    };
+    const mk = (t, v) => ({ t, v: conv(t, v) });
+    function lookup(name, line) {
+      for (let i = scopes.length - 1; i >= 0; i--) { const c = scopes[i].get(name); if (c) return c; }
+      throw new CErr(`ไม่รู้จักตัวแปร "${name}" (ยังไม่ได้ประกาศ หรือพิมพ์ชื่อผิด)`, line);
+    }
+    function num(v, line) {
+      if (!v || v.t === 'str' || v.arr) throw new CErr('ใช้ข้อความหรืออาร์เรย์ในการคำนวณแบบนี้ไม่ได้', line);
+      if (v.void) throw new CErr('ฟังก์ชัน void ไม่มีค่าส่งกลับ', line);
+      if (v.t === 'ptr') throw new CErr('ใช้ & ได้เฉพาะใน scanf', line);
+      return v;
+    }
+    const truth = (v, line) => num(v, line).v !== 0;
+    function strOf(v, line) {
+      if (v.t === 'str') return v.s;
+      const a = v.arr ? v : v.t === 'ptr' && v.cell ? v.cell : null;
+      if (!a) throw new CErr('ต้องเป็นข้อความ (char ชื่อ[ขนาด] หรือ "...")', line);
+      let s = ''; for (let i = 0; i < a.size && a.data[i] !== 0; i++) s += String.fromCharCode(a.data[i] < 0 ? a.data[i] + 256 : a.data[i]);
+      return s;
+    }
+    function store(a, s, line) {
+      if (s.length + 1 > a.size) throw new CErr(`ข้อความ "${s.slice(0, 20)}" ยาว ${s.length} ตัว เกินขนาด ${a.name}[${a.size}] (ต้องเผื่อที่ให้ \\0 อีก 1 ช่อง)`, line);
+      for (let i = 0; i < s.length; i++) a.data[i] = s.charCodeAt(i) > 127 ? s.charCodeAt(i) : conv('char', s.charCodeAt(i));
+      a.data[s.length] = 0;
+    }
+
+    function lv(e) {
+      if (e.k === 'id') {
+        const c = lookup(e.name, e.line);
+        if (c.arr) throw new CErr(`กำหนดค่าให้ทั้งอาร์เรย์ "${e.name}" ด้วย = ไม่ได้ (ข้อความให้ใช้ strcpy)`, e.line);
+        return { t: c.t, name: e.name, cell: null,
+          get: () => { if (!c.init) throw new CErr(`ตัวแปร "${e.name}" ยังไม่ได้กำหนดค่า (ควรใส่ค่าเริ่มต้น เช่น = 0)`, e.line); return { t: c.t, v: c.v }; },
+          set: v => { c.v = conv(c.t, v); c.init = true; return c.v; } };
+      }
+      if (e.k === 'idx') {
+        const a = ev(e.a), i = num(ev(e.i), e.line);
+        if (isFl(i.t)) throw new CErr('index ของอาร์เรย์ต้องเป็นจำนวนเต็ม', e.line);
+        if (a.t === 'str') {
+          if (i.v < 0 || i.v > a.s.length) throw new CErr('index เกินความยาวข้อความ', e.line);
+          return { t: 'char', get: () => ({ t: 'char', v: i.v < a.s.length ? a.s.charCodeAt(i.v) : 0 }), set: () => { throw new CErr('แก้ไขข้อความคงที่ไม่ได้', e.line); } };
+        }
+        if (!a.arr) throw new CErr('ใช้ [ ] ได้กับอาร์เรย์เท่านั้น', e.line);
+        if (i.v < 0 || i.v >= a.size) throw new CErr(`index ${i.v} เกินขนาดอาร์เรย์ ${a.name}[${a.size}] (ใช้ได้ 0 ถึง ${a.size - 1})`, e.line);
+        return { t: a.et, name: a.name, get: () => ({ t: a.et, v: a.data[i.v] }), set: v => (a.data[i.v] = conv(a.et, v)) };
+      }
+      throw new CErr('ด้านซ้ายของ = ต้องเป็นตัวแปร', e.line);
+    }
+
+    function arith(op, a, b, line) {
+      num(a, line); num(b, line);
+      const fl = isFl(a.t) || isFl(b.t), rt = fl ? (a.t === 'double' || b.t === 'double' ? 'double' : 'float') : 'int';
+      const x = a.v, y = b.v;
+      switch (op) {
+        case '+': return mk(rt, x + y);
+        case '-': return mk(rt, x - y);
+        case '*': return fl ? mk(rt, x * y) : { t: 'int', v: Math.imul(x, y) };
+        case '/': if (!fl && y === 0) throw new CErr('หารด้วย 0 ไม่ได้', line); return mk(rt, x / y);
+        case '%':
+          if (fl) throw new CErr('ใช้ % กับทศนิยม (float/double) ไม่ได้ ใช้ได้กับจำนวนเต็มเท่านั้น', line);
+          if (y === 0) throw new CErr('หาเศษด้วย % 0 ไม่ได้', line);
+          return { t: 'int', v: (x % y) | 0 };
+        case '<': return { t: 'int', v: +(x < y) }; case '>': return { t: 'int', v: +(x > y) };
+        case '<=': return { t: 'int', v: +(x <= y) }; case '>=': return { t: 'int', v: +(x >= y) };
+        case '==': return { t: 'int', v: +(x === y) }; case '!=': return { t: 'int', v: +(x !== y) };
+      }
+      if (fl) throw new CErr(`ใช้ ${op} กับทศนิยมไม่ได้ ใช้ได้กับจำนวนเต็มเท่านั้น`, line);
+      if ((op === '<<' || op === '>>') && (y < 0 || y >= 32)) throw new CErr(`shift ด้วย ${y} ไม่ได้ (ต้องอยู่ระหว่าง 0–31 ถ้าติดลบให้ใช้ทิศตรงข้าม)`, line);
+      switch (op) {
+        case '&': return { t: 'int', v: x & y }; case '|': return { t: 'int', v: x | y }; case '^': return { t: 'int', v: x ^ y };
+        case '<<': return { t: 'int', v: x << y }; case '>>': return { t: 'int', v: x >> y };
+      }
+      throw new CErr('ไม่รู้จักเครื่องหมาย ' + op, line);
+    }
+
+    function ev(e) {
+      switch (e.k) {
+        case 'num': return { t: e.t, v: e.v };
+        case 'str': return { t: 'str', s: e.v };
+        case 'id': { const c = lookup(e.name, e.line); if (c.arr) return c; return lv(e).get(); }
+        case 'idx': return lv(e).get();
+        case 'assign': {
+          const r = ev(e.r);
+          if (r.t === 'str' || r.arr) throw new CErr('ใช้ = กับข้อความไม่ได้ ให้ใช้ strcpy(ปลายทาง, ต้นทาง)', e.line);
+          const l = lv(e.l);
+          const val = e.op === '=' ? num(r, e.line) : arith(e.op.slice(0, -1), l.get(), r, e.line);
+          return { t: l.t, v: l.set(val.v) };
+        }
+        case 'bin': {
+          if (e.op === '&&') return { t: 'int', v: truth(ev(e.l), e.line) && truth(ev(e.r), e.line) ? 1 : 0 };
+          if (e.op === '||') return { t: 'int', v: truth(ev(e.l), e.line) || truth(ev(e.r), e.line) ? 1 : 0 };
+          const a = ev(e.l), b = ev(e.r);
+          if ((a.t === 'str' || a.arr || b.t === 'str' || b.arr) && (e.op === '==' || e.op === '!=')) throw new CErr('เทียบข้อความด้วย == ไม่ได้ ให้ใช้ strcmp(a, b) == 0', e.line);
+          return arith(e.op, a, b, e.line);
+        }
+        case 'un': {
+          if (e.op === '&') {
+            if (e.e.k === 'id') { const c = lookup(e.e.name, e.line); if (c.arr) return { t: 'ptr', cell: c, name: c.name }; }
+            const l = lv(e.e); return { t: 'ptr', lv: l, name: l.name };
+          }
+          if (e.op === '++' || e.op === '--') { const l = lv(e.e); const o = l.get(); l.set(o.v + (e.op === '++' ? 1 : -1)); return l.get(); }
+          const v = num(ev(e.e), e.line), rt = isFl(v.t) ? v.t : 'int';
+          if (e.op === '-') return mk(rt, -v.v);
+          if (e.op === '+') return mk(rt, v.v);
+          if (e.op === '!') return { t: 'int', v: v.v === 0 ? 1 : 0 };
+          if (isFl(v.t)) throw new CErr('ใช้ ~ กับทศนิยมไม่ได้', e.line);
+          return { t: 'int', v: ~v.v };
+        }
+        case 'post': { const l = lv(e.e); const o = l.get(); l.set(o.v + (e.op === '++' ? 1 : -1)); return o; }
+        case 'cast': { const v = num(ev(e.e), e.line); return mk(e.ty === 'void' ? 'int' : e.ty, v.v); }
+        case 'cond': return truth(ev(e.c), e.line) ? ev(e.a) : ev(e.b);
+        case 'comma': ev(e.a); return ev(e.b);
+        case 'sizeof': { const v = ev(e.e); if (v.arr) return { t: 'int', v: v.size * SIZE[v.et] }; if (v.t === 'str') return { t: 'int', v: v.s.length + 1 }; return { t: 'int', v: SIZE[v.t] || 4 }; }
+        case 'call': return call(e);
+      }
+      throw new CErr('นิพจน์ไม่ถูกต้อง', e.line);
+    }
+
+    function fmtPrintf(fmt, args, line) {
+      let o = '', ai = 0;
+      const nextArg = c => { const a = args[ai++]; if (a === undefined) throw new CErr(`printf มี %${c} มากกว่าจำนวนค่าที่ส่งให้`, line); return a; };
+      for (let i = 0; i < fmt.length; i++) {
+        if (fmt[i] !== '%') { o += fmt[i]; continue; }
+        const m = /^%([-+ 0#]*)(\d+|\*)?(\.(\d+|\*)?)?(hh|h|ll|l|L|z)?([diucsfFeEgGxXo%])/.exec(fmt.slice(i));
+        if (!m) throw new CErr(`รูปแบบ "${fmt.slice(i, i + 3)}" ใน printf ไม่ถูกต้อง (ถ้าจะพิมพ์ % ให้ใช้ %%)`, line);
+        i += m[0].length - 1;
+        const flags = m[1], cv = m[6];
+        if (cv === '%') { o += '%'; continue; }
+        let width = m[2] === '*' ? num(nextArg('*'), line).v : m[2] ? +m[2] : 0;
+        let prec = m[3] ? (m[4] === '*' ? num(nextArg('*'), line).v : m[4] ? +m[4] : 0) : undefined;
+        let left = flags.includes('-');
+        if (width < 0) { left = true; width = -width; }
+        const a = nextArg(cv);
+        let s, sign = '', numeric = true;
+        if ('diuxXo'.includes(cv)) {
+          num(a, line);
+          if (isFl(a.t)) throw new CErr(`ใช้ %${cv} กับค่าทศนิยม (${a.t}) ไม่ได้ ให้ใช้ %f หรือแปลงด้วย (int)`, line);
+          let v = a.v;
+          if (cv === 'u') v = v >>> 0;
+          if ('xXo'.includes(cv)) { s = (v >>> 0).toString(cv === 'o' ? 8 : 16); if (cv === 'X') s = s.toUpperCase(); }
+          else { s = Math.abs(v).toString(); if (v < 0) sign = '-'; }
+          if (prec !== undefined) s = s.padStart(prec, '0');
+        } else if ('fFeEgG'.includes(cv)) {
+          num(a, line);
+          if (!isFl(a.t)) throw new CErr(`ใช้ %${cv} กับจำนวนเต็ม (int) ไม่ได้ ให้ใช้ %d หรือแปลงด้วย (float)`, line);
+          const v = a.v, p = prec === undefined ? 6 : prec;
+          if (v < 0 || Object.is(v, -0)) sign = '-';
+          const x = Math.abs(v);
+          s = cv === 'f' || cv === 'F' ? fixed(x, p) : cv === 'e' || cv === 'E' ? expo(x, p, cv === 'E') : gfmt(x, p, cv === 'G', flags.includes('#'));
+        } else if (cv === 'c') {
+          num(a, line); numeric = false;
+          s = String.fromCharCode(a.v < 0 ? a.v + 256 : a.v);
+        } else {
+          numeric = false;
+          if (a.t !== 'str' && !a.arr) throw new CErr('ใช้ %s กับค่าที่ไม่ใช่ข้อความไม่ได้ (ตัวเลขใช้ %d หรือ %f)', line);
+          s = strOf(a, line);
+          if (prec !== undefined) s = s.slice(0, prec);
+        }
+        if (numeric && !sign) sign = flags.includes('+') ? '+' : flags.includes(' ') ? ' ' : '';
+        let body = sign + s;
+        if (body.length < width) {
+          if (left) body = body.padEnd(width);
+          else if (numeric && flags.includes('0') && !(prec !== undefined && 'diuxXo'.includes(cv))) body = sign + s.padStart(width - sign.length, '0');
+          else body = body.padStart(width);
+        }
+        o += body;
+      }
+      return o;
+    }
+
+    function doScanf(argExprs, line) {
+      const fmtv = ev(argExprs[0]), fmt = strOf(fmtv, line);
+      for (let k = 1; k < argExprs.length; k++) {
+        const a = argExprs[k];
+        if (a.k === 'id') { const c = lookup(a.name, a.line); if (!c.arr) throw new CErr(`ลืมใส่ & หน้า ${a.name} ใน scanf (ต้องเขียน &${a.name})`, line); }
+      }
+      const targets = argExprs.slice(1).map(ev);
+      let count = 0, ti = 0;
+      const skipWs = () => { while (ip < input.length && /\s/.test(input[ip])) ip++; };
+      const target = spec => { const t = targets[ti++]; if (!t) throw new CErr(`scanf มี %${spec} มากกว่าจำนวนตัวแปรที่ส่งให้`, line); return t; };
+      const scalar = (t, spec) => {
+        if (t.t === 'ptr' && t.lv) return t.lv;
+        if (t.t === 'ptr' && t.cell) throw new CErr(`%${spec} ใช้รับค่าใส่อาร์เรย์ทั้งก้อนไม่ได้`, line);
+        throw new CErr('ตัวแปรใน scanf ต้องมี & นำหน้า', line);
+      };
+      const charArr = (t, spec) => {
+        if (t.arr) return t;
+        if (t.t === 'ptr' && t.cell) return t.cell;
+        throw new CErr(`%${spec} ต้องรับค่าใส่ตัวแปรข้อความ char ชื่อ[ขนาด] (ไม่ต้องใส่ &)`, line);
+      };
+      for (let i = 0; i < fmt.length; i++) {
+        const ch = fmt[i];
+        if (/\s/.test(ch)) { skipWs(); continue; }
+        if (ch !== '%') { if (input[ip] === ch) { ip++; continue; } break; }
+        const m = /^%(\*)?(\d+)?(hh|h|ll|l|L)?(\[\^?\]?[^\]]*\]|[dicsfFeEgGxu%])/.exec(fmt.slice(i));
+        if (!m) throw new CErr(`รูปแบบ "${fmt.slice(i, i + 3)}" ใน scanf ไม่ถูกต้อง`, line);
+        i += m[0].length - 1;
+        const sup = !!m[1], width = m[2] ? +m[2] : Infinity, len = m[3] || '', cv = m[4];
+        if (cv === '%') { skipWs(); if (input[ip] === '%') { ip++; continue; } break; }
+        if (cv !== 'c' && cv[0] !== '[') skipWs();
+        if (ip >= input.length) return count === 0 ? -1 : count;
+        const rest = input.slice(ip, ip + (width === Infinity ? input.length : width));
+        const t = sup ? null : target(cv);
+        if ('diux'.includes(cv)) {
+          const mm = (cv === 'x' ? /^[+-]?(0[xX])?[0-9a-fA-F]+/ : /^[+-]?\d+/).exec(rest);
+          if (t) { const l = scalar(t, cv); if (isFl(l.t)) throw new CErr(`ใช้ %${cv} รับค่าใส่ตัวแปร ${l.t} "${l.name}" ไม่ได้ ให้ใช้ ${l.t === 'double' ? '%lf' : '%f'}`, line); }
+          if (!mm) break;
+          ip += mm[0].length;
+          if (t) { scalar(t, cv).set(parseInt(mm[0], cv === 'x' ? 16 : 10)); count++; }
+        } else if ('fFeEgG'.includes(cv)) {
+          if (t) {
+            const l = scalar(t, cv);
+            if (!isFl(l.t)) throw new CErr(`ใช้ %${len}${cv} รับค่าใส่ตัวแปร ${l.t} "${l.name}" ไม่ได้ ให้ใช้ %d`, line);
+            if (l.t === 'double' && len !== 'l') throw new CErr(`ตัวแปร double "${l.name}" ต้องรับด้วย %lf`, line);
+            if (l.t === 'float' && len === 'l') throw new CErr(`ตัวแปร float "${l.name}" ต้องรับด้วย %f (ไม่ใช่ %lf)`, line);
+          }
+          const mm = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(rest);
+          if (!mm) break;
+          ip += mm[0].length;
+          if (t) { scalar(t, cv).set(Number(mm[0])); count++; }
+        } else if (cv === 's') {
+          const mm = /^\S+/.exec(rest);
+          if (!mm) break;
+          ip += mm[0].length;
+          if (t) { store(charArr(t, 's'), mm[0], line); count++; }
+        } else if (cv === 'c') {
+          const n = width === Infinity ? 1 : width, s = input.slice(ip, ip + n);
+          ip += s.length;
+          if (t) {
+            if (t.t === 'ptr' && t.lv) { if (isFl(t.lv.t)) throw new CErr('%c ต้องรับค่าใส่ตัวแปร char', line); t.lv.set(s.charCodeAt(0)); }
+            else { const a = charArr(t, 'c'); for (let k = 0; k < s.length && k < a.size; k++) a.data[k] = s.charCodeAt(k); }
+            count++;
+          }
+        } else {
+          let body = cv.slice(1, -1); const neg = body[0] === '^'; if (neg) body = body.slice(1);
+          const set = new Set();
+          for (let k = 0; k < body.length; k++) {
+            if (body[k + 1] === '-' && k + 2 < body.length) { for (let c = body.charCodeAt(k); c <= body.charCodeAt(k + 2); c++) set.add(String.fromCharCode(c)); k += 2; }
+            else set.add(body[k]);
+          }
+          let k = 0; while (k < rest.length && set.has(rest[k]) !== neg) k++;
+          if (k === 0) break;
+          const s = rest.slice(0, k); ip += k;
+          if (t) { store(charArr(t, '['), s, line); count++; }
+        }
+      }
+      return count;
+    }
+
+    const lib = {
+      printf(args, line) {
+        if (!args.length) throw new CErr('printf ต้องมีข้อความ', line);
+        const vals = args.map(ev);
+        if (vals[0].t !== 'str' && !vals[0].arr) throw new CErr('ค่าแรกของ printf ต้องเป็นข้อความใน " "', line);
+        const s = fmtPrintf(strOf(vals[0], line), vals.slice(1), line);
+        out += s; return { t: 'int', v: s.length };
+      },
+      scanf: (args, line) => ({ t: 'int', v: doScanf(args, line) }),
+      puts(args, line) { const s = strOf(ev(args[0]), line); out += s + '\n'; return { t: 'int', v: s.length + 1 }; },
+      putchar(args, line) { const v = num(ev(args[0]), line).v; out += String.fromCharCode(v < 0 ? v + 256 : v); return { t: 'int', v }; },
+      getchar() { if (ip >= input.length) return { t: 'int', v: -1 }; return { t: 'int', v: input.charCodeAt(ip++) }; },
+      fgets(args, line) {
+        const a = ev(args[0]), n = num(ev(args[1]), line).v;
+        if (!a.arr) throw new CErr('fgets ต้องใช้กับ char ชื่อ[ขนาด]', line);
+        if (ip >= input.length) return { t: 'int', v: 0 };
+        let s = ''; while (ip < input.length && s.length < n - 1) { const c = input[ip++]; s += c; if (c === '\n') break; }
+        store(a, s, line); return { t: 'int', v: 1 };
+      },
+      fflush: () => ({ t: 'int', v: 0 }),
+      strlen: (args, line) => ({ t: 'int', v: strOf(ev(args[0]), line).length }),
+      strcpy(args, line) { const d = ev(args[0]); if (!d.arr) throw new CErr('ปลายทางของ strcpy ต้องเป็น char ชื่อ[ขนาด]', line); store(d, strOf(ev(args[1]), line), line); return { t: 'int', v: 0 }; },
+      strcat(args, line) { const d = ev(args[0]); if (!d.arr) throw new CErr('ปลายทางของ strcat ต้องเป็น char ชื่อ[ขนาด]', line); store(d, strOf(d, line) + strOf(ev(args[1]), line), line); return { t: 'int', v: 0 }; },
+      strcmp(args, line) { const a = strOf(ev(args[0]), line), b = strOf(ev(args[1]), line); return { t: 'int', v: a < b ? -1 : a > b ? 1 : 0 }; },
+      abs: (args, line) => ({ t: 'int', v: Math.abs(num(ev(args[0]), line).v) | 0 }),
+      exit(args, line) { throw new Exit(args.length ? num(ev(args[0]), line).v : 0); }
+    };
+    const m1 = { sqrt: Math.sqrt, fabs: Math.abs, floor: Math.floor, ceil: Math.ceil, round: x => Math.sign(x) * Math.round(Math.abs(x)), sin: Math.sin, cos: Math.cos, tan: Math.tan, log: Math.log, log10: Math.log10, exp: Math.exp };
+    for (const k in m1) lib[k] = (args, line) => ({ t: 'double', v: m1[k](num(ev(args[0]), line).v) });
+    lib.pow = (args, line) => ({ t: 'double', v: Math.pow(num(ev(args[0]), line).v, num(ev(args[1]), line).v) });
+    const c1 = { toupper: c => c >= 97 && c <= 122 ? c - 32 : c, tolower: c => c >= 65 && c <= 90 ? c + 32 : c, isdigit: c => +(c >= 48 && c <= 57),
+      isalpha: c => +((c | 32) >= 97 && (c | 32) <= 122), isupper: c => +(c >= 65 && c <= 90), islower: c => +(c >= 97 && c <= 122), isspace: c => +[9, 10, 11, 12, 13, 32].includes(c) };
+    for (const k in c1) lib[k] = (args, line) => ({ t: 'int', v: c1[k](num(ev(args[0]), line).v) });
+
+    function call(e) {
+      const f = prog.funcs[e.name];
+      if (f) {
+        if (e.args.length !== f.params.length) throw new CErr(`ฟังก์ชัน ${e.name} ต้องการ ${f.params.length} ค่า แต่ส่งไป ${e.args.length} ค่า`, e.line);
+        const sc = new Map();
+        f.params.forEach((pp, k) => {
+          const a = ev(e.args[k]);
+          if (pp.arr) { if (!a.arr) throw new CErr(`ค่าที่ ${k + 1} ของ ${e.name} ต้องเป็นอาร์เรย์`, e.line); sc.set(pp.name, a); }
+          else sc.set(pp.name, { t: pp.type, v: conv(pp.type, num(a, e.line).v), init: true, name: pp.name });
+        });
+        if (++depth > 3000) throw new CErr('เรียกฟังก์ชันซ้อนกันลึกเกินไป (recursion ไม่มีจุดหยุด?)', e.line);
+        const saved = scopes; scopes = [globals, sc];
+        let r;
+        try { r = exec(f.body); } finally { scopes = saved; depth--; }
+        if (f.type === 'void') return { t: 'int', v: 0, void: true };
+        const rv = r && r.ret;
+        return { t: f.type, v: rv ? conv(f.type, num(rv, e.line).v) : 0 };
+      }
+      const L = lib[e.name];
+      if (!L) throw new CErr(`ไม่รู้จักฟังก์ชัน "${e.name}" (พิมพ์ชื่อผิด หรือยังไม่รองรับ)`, e.line);
+      const h = FN_HDR[e.name];
+      if (h && !pre.inc.has(h)) throw new CErr(`ใช้ ${e.name} ต้องมี #include <${h}> ไว้บนสุด`, e.line);
+      return L(e.args, e.line);
+    }
+
+    function declare(s, scope, global) {
+      for (const it of s.items) {
+        if (scope.has(it.name)) throw new CErr(`ประกาศตัวแปร "${it.name}" ซ้ำ`, it.line);
+        if (it.arr) {
+          let size;
+          if (it.size) { const v = num(ev(it.size), it.line); if (isFl(v.t)) throw new CErr('ขนาดอาร์เรย์ต้องเป็นจำนวนเต็ม', it.line); size = v.v; }
+          else if (it.init && it.init.list) size = it.init.list.length;
+          else if (it.init && it.init.k === 'str') size = it.init.v.length + 1;
+          else throw new CErr(`ต้องบอกขนาดอาร์เรย์ ${it.name}[ ]`, it.line);
+          if (size <= 0 || size > 1e6) throw new CErr(`ขนาดอาร์เรย์ ${it.name} ไม่ถูกต้อง`, it.line);
+          const cell = { arr: true, et: s.type, size, data: new Array(size).fill(0), name: it.name };
+          if (it.init) {
+            if (it.init.list) {
+              if (it.init.list.length > size) throw new CErr(`ค่าเริ่มต้นมีมากกว่าขนาด ${it.name}[${size}]`, it.line);
+              it.init.list.forEach((x, k) => { cell.data[k] = conv(s.type, num(ev(x), it.line).v); });
+            } else if (it.init.k === 'str' && s.type === 'char') store(cell, it.init.v, it.line);
+            else throw new CErr('ค่าเริ่มต้นของอาร์เรย์ต้องอยู่ใน { } หรือเป็นข้อความ " "', it.line);
+          }
+          scope.set(it.name, cell);
+        } else {
+          const cell = { t: s.type, v: 0, init: !!global, name: it.name };
+          if (it.init) {
+            if (it.init.list) throw new CErr(`ตัวแปร ${it.name} ไม่ใช่อาร์เรย์ ใช้ { } ไม่ได้`, it.line);
+            const v = ev(it.init);
+            if (v.t === 'str' || v.arr) throw new CErr(s.type === 'char' ? `char ${it.name} เก็บได้ตัวอักษรเดียว ถ้าจะเก็บข้อความให้ใช้ char ${it.name}[50]` : `ตัวแปร ${s.type} เก็บข้อความไม่ได้`, it.line);
+            cell.v = conv(s.type, num(v, it.line).v); cell.init = true;
+          }
+          scope.set(it.name, cell);
+        }
+      }
+    }
+
+    function exec(s) {
+      if (++steps > MAXSTEPS) throw new CErr('โปรแกรมทำงานนานเกินไป (อาจเป็นลูปที่ไม่มีวันจบ)', s.line);
+      if (out.length > 200000) throw new CErr('แสดงผลยาวเกินไป (อาจเป็นลูปที่ไม่มีวันจบ)', s.line);
+      switch (s.k) {
+        case 'block': {
+          scopes.push(new Map());
+          try { for (const x of s.body) { const r = exec(x); if (r) return r; } } finally { scopes.pop(); }
+          return null;
+        }
+        case 'decl': declare(s, scopes[scopes.length - 1]); return null;
+        case 'expr': ev(s.e); return null;
+        case 'if': return truth(ev(s.c), s.line) ? exec(s.th) : s.el ? exec(s.el) : null;
+        case 'while': while (truth(ev(s.c), s.line)) { const r = exec(s.body); if (r === BRK) break; if (r && r !== CNT) return r; } return null;
+        case 'do': do { const r = exec(s.body); if (r === BRK) break; if (r && r !== CNT) return r; } while (truth(ev(s.c), s.line)); return null;
+        case 'for': {
+          scopes.push(new Map());
+          try {
+            if (s.init) exec(s.init);
+            while (!s.cond || truth(ev(s.cond), s.line)) {
+              const r = exec(s.body); if (r === BRK) break; if (r && r !== CNT) return r;
+              if (s.step) ev(s.step);
+              if (++steps > MAXSTEPS) throw new CErr('โปรแกรมทำงานนานเกินไป (อาจเป็นลูปที่ไม่มีวันจบ)', s.line);
+            }
+          } finally { scopes.pop(); }
+          return null;
+        }
+        case 'switch': {
+          const v = num(ev(s.e), s.line).v;
+          let start = s.body.findIndex(x => x.k === 'case' && num(ev(x.v), x.line).v === v);
+          if (start < 0) start = s.body.findIndex(x => x.k === 'default');
+          if (start < 0) return null;
+          scopes.push(new Map());
+          try {
+            for (let k = start; k < s.body.length; k++) {
+              const x = s.body[k]; if (x.k === 'case' || x.k === 'default') continue;
+              const r = exec(x); if (r === BRK) break; if (r) return r;
+            }
+          } finally { scopes.pop(); }
+          return null;
+        }
+        case 'ret': return { ret: s.e ? ev(s.e) : null };
+        case 'break': return BRK;
+        case 'cont': return CNT;
+        case 'empty': return null;
+      }
+      throw new CErr('คำสั่งไม่ถูกต้อง', s.line);
+    }
+
+    try {
+      for (const g of prog.globals) declare(g, globals, true);
+      const r = call({ k: 'call', name: 'main', args: [], line: prog.funcs.main.line });
+      return { out, err: null, code: r.v };
+    } catch (e) {
+      if (e instanceof Exit) return { out, err: null, code: e.code };
+      if (e instanceof CErr) return { out, err: { msg: e.message, line: e.line, runtime: true } };
+      if (e instanceof RangeError) return { out, err: { msg: 'โปรแกรมซ้อนกันลึกเกินไป', line: 0, runtime: true } };
+      throw e;
+    }
+  }
+  return { run };
+})();
+if (typeof module !== 'undefined') module.exports = CInt;
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const TEMPLATE = '#include <stdio.h>\n\nint main() {\n    \n\n    return 0;\n}\n';
+const KEY = 'c-drill-v1';
+const mq = matchMedia('(max-width: 899px)');
+let st = { code: {}, pass: {}, tried: {}, cur: EX[0].id, open: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) st = Object.assign(st, s); } catch (e) {}
+st.open = st.open || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const lab = e => e.id.replace('w1-', '');
+const wk = e => e.wk || 2;
+const ORDER = [...EX.map(e => e.id), 'quiz'];
+const GROUPS = [{ wk: 1, name: 'Week 1 · printf และ escape' }, { wk: 2, name: 'Week 2 · ตัวแปรและการคำนวณ' }];
+const ICON = {
+  ok: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="ผ่าน"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>',
+  no: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--no)" stroke-width="2.4" stroke-linecap="round" role="img" aria-label="ยังไม่ผ่าน"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  todo: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--line)" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>',
+  quiz: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17v.1"/></svg>',
+  chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  bulb: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>'
+};
+const status = id => st.pass[id] ? 'ok' : st.tried[id] ? 'no' : 'todo';
+
+let ex = null, errLine = 0, last = {};
+const code = $('code'), hl = $('hl'), gut = $('gut');
+
+function renderNav() {
+  const cw = st.cur === 'quiz' ? 2 : wk(EX.find(e => e.id === st.cur) || EX[0]);
+  $('nav').innerHTML = GROUPS.map(g => {
+    const items = EX.filter(e => wk(e) === g.wk), done = items.filter(e => st.pass[e.id]).length;
+    const open = st.open[g.wk] ?? (g.wk === cw);
+    const rows = items.map(e => `<button type="button" class="it" data-id="${e.id}" aria-current="${st.cur === e.id}">${ICON[status(e.id)]}<span class="no">${lab(e)}</span><span class="tt">${esc(e.title)}</span></button>`).join('')
+      + (g.wk === 2 ? `<button type="button" class="it" data-id="quiz" aria-current="${st.cur === 'quiz'}">${ICON.quiz}<span class="no">19</span><span class="tt">ทบทวนชนิดข้อมูล (19–20)</span></button>` : '');
+    return `<button type="button" class="gh" data-wk="${g.wk}" aria-expanded="${open}">${ICON.chev}<span>${g.name}</span><span class="cnt ${done === items.length ? 'full' : ''}">${done}/${items.length}</span></button><div class="gl"${open ? '' : ' hidden'}>${rows}</div>`;
+  }).join('');
+  const n = EX.filter(e => st.pass[e.id]).length;
+  $('pc').textContent = n; $('pt').textContent = EX.length;
+  $('pbar').style.width = (n / EX.length * 100) + '%';
+}
+
+const KWS = new Set('int float double char void long short unsigned signed const return if else for while do switch case default break continue sizeof struct'.split(' '));
+const TOK = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?)|('(?:\\.|[^'\\\n])*'?)|(^[ \t]*#[^\n]*)|(\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[fFlLuU]?\b)|([A-Za-z_]\w*)/gm;
+function highlight(src) {
+  let out = '', lastI = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(src))) {
+    out += esc(src.slice(lastI, m.index));
+    const t = m[0], c = m[1] ? 'tc' : m[2] || m[3] ? 'ts' : m[4] ? 'tp' : m[5] ? 'tn' : KWS.has(t) ? 'tk' : '';
+    out += c ? `<span class="${c}">${esc(t)}</span>` : esc(t);
+    lastI = TOK.lastIndex;
+    if (!t) TOK.lastIndex++;
+  }
+  return out + esc(src.slice(lastI)) + '\n ';
+}
+function paint() {
+  hl.innerHTML = highlight(code.value);
+  const n = code.value.split('\n').length;
+  let g = ''; for (let i = 1; i <= n; i++) g += `<div${i === errLine ? ' class="e"' : ''}>${i}</div>`;
+  gut.innerHTML = g;
+  sync();
+}
+function sync() {
+  hl.style.transform = `translate(${-code.scrollLeft}px,${-code.scrollTop}px)`;
+  gut.style.transform = `translateY(${-code.scrollTop}px)`;
+}
+
+function setTab(t) {
+  document.body.dataset.tab = t;
+  document.querySelectorAll('.mtabs [data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  renderBar();
+}
+function setPTab(p) {
+  document.querySelectorAll('.ptabs [data-p]').forEach(b => b.setAttribute('aria-selected', b.dataset.p === p));
+  document.querySelectorAll('[data-pp]').forEach(d => d.hidden = d.dataset.pp !== p);
+}
+function renderBar() {
+  const t = document.body.dataset.tab, run = `<button class="go" type="button" data-act="run"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>ตรวจคำตอบ</button>`;
+  $('mbar').innerHTML = t === 'prob' ? `<button class="go" type="button" data-act="code">เริ่มเขียนโค้ด</button>`
+    : t === 'code' ? `<button class="btn" type="button" data-act="own">Input ของฉัน</button>${run}`
+    : `<button class="btn" type="button" data-act="code" style="flex:1;justify-content:center">กลับไปแก้โค้ด</button>${run.replace('ตรวจคำตอบ', 'ตรวจอีกครั้ง')}`;
+}
+
+function openEx(id, keepTab) {
+  if (!ORDER.includes(id)) id = EX[0].id;
+  st.cur = id; save();
+  document.body.classList.remove('nav');
+  const quiz = id === 'quiz';
+  document.body.classList.toggle('quiz', quiz);
+  $('exview').hidden = quiz; $('quizview').hidden = !quiz;
+  const i = ORDER.indexOf(id);
+  if (quiz) { st.open[2] = st.open[2] ?? true; renderNav(); $('mcrumb').textContent = 'Week 2 · ข้อ 19–20'; $('mtitle').textContent = 'ทบทวนชนิดข้อมูล'; window.scrollTo(0, 0); return; }
+  ex = EX.find(e => e.id === id);
+  renderNav();
+  const crumb = `Week ${wk(ex)} · ข้อ ${lab(ex)}`;
+  $('crumb').textContent = `Week ${wk(ex)} › ข้อ ${lab(ex)}`; $('title').textContent = ex.title;
+  $('mcrumb').textContent = crumb; $('mtitle').textContent = ex.title;
+  document.title = `${ex.title} · C Lab`;
+  const pv = ORDER[i - 1], nx = ORDER[i + 1], nm = k => k === 'quiz' ? 'ข้อ 19–20' : `${k.startsWith('w1') ? 'W1 ' : ''}ข้อ ${k.replace('w1-', '')}`;
+  $('prev').hidden = !pv; $('next').hidden = !nx;
+  if (pv) { $('prev').textContent = '← ' + nm(pv); $('prev').dataset.go = pv; }
+  if (nx) { $('next').textContent = nm(nx) + ' →'; $('next').dataset.go = nx; }
+  $('desc').innerHTML = ex.desc;
+  $('tags').innerHTML = ex.tag.split(/\s+\+\s+/).map(t => `<span class="tag">${esc(t)}</span>`).join('') + `<span class="tag">${ex.tests.length} ชุดทดสอบ</span>`;
+  const noIn = ex.tests.every(t => t[0] === ''), s = ex.tests.slice(0, 2);
+  $('io').className = 'io' + (noIn ? ' one' : '');
+  $('io').innerHTML = noIn
+    ? `<div class="r h"><div>Output</div></div>` + s.map(t => `<div class="r"><pre>${esc(t[1])}</pre></div>`).join('')
+    : `<div class="r h"><div>Input</div><div>Output</div></div>` + s.map(t => `<div class="r"><pre>${esc(t[0])}</pre><pre>${esc(t[1])}</pre></div>`).join('');
+  $('iocount').textContent = noIn ? 'ข้อนี้ไม่มี Input' : ex.tests.length > 2 ? `ตอนตรวจจะรันอีก ${ex.tests.length - 2} ชุดที่ไม่ได้แสดงตรงนี้` : '';
+  $('hint').textContent = ex.hint;
+  $('solcode').textContent = ex.sol; $('explain').innerHTML = ex.explain;
+  $('solgate').hidden = false; $('solbox').hidden = true;
+  setPTab('desc');
+  armReset(); armSol();
+  code.value = st.code[ex.id] ?? TEMPLATE;
+  errLine = 0; code.scrollTop = 0; code.scrollLeft = 0; paint();
+  $('own').hidden = true; $('owntoggle').setAttribute('aria-expanded', 'false'); $('ownout').textContent = 'ผลลัพธ์จะแสดงที่นี่';
+  renderRes(last[ex.id]);
+  if (!keepTab) setTab('prob');
+  window.scrollTo(0, 0);
+}
+
+const norm = (s, blank, ws) => { if (ws) s = s.replace(/[ \t]+/g, ' '); let l = s.replace(/\r/g, '').split('\n').map(x => x.replace(/\s+$/, '')); if (blank) l = l.filter(x => x); while (l.length && l[l.length - 1] === '') l.pop(); return l; };
+function diff(E, G) {
+  let marked = false;
+  const body = G.map((l, i) => { if (!marked && l !== E[i]) { marked = true; return `<mark>${esc(l) || ' '}</mark>`; } return esc(l); }).join('\n');
+  return body + (!marked && G.length < E.length ? (G.length ? '\n' : '') + '<mark>(ขาดบรรทัด)</mark>' : '');
+}
+function smartHint(E, G, exp, got) {
+  if (!G.length) return 'โปรแกรมไม่ได้แสดงผลอะไรเลย ตรวจว่ามี printf และโปรแกรมทำงานมาถึงบรรทัดนั้น';
+  if (!/[A-Za-z]/.test(exp) && /[A-Za-z]/.test(got)) return 'โปรแกรมพิมพ์ข้อความเพิ่ม เช่น "Enter number:" grader จะไม่ให้ผ่าน ให้แสดงเฉพาะคำตอบ';
+  const num = /^-?\d+(\.\d+)?$/;
+  if (E.length === G.length && E.every((l, i) => num.test(l) && num.test(G[i]))) {
+    if (E.every((l, i) => parseFloat(l) === parseFloat(G[i]))) return 'ตัวเลขถูกแล้ว แต่จำนวนตำแหน่งทศนิยมไม่ตรง ลองดู %.1f หรือ %.2f';
+    if (G.every(l => /\.0+$/.test(l)) && E.some(l => !/\.0+$/.test(l))) return 'ผลลงท้ายด้วย .0 ทุกครั้ง ลองดูว่ามี int หาร int ที่ทำให้ทศนิยมหายหรือไม่';
+  }
+  if (G.length !== E.length) return `ผลลัพธ์มี ${G.length} บรรทัด แต่ควรมี ${E.length} บรรทัด ตรวจ \\n ในแต่ละ printf`;
+  return '';
+}
+
+function check() {
+  const btns = document.querySelectorAll('[data-act=run],#run');
+  btns.forEach(b => b.disabled = true);
+  setTimeout(() => {
+    const src = code.value, rows = [];
+    let err = null;
+    for (const [inp, exp] of ex.tests) {
+      const r = CInt.run(src, inp);
+      if (r.err && !err) err = r.err;
+      if (r.err && !r.err.runtime) break;
+      const E = norm(exp, ex.blank, ex.ws), G = norm(r.out, ex.blank, ex.ws);
+      const ok = !r.err && E.join('\n') === G.join('\n');
+      rows.push({ inp, E, G, ok, tip: ok ? '' : r.err ? '' : smartHint(E, G, exp, r.out) });
+    }
+    const pass = rows.filter(x => x.ok).length, all = pass === ex.tests.length && !err;
+    st.tried[ex.id] = true; if (all) st.pass[ex.id] = true;
+    st.code[ex.id] = src; save();
+    last[ex.id] = { rows, err, pass, all };
+    errLine = err ? err.line : 0; paint();
+    renderNav(); renderRes(last[ex.id]);
+    if (mq.matches) setTab('res');
+    btns.forEach(b => b.disabled = false);
+  }, 20);
+}
+
+function renderRes(R) {
+  const n = ex.tests.length, b = $('mbadge');
+  if (!R) {
+    b.hidden = true;
+    $('res').innerHTML = `<div class="rhead"><div><b>ผลตรวจ</b><span>ยังไม่ได้ตรวจข้อนี้</span></div><div class="segs" aria-hidden="true">${'<i></i>'.repeat(n)}</div></div><div class="empty">กดตรวจคำตอบ ระบบจะรันโค้ดกับชุดทดสอบ ${n} ชุด</div>`;
+    return;
+  }
+  b.hidden = false; b.textContent = `${R.pass}/${n}`; b.className = 'badge ' + (R.all ? 'ok' : 'no');
+  const compile = R.err && !R.err.runtime;
+  const headT = R.all ? 'ผ่านทุกชุด' : compile ? 'คอมไพล์ไม่ผ่าน' : `ผ่าน ${R.pass} จาก ${n} ชุด`;
+  const headS = R.all ? 'ได้ผลตรงกับที่โจทย์ต้องการ' : compile ? 'แก้บรรทัดที่ไฮไลต์สีส้มแล้วตรวจอีกครั้ง' : R.err ? 'โปรแกรมหยุดกลางคันระหว่างรัน' : 'คอมไพล์ผ่าน แต่ผลลัพธ์ยังไม่ตรง';
+  const segs = ex.tests.map((_, i) => `<i class="${R.rows[i] ? (R.rows[i].ok ? 'ok' : 'no') : compile ? 'no' : ''}"></i>`).join('');
+  let h = `<div class="rhead"><div><b>${headT}</b><span>${headS}</span></div><div class="segs" aria-hidden="true">${segs}</div></div>`;
+  if (R.err) h += `<div class="err"><b>${R.err.line ? 'บรรทัด ' + R.err.line + ' · ' : ''}${compile ? 'คอมไพล์ไม่ผ่าน' : 'ข้อผิดพลาดตอนรัน'}</b>${esc(R.err.msg)}</div>`;
+  let firstFail = true;
+  h += R.rows.map((x, i) => {
+    const expand = !x.ok && firstFail; if (!x.ok) firstFail = false;
+    const sm = x.ok ? esc(x.G.join(' ⏎ ')) : `ควรได้ ${esc(x.E[0] ?? '')} · ได้ ${esc(x.G[0] ?? '(ว่าง)')}`;
+    return `<div class="tc"><button type="button" class="tch" aria-expanded="${expand}">${x.ok ? ICON.ok : ICON.no}ชุดที่ ${i + 1} · ${x.ok ? 'ผ่าน' : 'ไม่ผ่าน'}<span class="sm">${sm}</span></button><div class="tcb"${expand ? '' : ' hidden'}>
+      <div class="cmp"><div><h4>Input</h4><pre>${esc(x.inp || '(ไม่มี)')}</pre></div><div><h4>ที่ควรได้</h4><pre>${esc(x.E.join('\n'))}</pre></div><div class="${x.ok ? '' : 'bad'}"><h4>ที่โปรแกรมคุณแสดง</h4><pre>${x.G.length ? (x.ok ? esc(x.G.join('\n')) : diff(x.E, x.G)) : '<mark>(ไม่มีผลลัพธ์)</mark>'}</pre></div></div>
+      ${x.tip ? `<div class="tip">${ICON.bulb}<span>${esc(x.tip)}</span></div>` : ''}</div></div>`;
+  }).join('');
+  const nx = ORDER[ORDER.indexOf(ex.id) + 1];
+  if (R.all && nx) h += `<div class="rnext"><button class="go" type="button" data-go="${nx}">ไปข้อถัดไป →</button></div>`;
+  $('res').innerHTML = h;
+}
+
+function ins(text) {
+  code.focus();
+  if (!document.execCommand('insertText', false, text)) { code.setRangeText(text, code.selectionStart, code.selectionEnd, 'end'); paint(); }
+  persist();
+}
+let tmr;
+const persist = () => { clearTimeout(tmr); tmr = setTimeout(() => { if (ex) { st.code[ex.id] = code.value; save(); } }, 400); };
+code.addEventListener('input', () => {
+  if (/[“”‘’]/.test(code.value)) { const p = code.selectionStart; code.value = code.value.replace(/[“”]/g, '"').replace(/[‘’]/g, "'"); code.setSelectionRange(p, p); }
+  errLine = 0; paint(); persist();
+});
+code.addEventListener('scroll', sync);
+code.addEventListener('focus', () => { if (mq.matches) document.body.classList.add('typing'); });
+code.addEventListener('blur', () => document.body.classList.remove('typing'));
+code.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); check(); return; }
+  if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ins('    '); return; }
+  if (e.key === 'Enter' && !e.isComposing && !e.shiftKey) {
+    const v = code.value, p = code.selectionStart, ls = v.lastIndexOf('\n', p - 1) + 1;
+    const ind = /^[ \t]*/.exec(v.slice(ls))[0], before = v.slice(ls, p).trimEnd();
+    if (before.endsWith('{')) {
+      e.preventDefault();
+      if (v[code.selectionEnd] === '}') { ins('\n' + ind + '    \n' + ind); const q = code.selectionStart - ind.length - 1; code.setSelectionRange(q, q); }
+      else ins('\n' + ind + '    ');
+    } else if (ind) { e.preventDefault(); ins('\n' + ind); }
+  }
+});
+
+const SYM = ['{', '}', '(', ')', ';', '"', "'", '%', '&', '[', ']', '\\n', '<', '>', '=', '+', '-', '*', '/', '#', ',', 'Tab'];
+$('sym').innerHTML = SYM.map(s => `<button type="button" data-s="${esc(s)}"${s === 'Tab' ? ' aria-label="Tab"' : ''}>${s === 'Tab' ? '⇥' : esc(s)}</button>`).join('');
+$('sym').addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); });
+$('sym').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ins(b.dataset.s === 'Tab' ? '    ' : b.dataset.s); });
+
+function twoStep(btn, label, armed, act) {
+  const resetB = () => { btn.textContent = label; btn.classList.remove('warn'); btn.dataset.armed = ''; };
+  resetB();
+  btn.onclick = () => {
+    if (btn.dataset.armed) { act(); resetB(); return; }
+    btn.dataset.armed = '1'; btn.textContent = armed; btn.classList.add('warn');
+    setTimeout(() => { if (btn.dataset.armed) resetB(); }, 4000);
+  };
+}
+const setCode = v => { code.value = v; st.code[ex.id] = v; save(); errLine = 0; paint(); };
+const armReset = () => twoStep($('reset'), 'เริ่มใหม่', 'กดอีกครั้งเพื่อล้าง', () => { setCode(TEMPLATE); delete last[ex.id]; renderRes(); });
+const armSol = () => twoStep($('usesol'), 'ใส่เฉลยลงในตัวแก้โค้ด', 'กดอีกครั้งเพื่อแทนที่โค้ดของคุณ', () => { setCode(ex.sol + '\n'); if (mq.matches) setTab('code'); });
+
+function toggleOwn(force) {
+  const show = force ?? $('own').hidden;
+  $('own').hidden = !show; $('owntoggle').setAttribute('aria-expanded', show);
+  if (show) $('own').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+$('owntoggle').addEventListener('click', () => toggleOwn());
+$('ownrun').addEventListener('click', () => {
+  const r = CInt.run(code.value, $('ownin').value);
+  errLine = r.err ? r.err.line : 0; paint();
+  $('ownout').textContent = (r.out || '') + (r.err ? (r.out ? '\n\n' : '') + '⚠ ' + (r.err.line ? 'บรรทัด ' + r.err.line + ': ' : '') + r.err.msg : '') || '(ไม่มีผลลัพธ์)';
+});
+
+$('run').addEventListener('click', check);
+$('showsol').addEventListener('click', () => { $('solgate').hidden = true; $('solbox').hidden = false; });
+document.querySelector('.ptabs').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) setPTab(b.dataset.p); });
+document.querySelector('.mtabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) setTab(b.dataset.t); });
+$('nav').addEventListener('click', e => {
+  const g = e.target.closest('.gh');
+  if (g) { const open = g.getAttribute('aria-expanded') !== 'true'; st.open[g.dataset.wk] = open; save(); g.setAttribute('aria-expanded', open); g.nextElementSibling.hidden = !open; return; }
+  const b = e.target.closest('.it'); if (b) openEx(b.dataset.id);
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.closest('#nav')) openEx(b.dataset.go); });
+$('picker').addEventListener('click', () => document.body.classList.add('nav'));
+$('scrim').addEventListener('click', () => document.body.classList.remove('nav'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('nav'); });
+$('res').addEventListener('click', e => { const t = e.target.closest('.tch'); if (t) { const o = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', o); t.nextElementSibling.hidden = !o; } });
+$('mbar').addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'run') check();
+  else if (a.dataset.act === 'code') setTab('code');
+  else if (a.dataset.act === 'own') toggleOwn(true);
+});
+
+$('q19').innerHTML = QUIZ19.map((q, i) => `<div class="qrow" data-i="${i}"><span class="q">${i + 1}. ${esc(q[0])}</span><div class="opts">${['int', 'float', 'char', 'char[ ]'].map(o => `<button type="button" data-o="${o}">${o}</button>`).join('')}</div><p class="fb"></p></div>`).join('');
+$('q19').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const row = b.closest('.qrow'), q = QUIZ19[row.dataset.i], ok = b.dataset.o === q[1];
+  row.querySelectorAll('button').forEach(x => x.className = ''); b.className = ok ? 'ok' : 'no';
+  const fb = row.querySelector('.fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  fb.textContent = (ok ? 'ถูกต้อง · ' : 'ยังไม่ใช่ คำตอบคือ ' + q[1] + ' · ') + q[2];
+});
+$('q20').innerHTML = QUIZ20.map((q, i) => `<div class="qrow" data-i="${i}"><code class="q">${i + 1}. ${esc(q[0])}</code><form class="opts"><input inputmode="decimal" aria-label="คำตอบข้อ ${i + 1}" placeholder="y ="><button type="submit">ตรวจ</button></form><p class="fb"></p></div>`).join('');
+$('q20').addEventListener('submit', e => {
+  e.preventDefault();
+  const row = e.target.closest('.qrow'), q = QUIZ20[row.dataset.i], v = parseFloat(e.target.querySelector('input').value), fb = row.querySelector('.fb');
+  if (isNaN(v)) { fb.className = 'fb no'; fb.textContent = 'พิมพ์ตัวเลขก่อนกดตรวจ'; return; }
+  const ok = Math.abs(v - q[1]) < 1e-9;
+  fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  fb.textContent = (ok ? 'ถูกต้อง · ' : 'ยังไม่ใช่ y = ' + q[1].toFixed(6) + ' · ') + q[2];
+});
+
+if (document.fonts) document.fonts.ready.then(paint);
+openEx(st.cur);
+}
+</script>
+</body>
+</html>
