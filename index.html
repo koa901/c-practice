@@ -35,21 +35,26 @@ code,pre,.mono{font-family:var(--mono)}pre{margin:0}
 .brand b{font-size:17px}.brand span{color:var(--mute);font-size:14px}
 .picker{display:none;align-items:center;gap:6px;min-height:48px;padding:0 6px;border:0;background:transparent;border-radius:10px;text-align:left}
 .picker small{display:block;font-size:12px;color:var(--mute);line-height:1.3}.picker strong{display:block;font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
-.prog{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);white-space:nowrap}
+.prog{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);white-space:nowrap;border:1px solid transparent;background:transparent;min-height:44px;padding:0 6px 0 10px;border-radius:10px}.prog:hover{border-color:var(--line)}.plink{color:var(--ac);font-weight:600}.pbar i{display:block}
 .prog b{color:var(--ink)}
-.pbar{width:160px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--ac);transition:width .4s}
-@media(max-width:899px){.top{padding:0 10px 0 4px}.brand{display:none}.picker{display:flex}.pbar{display:none}.prog{background:var(--soft);padding:5px 10px;border-radius:99px;font-size:13px}}
+.pbar{display:block;width:140px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--ac);transition:width .4s}
+@media(max-width:899px){.top{padding:0 10px 0 4px}.brand{display:none}.picker{display:flex}.pbar,.plink{display:none}.prog{background:var(--soft);padding:5px 10px;border-radius:99px;font-size:13px}}
 </style>
 <header class="top">
-  <div class="brand"><div class="logo">C</div><b>C Lab</b><span>ฝึกเขียนภาษา C · Lab Week 1–2</span></div>
+  <div class="brand"><div class="logo">C</div><b>C Lab</b><span>ฝึกเขียนภาษา C · Lab Week 1–3</span></div>
   <button class="picker" id="picker" type="button" aria-label="เลือกข้อ"><span><small id="mcrumb"></small><strong id="mtitle"></strong></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-  <div class="prog"><span>ผ่านแล้ว <b id="pc">0</b>/<span id="pt">0</span></span><div class="pbar"><i id="pbar"></i></div></div>
+  <button class="prog" id="progbtn" type="button" aria-haspopup="dialog"><span>ผ่านแล้ว <b id="pc">0</b>/<span id="pt">0</span></span><span class="pbar"><i id="pbar"></i></span><span class="plink">ความคืบหน้า</span></button>
 </header>
 
 <style>
 .shell{display:flex;align-items:flex-start}
 .side{flex:0 0 300px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;background:var(--card);border-right:1px solid var(--line);padding:16px 12px 24px 14px}
-.side h2{margin:0 0 8px 10px;font-size:13px;color:var(--mute);font-weight:600}
+.sbox{display:grid;gap:8px;padding:0 2px 12px 4px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.sbox input{min-height:42px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:16px var(--sans);padding:0 12px}
+.filt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;background:var(--soft);border-radius:9px}
+.filt button{min-height:34px;border:0;border-radius:7px;background:transparent;font-size:13px;color:var(--mute)}.filt button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.jump{justify-content:center;color:var(--ac);font-weight:600}
+.nores{padding:16px 10px;color:var(--mute);font-size:14px}
 .gh{width:100%;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:0;background:transparent;border-radius:8px;font-weight:600;font-size:14px;text-align:left}
 .gh svg{flex:none;transition:transform .2s;color:var(--mute)}.gh[aria-expanded=true] svg{transform:rotate(90deg)}
 .gh .cnt{margin-left:auto;font-size:13px;color:var(--mute)}.gh .cnt.full{color:var(--ok)}
@@ -62,7 +67,7 @@ code,pre,.mono{font-family:var(--mono)}pre{margin:0}
 @media(max-width:899px){.side{position:fixed;z-index:40;top:0;left:0;bottom:0;height:auto;width:min(86vw,340px);transform:translateX(-102%);transition:transform .25s ease}body.nav .side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.18)}body.nav .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(15,23,42,.4)}}
 </style>
 <div class="shell">
-  <aside class="side" id="side" aria-label="รายการโจทย์"><h2>รายการโจทย์</h2><nav id="nav"></nav></aside>
+  <aside class="side" id="side" aria-label="รายการโจทย์"><div class="sbox"><input id="q" type="search" placeholder="ค้นหา เช่น เกรด, sin, ข้อ 5" aria-label="ค้นหาโจทย์" autocomplete="off"><div class="filt" role="group" aria-label="กรองตามสถานะ"><button type="button" data-f="all" aria-pressed="true">ทั้งหมด</button><button type="button" data-f="todo" aria-pressed="false">ยังไม่ผ่าน</button><button type="button" data-f="ok" aria-pressed="false">ผ่านแล้ว</button></div><button class="btn jump" id="jump" type="button">ข้อถัดไปที่ยังไม่ผ่าน →</button></div><nav id="nav"></nav></aside>
   <div class="scrim" id="scrim"></div>
 
 <style>
@@ -146,9 +151,9 @@ code,pre,.mono{font-family:var(--mono)}pre{margin:0}
 .etb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--line)}
 .etb .fn{font:600 13px var(--mono);color:var(--mute)}.etb div{display:flex;gap:6px}
 .etb .btn{min-height:36px;font-size:13px;padding:0 12px}
-.ed{display:flex;background:var(--code);height:clamp(320px,50vh,560px);position:relative}
+.ed{display:flex;background:var(--code);height:clamp(320px,50vh,560px);position:relative;overflow:hidden}
 .gut{flex:none;width:50px;padding:12px 12px 12px 0;text-align:right;color:var(--tc);overflow:hidden;user-select:none;border-right:1px solid var(--line)}
-.gut div{height:24px}.gut .e{color:#fff;background:var(--no);border-radius:0 4px 4px 0}
+.gut>div>div{height:24px}.gut .e{color:#fff;background:var(--no);border-radius:0 4px 4px 0}
 .ew{flex:1;position:relative;overflow:hidden}
 .et,.hl{font:15px/24px var(--mono);tab-size:4;padding:12px 14px;margin:0;white-space:pre;letter-spacing:0;word-spacing:0}
 .hl{position:absolute;top:0;left:0;min-width:100%;pointer-events:none;color:var(--ink)}
@@ -163,11 +168,15 @@ code,pre,.mono{font-family:var(--mono)}pre{margin:0}
 .own label{font-size:13px;font-weight:600}
 .own textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font:15px/1.5 var(--mono);padding:10px;resize:vertical}
 .own pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;min-height:44px;white-space:pre-wrap;overflow-wrap:anywhere}
-.own .row{display:flex;gap:8px;align-items:center}
+.own .row{display:flex;gap:8px;align-items:center}.own .row input{flex:1;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font:13px var(--mono);padding:0 10px}.own .small{margin:0;font-size:13px;color:var(--mute)}
+.shared{display:grid;gap:4px;padding:14px 16px;background:var(--acs);border-bottom:1px solid var(--line)}.shared span{font-size:14px;color:var(--mute)}.shared div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.shared .go{min-height:40px;font-size:14px}
+.etb{flex-wrap:wrap}
 @media(max-width:899px){.ed{height:max(300px,calc(100dvh - 330px))}.et,.hl{font-size:16px}.sym{flex-wrap:nowrap;overflow-x:auto}.sym button{height:44px;min-width:44px;font-size:16px}.efoot{display:none}.card{border-radius:12px}}
 </style>
           <section class="card" data-pane="code">
-            <div class="etb"><span class="fn">main.c</span><div><button class="btn" id="owntoggle" type="button" aria-expanded="false">Input ของฉัน</button><button class="btn" id="reset" type="button"></button></div></div>
+            <div class="shared" id="shared" hidden><b>มีคนแชร์โค้ดข้อนี้มาให้ดู</b><span>เปิดแล้วโค้ดที่แชร์จะแทนที่โค้ดของคุณในข้อนี้</span><div><button class="go" id="sharedopen" type="button"></button><button class="btn" id="sharedno" type="button">ไม่เป็นไร</button></div></div>
+            <div class="etb"><span class="fn">main.c</span><div><button class="btn" id="sharetoggle" type="button" aria-expanded="false">แชร์โค้ด</button><button class="btn" id="owntoggle" type="button" aria-expanded="false">Input ของฉัน</button><button class="btn" id="reset" type="button"></button></div></div>
+            <div class="own" id="sharep" hidden><label for="sharelink">ส่งลิงก์นี้ให้เพื่อน เปิดแล้วจะเห็นโค้ดข้อนี้ของคุณ เหมาะกับให้เพื่อนช่วยดูว่าผิดตรงไหน</label><div class="row"><input id="sharelink" readonly><button class="btn" id="sharecopy" type="button">คัดลอก</button></div><p class="small" id="sharenote"></p></div>
             <div class="ed">
               <div class="gut" id="gut" aria-hidden="true"></div>
               <div class="ew"><pre class="hl" id="hl" aria-hidden="true"></pre><textarea class="et" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="โค้ดภาษา C"></textarea></div>
@@ -248,6 +257,31 @@ code,pre,.mono{font-family:var(--mono)}pre{margin:0}
 @media(max-width:899px){.mbar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:15;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}.mbar .btn{min-height:50px;font-size:15px;border-radius:12px}.mbar .go{flex:1;min-height:50px;border-radius:12px;font-size:16px}body.typing .mbar,body.quiz .mbar{display:none}body.quiz .main{padding-bottom:30px}}
 </style>
 <div class="mbar" id="mbar"></div>
+
+<style>
+.modal{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow:auto}
+.mcard{width:min(560px,100%);background:var(--card);border-radius:16px;padding:20px 22px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.mhead h2{margin:0;font-size:22px}
+.x{width:44px;height:44px;border:0;border-radius:10px;background:var(--soft);font-size:22px;line-height:1}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}.wrow b{font-size:15px}.wrow span{font:600 14px var(--mono);color:var(--mute)}
+.wbar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.wbar i{display:block;height:100%;background:var(--ok)}
+.mcard h3{margin:20px 0 4px;font-size:16px}.mcard p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.mcard textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font:12px/1.4 var(--mono);padding:8px 10px;resize:vertical;word-break:break-all}
+.mcard .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}.mcard label{font-size:14px;font-weight:600;display:block;margin-top:12px}
+.msg{font-size:14px;margin:6px 0 0;color:var(--ok)}.msg.bad{color:var(--noink)}
+</style>
+<div class="modal" id="modal" hidden><div class="mcard" role="dialog" aria-modal="true" aria-labelledby="mh">
+  <div class="mhead"><h2 id="mh">ความคืบหน้าของฉัน</h2><button class="x" id="mclose" type="button" aria-label="ปิด">×</button></div>
+  <div id="mstats"></div>
+  <h3>ย้ายไปเครื่องอื่น</h3>
+  <p>ความคืบหน้าเก็บอยู่ในเบราว์เซอร์นี้เท่านั้น คัดลอกรหัสนี้ไปวางในเครื่องอื่น โค้ดและข้อที่ผ่านจะตามไปด้วย</p>
+  <textarea id="bout" readonly aria-label="รหัสสำรองข้อมูล"></textarea>
+  <div class="row"><button class="btn" id="bcopy" type="button">คัดลอกรหัส</button></div>
+  <label for="bin">วางรหัสจากเครื่องอื่น</label>
+  <textarea id="bin" placeholder="CLAB1:..."></textarea>
+  <div class="row"><button class="btn" id="bload" type="button"></button></div>
+  <p class="msg" id="bmsg" aria-live="polite"></p>
+</div></div>
 
 <script>
 const W1 = [
@@ -775,6 +809,486 @@ int main() {
   explain: '<code>%s</code> อ่านได้คำเดียว "Apple Store" จะเหลือแค่ "Apple" จึงต้องใช้ <code>" %[^\\n]"</code> และ total ต้องเริ่มที่ 0' }
 ];
 
+const W3 = [
+{ id: 'w3-1', title: 'มากสุด น้อยสุด หรือเท่ากัน', tag: 'if-else',
+  desc: 'รับตัวเลข 3 ค่า ถ้าเท่ากันทั้งหมดให้แสดง <code>Equal</code> ถ้าไม่เท่ากันให้แสดง 2 บรรทัด<br>บรรทัด 1: ตัวที่น้อยที่สุด ตามด้วย <code>is the lowest</code><br>บรรทัด 2: ตัวที่มากที่สุด ตามด้วย <code>is the greatest</code>',
+  tests: [['3\n3\n3', 'Equal'], ['3\n4\n5', '3 is the lowest\n5 is the greatest'], ['5\n5\n3', '3 is the lowest\n5 is the greatest'], ['-2\n7\n0', '-2 is the lowest\n7 is the greatest']],
+  hint: 'เช็ก a == b && b == c ก่อน ถ้าไม่ใช่ ให้ตั้ง min = a แล้วเทียบกับ b และ c ทีละตัว (max ทำแบบเดียวกัน)',
+  sol: `#include <stdio.h>
+
+int main() {
+    int a, b, c, min, max;
+
+    scanf("%d %d %d", &a, &b, &c);
+
+    if (a == b && b == c) {
+        printf("Equal\\n");
+    } else {
+        min = a;
+        if (b < min) min = b;
+        if (c < min) min = c;
+
+        max = a;
+        if (b > max) max = b;
+        if (c > max) max = c;
+
+        printf("%d is the lowest\\n", min);
+        printf("%d is the greatest\\n", max);
+    }
+
+    return 0;
+}`,
+  explain: 'สมมติให้ตัวแรกเป็นค่าน้อยสุดไว้ก่อน แล้วไล่เทียบตัวที่เหลือ ถ้าเจอตัวที่น้อยกว่าก็แทนที่' },
+
+{ id: 'w3-2', title: 'เลขคู่หรือเลขคี่', tag: 'if-else + %',
+  desc: 'รับตัวเลข x ถ้า 0 &lt; x &lt; INT_MAX ให้แสดง <code>x is even</code> หรือ <code>x is odd</code> ถ้าไม่อยู่ในช่วงให้แสดง <code>0 &lt; x &lt; INT_MAX</code> (แทน x ด้วยตัวเลขที่รับมา)',
+  tests: [['3', '3 is odd'], ['2', '2 is even'], ['-1', '0 < -1 < INT_MAX'], ['0', '0 < 0 < INT_MAX'], ['1000', '1000 is even']],
+  hint: 'เช็กช่วงก่อน (x <= 0 || x >= INT_MAX) แล้วค่อยใช้ x % 2 == 0 ดูว่าเป็นเลขคู่ INT_MAX ต้อง #include <limits.h>',
+  sol: `#include <stdio.h>
+#include <limits.h>
+
+int main() {
+    int x;
+
+    scanf("%d", &x);
+
+    if (x <= 0 || x >= INT_MAX) {
+        printf("0 < %d < INT_MAX\\n", x);
+    } else if (x % 2 == 0) {
+        printf("%d is even\\n", x);
+    } else {
+        printf("%d is odd\\n", x);
+    }
+
+    return 0;
+}`,
+  explain: 'เลขที่หาร 2 แล้วเศษเป็น 0 คือเลขคู่ <code>INT_MAX</code> คือค่า int ที่มากที่สุด (2147483647) อยู่ใน limits.h' },
+
+{ id: 'w3-3', title: 'กรองเลขติดลบ', tag: 'if',
+  desc: 'รับตัวเลข 1 ตัว ถ้าติดลบให้แสดง <code>number &lt; 0</code> ถ้าไม่ติดลบไม่ต้องแสดงอะไร',
+  tests: [['-5', 'number < 0'], ['7', ''], ['0', '']],
+  hint: 'ใช้ if อย่างเดียว ไม่ต้องมี else',
+  sol: `#include <stdio.h>
+
+int main() {
+    int n;
+
+    scanf("%d", &n);
+
+    if (n < 0) {
+        printf("number < 0\\n");
+    }
+
+    return 0;
+}`,
+  explain: '0 ไม่ใช่เลขติดลบ จึงต้องใช้ <code>n &lt; 0</code> ไม่ใช่ <code>n &lt;= 0</code>' },
+
+{ id: 'w3-4', title: 'คำนวณโบนัส', tag: 'if-else',
+  desc: 'รับคะแนน ถ้ามากกว่า 5000 แต้มให้แสดงโบนัส <code>100</code> ถ้าไม่ใช่ให้แสดง <code>10</code>',
+  tests: [['5001', '100'], ['75', '10'], ['5000', '10']],
+  hint: '"มากกว่า 5000" ใช้ > ไม่ใช่ >= ดังนั้น 5000 พอดีได้ 10',
+  sol: `#include <stdio.h>
+
+int main() {
+    int score;
+
+    scanf("%d", &score);
+
+    if (score > 5000)
+        printf("100\\n");
+    else
+        printf("10\\n");
+
+    return 0;
+}`,
+  explain: 'ระวังคำว่า "มากกว่า" กับ "ตั้งแต่" ซึ่งต่างกันที่ค่าขอบพอดี' },
+
+{ id: 'w3-5', title: 'สถานะอุณหภูมิ', tag: 'else if',
+  desc: 'ตั้งแต่ 80 ขึ้นไปแสดง <code>High</code>, ตั้งแต่ 50 แต่น้อยกว่า 80 แสดง <code>Medium</code>, ต่ำกว่า 50 แสดง <code>Low</code>',
+  tests: [['77', 'Medium'], ['80', 'High'], ['50', 'Medium'], ['49', 'Low']],
+  hint: 'เช็กจากค่ามากไปน้อย if (t >= 80) … else if (t >= 50) … else …',
+  sol: `#include <stdio.h>
+
+int main() {
+    float t;
+
+    scanf("%f", &t);
+
+    if (t >= 80)
+        printf("High\\n");
+    else if (t >= 50)
+        printf("Medium\\n");
+    else
+        printf("Low\\n");
+
+    return 0;
+}`,
+  explain: 'พอเช็ก t >= 80 ไม่ผ่านแล้ว ตอนเช็ก t >= 50 รู้อยู่แล้วว่า t &lt; 80 จึงไม่ต้องเขียนซ้ำ' },
+
+{ id: 'w3-6', title: 'ตัวที่มากกว่า', tag: 'if-else',
+  desc: 'รับตัวเลข 2 ตัว แสดงตัวที่มากกว่า',
+  tests: [['20\n30', '30'], ['9\n4', '9'], ['7\n7', '7']],
+  hint: 'if (a > b) แสดง a ไม่อย่างนั้นแสดง b (ถ้าเท่ากันจะแสดงตัวไหนก็ได้ค่าเดียวกัน)',
+  sol: `#include <stdio.h>
+
+int main() {
+    int a, b;
+
+    scanf("%d %d", &a, &b);
+
+    if (a > b)
+        printf("%d\\n", a);
+    else
+        printf("%d\\n", b);
+
+    return 0;
+}`,
+  explain: 'เขียนสั้นๆ ด้วย ternary ก็ได้ <code>printf("%d", a &gt; b ? a : b);</code>' },
+
+{ id: 'w3-7', title: 'ยกกำลังหรือคูณ 3', tag: 'if-else',
+  desc: 'รับตัวเลข ถ้ามากกว่าหรือเท่ากับ 50 ให้ยกกำลัง 2 ถ้าน้อยกว่า 50 ให้คูณ 3 แล้วแสดงผล',
+  tests: [['55', '3025'], ['10', '30'], ['50', '2500']],
+  hint: 'ใช้ x * x กับ x * 3',
+  sol: `#include <stdio.h>
+
+int main() {
+    int x;
+
+    scanf("%d", &x);
+
+    if (x >= 50)
+        printf("%d\\n", x * x);
+    else
+        printf("%d\\n", x * 3);
+
+    return 0;
+}`,
+  explain: 'คำนวณใน printf ได้เลย ไม่ต้องสร้างตัวแปรเพิ่ม' },
+
+{ id: 'w3-8', title: 'ตัดเกรด', tag: 'else if',
+  desc: 'คะแนน 80 ขึ้นไปได้ A, 70–79 ได้ B, 60–69 ได้ C, 50–59 ได้ D, ต่ำกว่า 50 ได้ F (คะแนนมีทศนิยมได้)',
+  tests: [['49.5', 'F'], ['80', 'A'], ['79.9', 'B'], ['65', 'C'], ['50', 'D']],
+  hint: 'คะแนนเป็นทศนิยม ต้องใช้ float และเช็กจากเกรดสูงลงมา',
+  sol: `#include <stdio.h>
+
+int main() {
+    float s;
+
+    scanf("%f", &s);
+
+    if (s >= 80)
+        printf("A\\n");
+    else if (s >= 70)
+        printf("B\\n");
+    else if (s >= 60)
+        printf("C\\n");
+    else if (s >= 50)
+        printf("D\\n");
+    else
+        printf("F\\n");
+
+    return 0;
+}`,
+  explain: 'ถ้าใช้ int รับ 49.5 จะอ่านได้แค่ 49 และ 79.9 จะกลายเป็น 79' },
+
+{ id: 'w3-9', title: 'ฝาก ถอน แสดงเงิน', tag: 'if-else',
+  desc: 'เงินในบัญชีเริ่มต้น 5000.50 บาท รับตัวเลือก (1 = ฝาก, 2 = ถอน, 3 หรืออื่นๆ = แสดงเงิน) แล้วรับจำนวนเงินเป็นทศนิยม แสดงเงินในบัญชีทศนิยม 1 ตำแหน่ง',
+  tests: [['1\n255.50', '5256.0'], ['2\n500', '4500.5'], ['3\n0', '5000.5'], ['9\n100', '5000.5']],
+  hint: 'รับ choice เป็น int และ amount เป็น float ถ้า 1 บวก ถ้า 2 ลบ แล้วพิมพ์ด้วย %.1f',
+  sol: `#include <stdio.h>
+
+int main() {
+    int choice;
+    float amount, balance = 5000.50;
+
+    scanf("%d", &choice);
+    scanf("%f", &amount);
+
+    if (choice == 1)
+        balance = balance + amount;
+    else if (choice == 2)
+        balance = balance - amount;
+
+    printf("%.1f\\n", balance);
+
+    return 0;
+}`,
+  explain: 'กรณี 3 หรือตัวเลือกอื่นไม่ต้องทำอะไรกับยอดเงิน แค่แสดงผล จึงไม่ต้องมี else' },
+
+{ id: 'w3-10', title: 'ค่ากลางของ 3 ตัว', tag: 'if-else',
+  desc: 'รับจำนวนเต็ม 3 ตัว (ไม่ได้เรียงมา) แล้วหาค่าที่อยู่ตรงกลาง เช่น 35 69 12 คำตอบคือ 35',
+  tests: [['35\n69\n12', '35'], ['1\n2\n3', '2'], ['9\n9\n1', '9'], ['5\n1\n3', '3']],
+  hint: 'a เป็นค่ากลางเมื่อ (a >= b && a <= c) || (a <= b && a >= c) ทำแบบเดียวกันกับ b ถ้าไม่ใช่ทั้งคู่ก็คือ c',
+  sol: `#include <stdio.h>
+
+int main() {
+    int a, b, c, mid;
+
+    scanf("%d %d %d", &a, &b, &c);
+
+    if ((a >= b && a <= c) || (a <= b && a >= c))
+        mid = a;
+    else if ((b >= a && b <= c) || (b <= a && b >= c))
+        mid = b;
+    else
+        mid = c;
+
+    printf("%d\\n", mid);
+
+    return 0;
+}`,
+  explain: 'ค่ากลางต้องมากกว่าหรือเท่ากับตัวหนึ่ง และน้อยกว่าหรือเท่ากับอีกตัว' },
+
+{ id: 'w3-11', title: 'คะแนนสอบ 3 คน', tag: 'float',
+  desc: 'รับคะแนนของ Cherprang (จำนวนเต็ม) Music ได้น้อยกว่า Cherprang 20% ส่วน Jameji ได้ค่ากึ่งกลางของสองคนนั้น แสดงผลตามตัวอย่าง',
+  tests: [['70', 'Cherprang=70.00, music=56.00, jameji=63.00'], ['85', 'Cherprang=85.00, music=68.00, jameji=76.50'], ['50', 'Cherprang=50.00, music=40.00, jameji=45.00']],
+  hint: 'music = cherprang - cherprang * 0.20 และ jameji = (cherprang + music) / 2',
+  sol: `#include <stdio.h>
+
+int main() {
+    float cherprang, music, jameji;
+
+    scanf("%f", &cherprang);
+
+    music = cherprang - cherprang * 0.20;
+    jameji = (cherprang + music) / 2;
+
+    printf("Cherprang=%.2f, music=%.2f, jameji=%.2f\\n", cherprang, music, jameji);
+
+    return 0;
+}`,
+  explain: 'น้อยกว่า 20% เท่ากับเหลือ 80% เขียนเป็น cherprang * 0.8 ก็ได้' },
+
+{ id: 'w3-12', title: 'พื้นที่สามเหลี่ยม', tag: 'float',
+  desc: 'รับความยาวฐาน (base) และความสูง (height) เป็นจำนวนจริง คำนวณพื้นที่แล้วแสดงแบบ <code>Area=185.00</code>',
+  tests: [['37\n10', 'Area=185.00'], ['5\n3', 'Area=7.50'], ['2.5\n4', 'Area=5.00']],
+  hint: 'พื้นที่ = 0.5 × ฐาน × สูง ระวังอย่าเขียน 1/2 เพราะได้ 0',
+  sol: `#include <stdio.h>
+
+int main() {
+    float base, height, area;
+
+    scanf("%f %f", &base, &height);
+
+    area = 0.5 * base * height;
+
+    printf("Area=%.2f\\n", area);
+
+    return 0;
+}`,
+  explain: '<code>1/2</code> เป็น int หาร int ได้ 0 จึงต้องใช้ 0.5 หรือ 1.0/2' },
+
+{ id: 'w3-13', title: 'ใครสูงกว่า', tag: 'string + float', ws: true,
+  desc: 'รับชื่อและส่วนสูงของนักเรียน 2 คน (ชื่อ, ส่วนสูง, ชื่อ, ส่วนสูง) แล้วแสดงว่าคนแรกสูงกว่าคนที่สองเท่าไร<br><small>ระบบไม่นับจำนวนช่องว่างรอบ =</small>',
+  tests: [['kak\n100\nIherePin\n50', 'kak is taller than IherePin = 50.00'], ['Ann\n165.5\nBo\n160', 'Ann is taller than Bo = 5.50']],
+  hint: 'ชื่อใช้ char name[50] กับ %s ส่วนสูงใช้ float แล้วพิมพ์ h1 - h2 ด้วย %.2f',
+  sol: `#include <stdio.h>
+
+int main() {
+    char name1[50], name2[50];
+    float h1, h2;
+
+    scanf("%s", name1);
+    scanf("%f", &h1);
+    scanf("%s", name2);
+    scanf("%f", &h2);
+
+    printf("%s is taller than %s = %.2f\\n", name1, name2, h1 - h2);
+
+    return 0;
+}`,
+  explain: 'ตัวแปรข้อความใน scanf ไม่ต้องใส่ & แต่ตัวแปร float ต้องใส่' },
+
+{ id: 'w3-14', title: 'พื้นที่วงกลม small/large', tag: 'float + if', tol: 0.001,
+  desc: 'รับรัศมี r คำนวณพื้นที่วงกลม (PI = 3.14159) ถ้าพื้นที่ 0–300 ให้แสดงพื้นที่ตามด้วย <code>small</code> ถ้ามากกว่า 300 ตามด้วย <code>large</code> (แสดงด้วย %f)<br><small>ตัวอย่างในชีทได้ 21.870001 ซึ่งเป็นผลของ PI = 3 (ใช้ int เก็บ PI) หน้านี้ตรวจตามสูตรที่ถูก และยอมให้ทศนิยมคลาดได้เล็กน้อย</small>',
+  tests: [['2.7', '22.902191 small'], ['10', '314.158997 large'], ['9.77', '299.873901 small']],
+  hint: 'area = PI * r * r แล้วใช้ if (area <= 300) พิมพ์ด้วย printf("%f small\\n", area)',
+  sol: `#include <stdio.h>
+
+int main() {
+    float r, area, PI = 3.14159;
+
+    scanf("%f", &r);
+
+    area = PI * r * r;
+
+    if (area <= 300)
+        printf("%f small\\n", area);
+    else
+        printf("%f large\\n", area);
+
+    return 0;
+}`,
+  explain: 'ถ้าเขียน <code>int PI = 3.14159;</code> ค่าจะถูกตัดเหลือ 3 ทำให้พื้นที่ผิด' },
+
+{ id: 'w3-15', title: 'ภาษี 7% แล้วหารครึ่ง', tag: 'float',
+  desc: 'รับราคาต่อหน่วยและจำนวนที่ซื้อ คิดภาษี 7% แล้วลูกค้าจ่ายคนละครึ่งกับร้าน แสดงยอดที่ลูกค้าต้องจ่ายทศนิยม 2 ตำแหน่ง',
+  tests: [['90\n3', '144.45'], ['100\n2', '107.00'], ['59.5\n4', '127.33']],
+  hint: 'ยอดรวม = ราคา × จำนวน × 1.07 แล้วหาร 2',
+  sol: `#include <stdio.h>
+
+int main() {
+    float price, total;
+    int qty;
+
+    scanf("%f %d", &price, &qty);
+
+    total = price * qty * 1.07 / 2;
+
+    printf("%.2f\\n", total);
+
+    return 0;
+}`,
+  explain: '90 × 3 = 270, รวมภาษี 270 × 1.07 = 288.90, หารครึ่ง = 144.45' },
+
+{ id: 'w3-16', title: 'sin และ cos', tag: 'math.h',
+  desc: 'รับมุมเป็นองศา x แล้วแสดง sin(x) และ cos(x) บรรทัดละค่า ทศนิยม 4 ตำแหน่ง<br><small>ใช้ PI = 3.14 (ตัวอย่างในชีท cos 90° ได้ 0.0008 เพราะ PI ไม่ละเอียด)</small>',
+  tests: [['90', '1.0000\n0.0008'], ['0', '0.0000\n1.0000'], ['30', '0.4998\n0.8662']],
+  hint: 'sin() กับ cos() รับค่าเป็นเรเดียน ต้องแปลงก่อน: rad = x * PI / 180 และต้อง #include <math.h>',
+  sol: `#include <stdio.h>
+#include <math.h>
+
+int main() {
+    double x, rad, PI = 3.14;
+
+    scanf("%lf", &x);
+
+    rad = x * PI / 180;
+
+    printf("%.4f\\n", sin(rad));
+    printf("%.4f\\n", cos(rad));
+
+    return 0;
+}`,
+  explain: 'องศาต้องแปลงเป็นเรเดียนก่อนเสมอ 180° = π เรเดียน' },
+
+{ id: 'w3-17', title: 'แยกธนบัตรและเหรียญ', tag: '/ และ %',
+  desc: 'รับจำนวนเงิน (0 ≤ a ≤ 1000000) แล้วแยกเป็นจำนวนของแต่ละชนิดราคา 1000, 500, 100, 50, 20, 10 และ 1 บาท ตามลำดับ แสดงบรรทัดเดียวเว้นวรรคคั่น',
+  tests: [['1751', '1 1 2 1 0 0 1'], ['2989', '2 1 4 1 1 1 9'], ['0', '0 0 0 0 0 0 0'], ['1000000', '1000 0 0 0 0 0 0']],
+  hint: 'จำนวนแบงก์ = เงิน / 1000 แล้วเงินที่เหลือ = เงิน % 1000 ทำซ้ำกับชนิดถัดไป',
+  sol: `#include <stdio.h>
+
+int main() {
+    int a, b1000, b500, b100, b50, b20, b10, b1;
+
+    scanf("%d", &a);
+
+    b1000 = a / 1000; a = a % 1000;
+    b500 = a / 500;   a = a % 500;
+    b100 = a / 100;   a = a % 100;
+    b50 = a / 50;     a = a % 50;
+    b20 = a / 20;     a = a % 20;
+    b10 = a / 10;     a = a % 10;
+    b1 = a;
+
+    printf("%d %d %d %d %d %d %d\\n", b1000, b500, b100, b50, b20, b10, b1);
+
+    return 0;
+}`,
+  explain: '<code>/</code> บอกว่าได้กี่ใบ ส่วน <code>%</code> บอกว่าเหลือเงินเท่าไรไปแลกชนิดถัดไป' },
+
+{ id: 'w3-18', title: 'พีทาโกรัส', tag: 'math.h',
+  desc: 'รับความยาวด้านประกอบมุมฉาก 2 ด้าน (จำนวนจริง บรรทัดเดียว) แล้วหาความยาวด้านตรงข้ามมุมฉาก ทศนิยม 6 ตำแหน่ง',
+  tests: [['3.000000 4.00000', '5.000000'], ['5 12', '13.000000'], ['1 1', '1.414214']],
+  hint: 'c = sqrt(a*a + b*b) ต้อง #include <math.h>',
+  sol: `#include <stdio.h>
+#include <math.h>
+
+int main() {
+    double a, b;
+
+    scanf("%lf %lf", &a, &b);
+
+    printf("%.6f\\n", sqrt(a * a + b * b));
+
+    return 0;
+}`,
+  explain: 'c² = a² + b² ดังนั้น c คือรากที่สองของ a² + b²' },
+
+{ id: 'w3-19', title: 'กบกระโดด', tag: 'คิดโจทย์',
+  desc: 'กบกระโดดได้ทุกทิศทางบนระนาบ ครั้งละ X หน่วยพอดี ต้องการไปจุดที่ห่าง Y หน่วย หาจำนวนครั้งน้อยที่สุดที่ไปหยุดตรงจุดนั้นพอดี รับ X และ Y (1 ≤ X, Y ≤ 1000) ในบรรทัดเดียว',
+  tests: [['3 12', '4'], ['5 23', '5'], ['10 3', '2'], ['7 7', '1']],
+  hint: 'ถ้า Y = X ใช้ 1 ครั้ง ถ้า Y < X ใช้ 2 ครั้ง (กระโดดเฉียงไปแล้วเฉียงกลับ) นอกนั้นคือ Y / X ปัดขึ้น',
+  sol: `#include <stdio.h>
+
+int main() {
+    int x, y, jumps;
+
+    scanf("%d %d", &x, &y);
+
+    if (y == x)
+        jumps = 1;
+    else if (y < x)
+        jumps = 2;
+    else
+        jumps = (y + x - 1) / x;
+
+    printf("%d\\n", jumps);
+
+    return 0;
+}`,
+  explain: '<code>(y + x - 1) / x</code> คือการหารปัดขึ้นด้วย int เช่น 23 / 5 ปัดขึ้นได้ 5 ส่วนกรณี Y &lt; X กระโดด 2 ครั้งเป็นรูปสามเหลี่ยมหน้าจั่วก็ไปถึงได้พอดี' },
+
+{ id: 'w3-20', title: 'เรียงตาม ABC', tag: 'sort + char',
+  desc: 'รู้ว่า A &lt; B &lt; C แต่ตัวเลขที่ให้มาไม่ได้เรียง บรรทัดแรกเป็นตัวเลข 3 ตัว (ไม่เกิน 100) บรรทัดที่สองเป็นตัวอักษร A B C ติดกัน 3 ตัว บอกลำดับที่ต้องแสดง',
+  tests: [['1 5 3\nABC', '1 3 5'], ['6 4 2\nCAB', '6 2 4'], ['10 20 30\nBCA', '20 30 10']],
+  hint: 'เรียงตัวเลขให้ a < b < c ก่อน (สลับค่าด้วยตัวแปร t) แล้ววนอ่านตัวอักษรแต่ละตัว ถ้าเป็น \'A\' พิมพ์ a',
+  sol: `#include <stdio.h>
+
+int main() {
+    int a, b, c, t, i;
+    char order[4];
+
+    scanf("%d %d %d", &a, &b, &c);
+    scanf("%s", order);
+
+    if (a > b) { t = a; a = b; b = t; }
+    if (b > c) { t = b; b = c; c = t; }
+    if (a > b) { t = a; a = b; b = t; }
+
+    for (i = 0; i < 3; i++) {
+        if (order[i] == 'A') printf("%d", a);
+        else if (order[i] == 'B') printf("%d", b);
+        else printf("%d", c);
+
+        if (i < 2) printf(" ");
+    }
+    printf("\\n");
+
+    return 0;
+}`,
+  explain: 'สลับ 3 ครั้งก็เรียงเลข 3 ตัวได้เสมอ และเทียบตัวอักษรใช้ <code>\'A\'</code> (เครื่องหมายคำพูดเดี่ยว)' },
+
+{ id: 'w3-21', title: 'โรงงานโต๊ะ', tag: 'คิดโจทย์',
+  desc: 'คนงาน 1 คนทำโต๊ะใหญ่ได้วันละ 6 ตัว หรือโต๊ะเล็กวันละ 10 ตัว แผนกใหญ่มี A คน แผนกเล็กมี B คน ทำพร้อมกันได้ ลูกค้าสั่งโต๊ะใหญ่ M ตัว โต๊ะเล็ก N ตัว หาจำนวนวันที่ใช้ ถ้าไม่มีคนทำโต๊ะที่สั่งให้แสดง <code>Unable to finish order</code><br><small>บรรทัด 1: A B · บรรทัด 2: M N</small>',
+  tests: [['1 0\n17 0', '3'], ['2 2\n34 34', '3'], ['0 1000\n1 0', 'Unable to finish order'], ['3 1\n0 25', '3']],
+  hint: 'วันของแผนกใหญ่ = M / (6×A) ปัดขึ้น วันของแผนกเล็ก = N / (10×B) ปัดขึ้น คำตอบคือค่าที่มากกว่า ก่อนหารเช็กว่ามีคนหรือไม่',
+  sol: `#include <stdio.h>
+
+int main() {
+    int a, b, m, n, d1 = 0, d2 = 0;
+
+    scanf("%d %d", &a, &b);
+    scanf("%d %d", &m, &n);
+
+    if ((m > 0 && a == 0) || (n > 0 && b == 0)) {
+        printf("Unable to finish order\\n");
+    } else {
+        if (m > 0) d1 = (m + 6 * a - 1) / (6 * a);
+        if (n > 0) d2 = (n + 10 * b - 1) / (10 * b);
+
+        if (d1 > d2)
+            printf("%d\\n", d1);
+        else
+            printf("%d\\n", d2);
+    }
+
+    return 0;
+}`,
+  explain: 'สองแผนกทำพร้อมกัน วันที่ใช้จึงเป็นของแผนกที่ช้ากว่า และต้องเช็ก A = 0 ก่อนหาร ไม่อย่างนั้นจะหารด้วย 0' }
+].map(e => (e.wk = 3, e));
+EX.push(...W3);
+
 const QUIZ19 = [
   ['ระดับปริมาณฝุ่น PM2.5', 'float', 'ค่าฝุ่นมีทศนิยมได้ เช่น 37.5'],
   ['ความยาวเส้นรอบวงกลม', 'float', 'ได้จาก 2πr จึงมีทศนิยม'],
@@ -810,7 +1324,7 @@ const CInt = (() => {
       const t = lines[i].trim();
       if (!t.startsWith('#')) continue;
       let m;
-      if ((m = /^#\s*include\s*[<"]\s*([\w./]+)\s*[>"]/.exec(t))) inc.add(m[1]);
+      if ((m = /^#\s*include\s*[<"]\s*([\w./]+)\s*[>"]/.exec(t))) { inc.add(m[1]); if (m[1] === 'limits.h') { defs.INT_MAX = '2147483647'; defs.INT_MIN = '(-2147483647-1)'; } }
       else if (/^#\s*define\s+[A-Za-z_]\w*\(/.test(t)) throw new CErr('ยังไม่รองรับ #define แบบมีวงเล็บ (macro function)', i + 1);
       else if ((m = /^#\s*define\s+([A-Za-z_]\w*)\s*(.*)$/.exec(t))) defs[m[1]] = m[2].replace(/\/\/.*$/, '').trim();
       else throw new CErr('ไม่รองรับคำสั่ง ' + t.split(/\s/)[0], i + 1);
@@ -1110,6 +1624,7 @@ const CInt = (() => {
     const mk = (t, v) => ({ t, v: conv(t, v) });
     function lookup(name, line) {
       for (let i = scopes.length - 1; i >= 0; i--) { const c = scopes[i].get(name); if (c) return c; }
+      if (/^INT_M(AX|IN)$/.test(name)) throw new CErr(`ใช้ ${name} ต้องมี #include <limits.h> ไว้บนสุด`, line);
       throw new CErr(`ไม่รู้จักตัวแปร "${name}" (ยังไม่ได้ประกาศ หรือพิมพ์ชื่อผิด)`, line);
     }
     function num(v, line) {
@@ -1520,10 +2035,14 @@ let st = { code: {}, pass: {}, tried: {}, cur: EX[0].id, open: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) st = Object.assign(st, s); } catch (e) {}
 st.open = st.open || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
-const lab = e => e.id.replace('w1-', '');
+const lab = e => e.id.replace(/^w\d-/, '');
 const wk = e => e.wk || 2;
-const ORDER = [...EX.map(e => e.id), 'quiz'];
-const GROUPS = [{ wk: 1, name: 'Week 1 · printf และ escape' }, { wk: 2, name: 'Week 2 · ตัวแปรและการคำนวณ' }];
+const GROUPS = [{ wk: 1, name: 'Week 1 · printf และ escape' }, { wk: 2, name: 'Week 2 · ตัวแปรและการคำนวณ' }, { wk: 3, name: 'Week 3 · if-else และโจทย์คิด' }];
+const ORDER = GROUPS.flatMap(g => [...EX.filter(e => wk(e) === g.wk).map(e => e.id), ...(g.wk === 2 ? ['quiz'] : [])]);
+const nm = k => { const m = /^w(\d)-(.+)$/.exec(k); return k === 'quiz' ? 'ข้อ 19–20' : m ? `W${m[1]} ข้อ ${m[2]}` : `ข้อ ${k}`; };
+const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
+let filt = 'all', query = '';
 const ICON = {
   ok: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="ผ่าน"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>',
   no: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--no)" stroke-width="2.4" stroke-linecap="round" role="img" aria-label="ยังไม่ผ่าน"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
@@ -1539,16 +2058,30 @@ const code = $('code'), hl = $('hl'), gut = $('gut');
 
 function renderNav() {
   const cw = st.cur === 'quiz' ? 2 : wk(EX.find(e => e.id === st.cur) || EX[0]);
+  const q = query.trim().toLowerCase(), filtering = !!q || filt !== 'all';
+  const hit = e => (filt === 'all' || (filt === 'ok') === !!st.pass[e.id]) && (!q || `ข้อ ${lab(e)} ${e.title} ${e.tag}`.toLowerCase().includes(q));
+  const quizHit = filt !== 'ok' && (!q || 'ข้อ 19 20 ทบทวนชนิดข้อมูล'.includes(q));
+  let any = false;
   $('nav').innerHTML = GROUPS.map(g => {
-    const items = EX.filter(e => wk(e) === g.wk), done = items.filter(e => st.pass[e.id]).length;
-    const open = st.open[g.wk] ?? (g.wk === cw);
+    const all = EX.filter(e => wk(e) === g.wk), items = all.filter(hit), done = all.filter(e => st.pass[e.id]).length;
+    const qz = g.wk === 2 && quizHit;
+    if (filtering && !items.length && !qz) return '';
+    any = true;
+    const open = filtering || (st.open[g.wk] ?? (g.wk === cw));
     const rows = items.map(e => `<button type="button" class="it" data-id="${e.id}" aria-current="${st.cur === e.id}">${ICON[status(e.id)]}<span class="no">${lab(e)}</span><span class="tt">${esc(e.title)}</span></button>`).join('')
-      + (g.wk === 2 ? `<button type="button" class="it" data-id="quiz" aria-current="${st.cur === 'quiz'}">${ICON.quiz}<span class="no">19</span><span class="tt">ทบทวนชนิดข้อมูล (19–20)</span></button>` : '');
-    return `<button type="button" class="gh" data-wk="${g.wk}" aria-expanded="${open}">${ICON.chev}<span>${g.name}</span><span class="cnt ${done === items.length ? 'full' : ''}">${done}/${items.length}</span></button><div class="gl"${open ? '' : ' hidden'}>${rows}</div>`;
-  }).join('');
+      + (qz ? `<button type="button" class="it" data-id="quiz" aria-current="${st.cur === 'quiz'}">${ICON.quiz}<span class="no">19</span><span class="tt">ทบทวนชนิดข้อมูล (19–20)</span></button>` : '');
+    return `<button type="button" class="gh" data-wk="${g.wk}" aria-expanded="${open}">${ICON.chev}<span>${g.name}</span><span class="cnt ${done === all.length ? 'full' : ''}">${done}/${all.length}</span></button><div class="gl"${open ? '' : ' hidden'}>${rows}</div>`;
+  }).join('') || '';
+  if (!any) $('nav').innerHTML = `<p class="nores">ไม่พบโจทย์ที่ตรงกับการค้นหา</p>`;
   const n = EX.filter(e => st.pass[e.id]).length;
   $('pc').textContent = n; $('pt').textContent = EX.length;
   $('pbar').style.width = (n / EX.length * 100) + '%';
+  $('jump').hidden = !nextTodo();
+}
+function nextTodo() {
+  const ids = ORDER.filter(k => k !== 'quiz'), i = Math.max(0, ids.indexOf(st.cur));
+  for (let k = 1; k <= ids.length; k++) { const id = ids[(i + k) % ids.length]; if (!st.pass[id]) return id; }
+  return null;
 }
 
 const KWS = new Set('int float double char void long short unsigned signed const return if else for while do switch case default break continue sizeof struct'.split(' '));
@@ -1569,12 +2102,12 @@ function paint() {
   hl.innerHTML = highlight(code.value);
   const n = code.value.split('\n').length;
   let g = ''; for (let i = 1; i <= n; i++) g += `<div${i === errLine ? ' class="e"' : ''}>${i}</div>`;
-  gut.innerHTML = g;
+  gut.innerHTML = `<div>${g}</div>`;
   sync();
 }
 function sync() {
   hl.style.transform = `translate(${-code.scrollLeft}px,${-code.scrollTop}px)`;
-  gut.style.transform = `translateY(${-code.scrollTop}px)`;
+  if (gut.firstChild) gut.firstChild.style.transform = `translateY(${-code.scrollTop}px)`;
 }
 
 function setTab(t) {
@@ -1608,7 +2141,7 @@ function openEx(id, keepTab) {
   $('crumb').textContent = `Week ${wk(ex)} › ข้อ ${lab(ex)}`; $('title').textContent = ex.title;
   $('mcrumb').textContent = crumb; $('mtitle').textContent = ex.title;
   document.title = `${ex.title} · C Lab`;
-  const pv = ORDER[i - 1], nx = ORDER[i + 1], nm = k => k === 'quiz' ? 'ข้อ 19–20' : `${k.startsWith('w1') ? 'W1 ' : ''}ข้อ ${k.replace('w1-', '')}`;
+  const pv = ORDER[i - 1], nx = ORDER[i + 1];
   $('prev').hidden = !pv; $('next').hidden = !nx;
   if (pv) { $('prev').textContent = '← ' + nm(pv); $('prev').dataset.go = pv; }
   if (nx) { $('next').textContent = nm(nx) + ' →'; $('next').dataset.go = nx; }
@@ -1618,7 +2151,7 @@ function openEx(id, keepTab) {
   $('io').className = 'io' + (noIn ? ' one' : '');
   $('io').innerHTML = noIn
     ? `<div class="r h"><div>Output</div></div>` + s.map(t => `<div class="r"><pre>${esc(t[1])}</pre></div>`).join('')
-    : `<div class="r h"><div>Input</div><div>Output</div></div>` + s.map(t => `<div class="r"><pre>${esc(t[0])}</pre><pre>${esc(t[1])}</pre></div>`).join('');
+    : `<div class="r h"><div>Input</div><div>Output</div></div>` + s.map(t => `<div class="r"><pre>${esc(t[0])}</pre><pre>${esc(t[1] || '(ไม่แสดงอะไร)')}</pre></div>`).join('');
   $('iocount').textContent = noIn ? 'ข้อนี้ไม่มี Input' : ex.tests.length > 2 ? `ตอนตรวจจะรันอีก ${ex.tests.length - 2} ชุดที่ไม่ได้แสดงตรงนี้` : '';
   $('hint').textContent = ex.hint;
   $('solcode').textContent = ex.sol; $('explain').innerHTML = ex.explain;
@@ -1627,7 +2160,7 @@ function openEx(id, keepTab) {
   armReset(); armSol();
   code.value = st.code[ex.id] ?? TEMPLATE;
   errLine = 0; code.scrollTop = 0; code.scrollLeft = 0; paint();
-  $('own').hidden = true; $('owntoggle').setAttribute('aria-expanded', 'false'); $('ownout').textContent = 'ผลลัพธ์จะแสดงที่นี่';
+  $('own').hidden = true; $('owntoggle').setAttribute('aria-expanded', 'false'); $('sharep').hidden = true; $('sharetoggle').setAttribute('aria-expanded', 'false'); $('shared').hidden = true; $('ownout').textContent = 'ผลลัพธ์จะแสดงที่นี่';
   renderRes(last[ex.id]);
   if (!keepTab) setTab('prob');
   window.scrollTo(0, 0);
@@ -1639,7 +2172,14 @@ function diff(E, G) {
   const body = G.map((l, i) => { if (!marked && l !== E[i]) { marked = true; return `<mark>${esc(l) || ' '}</mark>`; } return esc(l); }).join('\n');
   return body + (!marked && G.length < E.length ? (G.length ? '\n' : '') + '<mark>(ขาดบรรทัด)</mark>' : '');
 }
+const same = (E, G, tol) => {
+  if (E.join('\n') === G.join('\n')) return true;
+  if (!tol || E.length !== G.length) return false;
+  const sp = /(-?\d+\.?\d*)/;
+  return E.every((l, i) => { const A = l.split(sp), B = G[i].split(sp); return A.length === B.length && A.every((x, j) => j % 2 ? Math.abs(x - B[j]) <= tol : x === B[j]); });
+};
 function smartHint(E, G, exp, got) {
+  if (!E.length && G.length) return 'Input แบบนี้ไม่ควรแสดงอะไรเลย ลองเช็กเงื่อนไขใน if อีกครั้ง';
   if (!G.length) return 'โปรแกรมไม่ได้แสดงผลอะไรเลย ตรวจว่ามี printf และโปรแกรมทำงานมาถึงบรรทัดนั้น';
   if (!/[A-Za-z]/.test(exp) && /[A-Za-z]/.test(got)) return 'โปรแกรมพิมพ์ข้อความเพิ่ม เช่น "Enter number:" grader จะไม่ให้ผ่าน ให้แสดงเฉพาะคำตอบ';
   const num = /^-?\d+(\.\d+)?$/;
@@ -1662,7 +2202,7 @@ function check() {
       if (r.err && !err) err = r.err;
       if (r.err && !r.err.runtime) break;
       const E = norm(exp, ex.blank, ex.ws), G = norm(r.out, ex.blank, ex.ws);
-      const ok = !r.err && E.join('\n') === G.join('\n');
+      const ok = !r.err && same(E, G, ex.tol);
       rows.push({ inp, E, G, ok, tip: ok ? '' : r.err ? '' : smartHint(E, G, exp, r.out) });
     }
     const pass = rows.filter(x => x.ok).length, all = pass === ex.tests.length && !err;
@@ -1693,13 +2233,13 @@ function renderRes(R) {
   let firstFail = true;
   h += R.rows.map((x, i) => {
     const expand = !x.ok && firstFail; if (!x.ok) firstFail = false;
-    const sm = x.ok ? esc(x.G.join(' ⏎ ')) : `ควรได้ ${esc(x.E[0] ?? '')} · ได้ ${esc(x.G[0] ?? '(ว่าง)')}`;
+    const sm = x.ok ? esc(x.G.join(' ⏎ ') || '(ไม่แสดงอะไร)') : `ควรได้ ${esc(x.E[0] ?? '(ว่าง)')} · ได้ ${esc(x.G[0] ?? '(ว่าง)')}`;
     return `<div class="tc"><button type="button" class="tch" aria-expanded="${expand}">${x.ok ? ICON.ok : ICON.no}ชุดที่ ${i + 1} · ${x.ok ? 'ผ่าน' : 'ไม่ผ่าน'}<span class="sm">${sm}</span></button><div class="tcb"${expand ? '' : ' hidden'}>
-      <div class="cmp"><div><h4>Input</h4><pre>${esc(x.inp || '(ไม่มี)')}</pre></div><div><h4>ที่ควรได้</h4><pre>${esc(x.E.join('\n'))}</pre></div><div class="${x.ok ? '' : 'bad'}"><h4>ที่โปรแกรมคุณแสดง</h4><pre>${x.G.length ? (x.ok ? esc(x.G.join('\n')) : diff(x.E, x.G)) : '<mark>(ไม่มีผลลัพธ์)</mark>'}</pre></div></div>
+      <div class="cmp"><div><h4>Input</h4><pre>${esc(x.inp || '(ไม่มี)')}</pre></div><div><h4>ที่ควรได้</h4><pre>${esc(x.E.join('\n') || '(ไม่แสดงอะไร)')}</pre></div><div class="${x.ok ? '' : 'bad'}"><h4>ที่โปรแกรมคุณแสดง</h4><pre>${x.G.length ? (x.ok ? esc(x.G.join('\n')) : diff(x.E, x.G)) : x.ok ? '(ไม่แสดงอะไร)' : '<mark>(ไม่มีผลลัพธ์)</mark>'}</pre></div></div>
       ${x.tip ? `<div class="tip">${ICON.bulb}<span>${esc(x.tip)}</span></div>` : ''}</div></div>`;
   }).join('');
-  const nx = ORDER[ORDER.indexOf(ex.id) + 1];
-  if (R.all && nx) h += `<div class="rnext"><button class="go" type="button" data-go="${nx}">ไปข้อถัดไป →</button></div>`;
+  const nt = nextTodo();
+  if (R.all) h += `<div class="rnext">${nt ? `<button class="go" type="button" data-go="${nt}">ข้อถัดไปที่ยังไม่ผ่าน: ${nm(nt)} →</button>` : '<b>ผ่านครบทุกข้อแล้ว เก่งมาก</b>'}</div>`;
   $('res').innerHTML = h;
 }
 
@@ -1773,13 +2313,65 @@ $('nav').addEventListener('click', e => {
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.closest('#nav')) openEx(b.dataset.go); });
 $('picker').addEventListener('click', () => document.body.classList.add('nav'));
 $('scrim').addEventListener('click', () => document.body.classList.remove('nav'));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('nav'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.body.classList.remove('nav'); if (!$('modal').hidden) closeModal(); } });
 $('res').addEventListener('click', e => { const t = e.target.closest('.tch'); if (t) { const o = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', o); t.nextElementSibling.hidden = !o; } });
 $('mbar').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   if (a.dataset.act === 'run') check();
   else if (a.dataset.act === 'code') setTab('code');
   else if (a.dataset.act === 'own') toggleOwn(true);
+});
+
+$('q').addEventListener('input', e => { query = e.target.value; renderNav(); });
+document.querySelector('.filt').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if (!b) return;
+  filt = b.dataset.f; document.querySelectorAll('.filt button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderNav();
+});
+$('jump').addEventListener('click', () => { const t = nextTodo(); if (t) openEx(t); });
+
+async function copyText(input, btn, label) {
+  try { await navigator.clipboard.writeText(input.value); btn.textContent = 'คัดลอกแล้ว'; }
+  catch (e) { input.focus(); input.select(); btn.textContent = 'เลือกข้อความแล้ว กดคัดลอกเอง'; }
+  setTimeout(() => btn.textContent = label, 2200);
+}
+$('sharetoggle').addEventListener('click', () => {
+  const show = $('sharep').hidden;
+  $('sharep').hidden = !show; $('sharetoggle').setAttribute('aria-expanded', show);
+  if (!show) return;
+  const base = location.href.split('#')[0];
+  $('sharelink').value = base + '#s=' + enc({ i: ex.id, c: code.value });
+  $('sharenote').textContent = /^https?:/.test(base) && !/claude\.ai|claudeusercontent/.test(base) ? 'ลิงก์มีโค้ดอยู่ในตัว ไม่ได้อัปโหลดไปไหน' : 'ลิงก์แชร์ใช้ได้เมื่อเปิดเว็บจาก GitHub Pages';
+});
+$('sharecopy').addEventListener('click', () => copyText($('sharelink'), $('sharecopy'), 'คัดลอก'));
+let incoming = null;
+const clearHash = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} };
+$('sharedno').addEventListener('click', () => { $('shared').hidden = true; incoming = null; clearHash(); });
+
+const backup = () => 'CLAB1:' + enc({ code: st.code, pass: st.pass, tried: st.tried });
+function openModal() {
+  $('mstats').innerHTML = GROUPS.map(g => {
+    const all = EX.filter(e => wk(e) === g.wk), d = all.filter(e => st.pass[e.id]).length;
+    return `<div class="wrow"><b>${g.name}</b><span>${d}/${all.length}</span><div class="wbar"><i style="width:${d / all.length * 100}%"></i></div></div>`;
+  }).join('');
+  $('bout').value = backup(); $('bin').value = ''; $('bmsg').textContent = '';
+  $('modal').hidden = false; $('mclose').focus();
+}
+const closeModal = () => { $('modal').hidden = true; $('progbtn').focus(); };
+$('progbtn').addEventListener('click', openModal);
+$('mclose').addEventListener('click', closeModal);
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
+$('bcopy').addEventListener('click', () => copyText($('bout'), $('bcopy'), 'คัดลอกรหัส'));
+twoStep($('bload'), 'กู้คืน', 'กดอีกครั้งเพื่อรวมข้อมูล', () => {
+  const m = $('bmsg');
+  try {
+    const v = $('bin').value.trim(); if (!v.startsWith('CLAB1:')) throw 0;
+    const d = dec(v.slice(6));
+    Object.assign(st.code, d.code || {});
+    for (const k in d.pass || {}) if (d.pass[k]) st.pass[k] = true;
+    for (const k in d.tried || {}) if (d.tried[k]) st.tried[k] = true;
+    save(); renderNav(); openModal(); openEx(st.cur, true);
+    m.className = 'msg'; m.textContent = 'กู้คืนเรียบร้อย รวมกับข้อมูลเดิมในเครื่องนี้แล้ว';
+  } catch (e) { m.className = 'msg bad'; m.textContent = 'รหัสไม่ถูกต้อง ลองคัดลอกใหม่ทั้งหมดอีกครั้ง'; }
 });
 
 $('q19').innerHTML = QUIZ19.map((q, i) => `<div class="qrow" data-i="${i}"><span class="q">${i + 1}. ${esc(q[0])}</span><div class="opts">${['int', 'float', 'char', 'char[ ]'].map(o => `<button type="button" data-o="${o}">${o}</button>`).join('')}</div><p class="fb"></p></div>`).join('');
@@ -1801,7 +2393,14 @@ $('q20').addEventListener('submit', e => {
 });
 
 if (document.fonts) document.fonts.ready.then(paint);
-openEx(st.cur);
+try { const h = location.hash; if (h.startsWith('#s=')) { const d = dec(h.slice(3)); if (EX.some(e => e.id === d.i) && typeof d.c === 'string') incoming = d; } } catch (e) {}
+openEx(incoming ? incoming.i : st.cur);
+if (incoming) {
+  $('shared').hidden = false; if (mq.matches) setTab('code');
+  const mine = (st.code[incoming.i] ?? TEMPLATE).trim(), act = () => { setCode(incoming.c); $('shared').hidden = true; incoming = null; clearHash(); };
+  if (!mine || mine === TEMPLATE.trim()) { $('sharedopen').textContent = 'เปิดโค้ดที่แชร์'; $('sharedopen').onclick = act; }
+  else twoStep($('sharedopen'), 'เปิดโค้ดที่แชร์', 'กดอีกครั้งเพื่อแทนที่โค้ดของคุณ', act);
+}
 }
 </script>
 </body>
