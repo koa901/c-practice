@@ -41,7 +41,7 @@ code,pre,.mono{font-family:var(--mono)}pre{margin:0}
 @media(max-width:899px){.top{padding:0 10px 0 4px}.brand{display:none}.picker{display:flex}.pbar,.plink{display:none}.prog{background:var(--soft);padding:5px 10px;border-radius:99px;font-size:13px}}
 </style>
 <header class="top">
-  <div class="brand"><div class="logo">C</div><b>C Lab</b><span>ฝึกเขียนภาษา C · Lab Week 1–3</span></div>
+  <div class="brand"><div class="logo">C</div><b>C Lab</b><span>ฝึกเขียนภาษา C · Lab Week 1–9</span></div>
   <button class="picker" id="picker" type="button" aria-label="เลือกข้อ"><span><small id="mcrumb"></small><strong id="mtitle"></strong></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <button class="prog" id="progbtn" type="button" aria-haspopup="dialog"><span>ผ่านแล้ว <b id="pc">0</b>/<span id="pt">0</span></span><span class="pbar"><i id="pbar"></i></span><span class="plink">ความคืบหน้า</span></button>
 </header>
@@ -175,20 +175,39 @@ code,pre,.mono{font-family:var(--mono)}pre{margin:0}
 </style>
           <section class="card" data-pane="code">
             <div class="shared" id="shared" hidden><b>มีคนแชร์โค้ดข้อนี้มาให้ดู</b><span>เปิดแล้วโค้ดที่แชร์จะแทนที่โค้ดของคุณในข้อนี้</span><div><button class="go" id="sharedopen" type="button"></button><button class="btn" id="sharedno" type="button">ไม่เป็นไร</button></div></div>
-            <div class="etb"><span class="fn">main.c</span><div><button class="btn" id="sharetoggle" type="button" aria-expanded="false">แชร์โค้ด</button><button class="btn" id="owntoggle" type="button" aria-expanded="false">Input ของฉัน</button><button class="btn" id="reset" type="button"></button></div></div>
+            <div class="etb"><span class="fn">main.c</span><div><button class="btn" id="sharetoggle" type="button" aria-expanded="false">แชร์โค้ด</button><button class="btn" id="reset" type="button"></button></div></div>
             <div class="own" id="sharep" hidden><label for="sharelink">ส่งลิงก์นี้ให้เพื่อน เปิดแล้วจะเห็นโค้ดข้อนี้ของคุณ เหมาะกับให้เพื่อนช่วยดูว่าผิดตรงไหน</label><div class="row"><input id="sharelink" readonly><button class="btn" id="sharecopy" type="button">คัดลอก</button></div><p class="small" id="sharenote"></p></div>
             <div class="ed">
               <div class="gut" id="gut" aria-hidden="true"></div>
               <div class="ew"><pre class="hl" id="hl" aria-hidden="true"></pre><textarea class="et" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="โค้ดภาษา C"></textarea></div>
             </div>
             <div class="sym" id="sym" aria-label="แทรกสัญลักษณ์"></div>
-            <div class="own" id="own" hidden>
-              <label for="ownin">Input ของฉัน (บรรทัดละค่า)</label>
-              <textarea id="ownin" placeholder="เช่น 1 2 3 4 3"></textarea>
-              <div class="row"><button class="btn" id="ownrun" type="button">รันด้วย Input นี้</button></div>
-              <pre id="ownout">ผลลัพธ์จะแสดงที่นี่</pre>
-            </div>
             <div class="efoot"><span>Ctrl + Enter</span><button class="go" id="run" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span>ตรวจคำตอบ</span></button></div>
+          </section>
+
+<style>
+.rph{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:14px 16px 10px}
+.rph b{font-size:16px}.rph span{font-size:13px;color:var(--mute)}
+.rpb{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;padding:0 16px}
+.rpl{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin-bottom:6px;font-size:13px;font-weight:600}
+.chipset{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.chipset button{min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:12px;color:var(--mute)}
+.chipset button[aria-pressed=true]{border-color:var(--ac);color:var(--ac);background:var(--acs)}
+#ownin{width:100%;height:150px;border:1px solid var(--line);border-radius:10px;background:var(--code);color:var(--ink);font:15px/1.5 var(--mono);padding:10px 12px;resize:vertical}
+.console{height:150px;overflow:auto;margin:0;border-radius:10px;padding:10px 12px;background:#0f141b;color:#d8dee9;font:14px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.console .er{color:#ffb4a0}.console .dim{color:#7d8794}
+#ownstat{font-weight:600}#ownstat.ok{color:var(--ok)}#ownstat.no{color:var(--noink)}
+.rpf{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 14px}
+.rpf .go{min-height:42px;font-size:15px}
+@media(max-width:899px){.runp{margin-top:12px}#ownin,.console{height:120px}#ownin{font-size:16px}}
+</style>
+          <section class="card runp" data-pane="code" id="runp" aria-label="ทดลองรัน">
+            <div class="rph"><b>ทดลองรัน</b><span>ใส่ Input เองแล้วกดรัน เห็นผลลัพธ์ทันทีเหมือนรันในเครื่อง</span></div>
+            <div class="rpb">
+              <div><div class="rpl"><label for="ownin">Input</label><div class="chipset" id="samples" aria-label="ใส่ Input ตัวอย่าง"></div></div><textarea id="ownin" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="พิมพ์ Input บรรทัดละค่า หรือเว้นวรรคคั่น"></textarea></div>
+              <div><div class="rpl"><span>Output</span><span id="ownstat" aria-live="polite"></span></div><pre class="console" id="ownout" tabindex="0"><span class="dim">กด "รัน" เพื่อดูผลลัพธ์</span></pre></div>
+            </div>
+            <div class="rpf"><button class="btn" id="ownclear" type="button">ล้าง Input</button><button class="go" id="ownrun" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>รัน</button></div>
           </section>
 
 <style>
@@ -243,12 +262,41 @@ code,pre,.mono{font-family:var(--mono)}pre{margin:0}
       <section class="card"><h2>ข้อ 20 · y มีค่าเท่าไร</h2><p class="lead" style="margin:0">y เป็น float และทุกข้อใช้ค่าเดิมของตัวแปร</p><div class="given"><code>int a = 5</code><code>int b = 3</code><code>int c = 2</code><code>float d = 0.5</code></div><div id="q20"></div></section>
     </div>
 
+    <div class="quiz" id="quizview9" hidden>
+      <div class="crumb">Week 9 › ข้อ 12–13</div>
+      <h1>ทายผลฟังก์ชันคณิตศาสตร์</h1>
+      <p class="lead">พิมพ์ค่าที่คิดว่าโปรแกรมจะได้ แล้วกดตรวจเพื่อดูเหตุผล</p>
+      <section class="card"><h2>ข้อ 12 · x มีค่าเท่าไร</h2><p class="lead" style="margin:0">ทุกข้อ #include&lt;math.h&gt; และ x เป็น double</p><div id="q9a"></div></section>
+      <section class="card"><h2>ข้อ 13 · โปรแกรมนี้พิมพ์อะไร</h2>
+<pre class="solcode" style="margin-top:8px">int f1(int);
+float f2(int *, int);
+int a = 10;
+int b = 5;
+int f1(int a) { return a - 1; }
+float f2(int *k, int y) {
+    *k = f1(a);
+    a *= 5;
+    y = f1(a);
+    return *k + y + 0.5;
+}
+main() {
+    int x, y;
+    x = f1(a + b);
+    y = f1(b);
+    printf("%d\n", x);
+    printf("%.2f\n", f2(&amp;x, y));
+    printf("%d\n", a);
+    printf("%d\n", x);
+    printf("%d\n", y);
+}</pre><div id="q9b"></div></section>
+    </div>
+
 <style>
 .foot{max-width:1240px;color:var(--mute);font-size:13px;margin-top:28px}
 .foot p{margin:0 0 4px;max-width:90ch}
 @media(max-width:899px){.foot{padding:0 14px}}
 </style>
-    <footer class="foot"><p>ตัวรันโค้ดในหน้านี้จำลองภาษา C ในเบราว์เซอร์ รองรับ int, float, double, char, อาร์เรย์ 1 มิติ, if, switch, ลูป, ฟังก์ชัน, printf, scanf และ string.h, math.h บางตัว ยังไม่รองรับ pointer, struct และอาร์เรย์ 2 มิติ</p><p>เฉลยทุกข้อทดสอบกับ gcc แล้ว แต่ก่อนส่งงานควรลองกับ grader จริงอีกครั้ง โค้ดและความคืบหน้าจำไว้ในเบราว์เซอร์นี้เท่านั้น</p></footer>
+    <footer class="foot"><p>ตัวรันโค้ดในหน้านี้จำลองภาษา C ในเบราว์เซอร์ รองรับ int, float, double, char, อาร์เรย์ 1 มิติ, if, switch, ลูป, ฟังก์ชัน, printf, scanf และ string.h, math.h บางตัว ยังไม่รองรับ pointer ของตัวแปรเดี่ยว, struct และไฟล์</p><p>เฉลยทุกข้อทดสอบกับ gcc แล้ว แต่ก่อนส่งงานควรลองกับ grader จริงอีกครั้ง โค้ดและความคืบหน้าจำไว้ในเบราว์เซอร์นี้เท่านั้น</p></footer>
   </main>
 </div>
 
@@ -843,16 +891,15 @@ int main() {
 { id: 'w3-2', title: 'เลขคู่หรือเลขคี่', tag: 'if-else + %',
   desc: 'รับตัวเลข x ถ้า 0 &lt; x &lt; INT_MAX ให้แสดง <code>x is even</code> หรือ <code>x is odd</code> ถ้าไม่อยู่ในช่วงให้แสดง <code>0 &lt; x &lt; INT_MAX</code> (แทน x ด้วยตัวเลขที่รับมา)',
   tests: [['3', '3 is odd'], ['2', '2 is even'], ['-1', '0 < -1 < INT_MAX'], ['0', '0 < 0 < INT_MAX'], ['1000', '1000 is even']],
-  hint: 'เช็กช่วงก่อน (x <= 0 || x >= INT_MAX) แล้วค่อยใช้ x % 2 == 0 ดูว่าเป็นเลขคู่ INT_MAX ต้อง #include <limits.h>',
+  hint: 'เช็กช่วงก่อน (x <= 0 || x >= 2147483647) แล้วค่อยใช้ x % 2 == 0 ดูว่าเป็นเลขคู่ grader อนุญาตแค่ stdio.h, math.h, string.h จึงใช้ limits.h ไม่ได้ ให้เขียนค่า INT_MAX เป็นตัวเลขเอง',
   sol: `#include <stdio.h>
-#include <limits.h>
 
 int main() {
     int x;
 
     scanf("%d", &x);
 
-    if (x <= 0 || x >= INT_MAX) {
+    if (x <= 0 || x >= 2147483647) {
         printf("0 < %d < INT_MAX\\n", x);
     } else if (x % 2 == 0) {
         printf("%d is even\\n", x);
@@ -862,7 +909,7 @@ int main() {
 
     return 0;
 }`,
-  explain: 'เลขที่หาร 2 แล้วเศษเป็น 0 คือเลขคู่ <code>INT_MAX</code> คือค่า int ที่มากที่สุด (2147483647) อยู่ใน limits.h' },
+  explain: 'เลขที่หาร 2 แล้วเศษเป็น 0 คือเลขคู่ <code>INT_MAX</code> คือค่า int ที่มากที่สุด 2147483647 ส่วนคำว่า INT_MAX ในผลลัพธ์เป็นแค่ข้อความใน printf' },
 
 { id: 'w3-3', title: 'กรองเลขติดลบ', tag: 'if',
   desc: 'รับตัวเลข 1 ตัว ถ้าติดลบให้แสดง <code>number &lt; 0</code> ถ้าไม่ติดลบไม่ต้องแสดงอะไร',
@@ -1289,6 +1336,1628 @@ int main() {
 ].map(e => (e.wk = 3, e));
 EX.push(...W3);
 
+const W49 = [
+{
+"id": "w4-1",
+"wk": 4,
+"title": "สามเหลี่ยมดาวกลับหัว",
+"tag": "for ซ้อน",
+"desc": "รับขนาด n แล้ววาดสามเหลี่ยม * ชิดขวา แถวแรกมี n ดวง แถวต่อไปลดลงทีละ 1",
+"tests": [
+[
+"3",
+"***\n **\n  *"
+],
+[
+"5",
+"*****\n ****\n  ***\n   **\n    *"
+],
+[
+"1",
+"*"
+]
+],
+"hint": "แถวที่ i (เริ่ม 0) มีช่องว่าง i ช่อง ตามด้วย * จำนวน n - i ดวง",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 0; i < n; i++) {\n        for (j = 0; j < i; j++) printf(\" \");\n        for (j = 0; j < n - i; j++) printf(\"*\");\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+"explain": "ลูปนอกนับแถว ลูปในวาดช่องว่างกับดาว"
+},
+{
+"id": "w4-2",
+"wk": 4,
+"title": "มากสุดและน้อยสุดจาก 10 ค่า",
+"tag": "for",
+"desc": "รับตัวเลข 10 ค่า แสดงค่าที่มากที่สุดตามด้วย <code>is the greatest</code> แล้วค่าที่น้อยที่สุดตามด้วย <code>is the lowest</code> ถ้าเท่ากันทุกค่าให้แสดง <code>Equal</code>",
+"tests": [
+[
+"10\n9\n8\n7\n6\n5\n4\n3\n2\n1",
+"10 is the greatest\n1 is the lowest"
+],
+[
+"5\n5\n5\n5\n5\n5\n5\n5\n5\n5",
+"Equal"
+],
+[
+"3\n4\n2\n1\n0\n10\n20\n30\n100\n-5",
+"100 is the greatest\n-5 is the lowest"
+]
+],
+"hint": "ตั้ง max และ min เป็นค่าแรก แล้ววนเทียบอีก 9 ค่า ถ้า max == min แปลว่าเท่ากันหมด",
+"sol": "#include<stdio.h>\n\nint main() {\n    int i, x, max, min;\n\n    scanf(\"%d\", &x);\n    max = x;\n    min = x;\n\n    for (i = 1; i < 10; i++) {\n        scanf(\"%d\", &x);\n        if (x > max) max = x;\n        if (x < min) min = x;\n    }\n\n    if (max == min) {\n        printf(\"Equal\\n\");\n    } else {\n        printf(\"%d is the greatest\\n\", max);\n        printf(\"%d is the lowest\\n\", min);\n    }\n\n    return 0;\n}",
+"explain": "ถ้าค่ามากสุดเท่ากับน้อยสุด ทุกค่าต้องเท่ากัน"
+},
+{
+"id": "w4-3",
+"wk": 4,
+"title": "ผลรวมจากตัวแรกถึงตัวที่สอง",
+"tag": "for",
+"desc": "รับตัวเลข 2 ตัว หาผลรวมตั้งแต่ตัวแรกถึงตัวที่สอง เช่น 2 กับ 9 คือ 2+3+…+9 = 44",
+"tests": [
+[
+"2\n9",
+"44"
+],
+[
+"1\n100",
+"5050"
+],
+[
+"5\n5",
+"5"
+]
+],
+"hint": "ใช้ for (i = a; i <= b; i++) บวกสะสมใน sum ที่เริ่มเป็น 0",
+"sol": "#include<stdio.h>\n\nint main() {\n    int a, b, i, sum = 0;\n\n    scanf(\"%d %d\", &a, &b);\n\n    for (i = a; i <= b; i++) {\n        sum = sum + i;\n    }\n\n    printf(\"%d\\n\", sum);\n\n    return 0;\n}",
+"explain": "sum ต้องตั้งค่าเริ่มต้นเป็น 0 ก่อนวนลูป"
+},
+{
+"id": "w4-4",
+"wk": 4,
+"title": "สี่เหลี่ยมตัวเลข",
+"tag": "for ซ้อน",
+"desc": "รับตัวเลข n แล้วสร้างสี่เหลี่ยม n แถว แต่ละแถวเป็น <code>1|2|…|n|</code>",
+"tests": [
+[
+"4",
+"1|2|3|4|\n1|2|3|4|\n1|2|3|4|\n1|2|3|4|"
+],
+[
+"2",
+"1|2|\n1|2|"
+]
+],
+"hint": "พิมพ์ \"%d|\" ในลูปใน แล้วขึ้นบรรทัดใหม่หลังจบลูปใน",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= n; j++) printf(\"%d|\", j);\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+"explain": "ทุกแถวเหมือนกัน ลูปในจึงวนถึง n เสมอ"
+},
+{
+"id": "w4-5",
+"wk": 4,
+"title": "สามเหลี่ยมตัวเลข",
+"tag": "for ซ้อน",
+"desc": "รับตัวเลข n แล้วสร้างสามเหลี่ยม แถวที่ i เป็น <code>1|2|…|i|</code> (ข้อนี้ในชีทระบุว่าส่ง grader)",
+"tests": [
+[
+"4",
+"1|\n1|2|\n1|2|3|\n1|2|3|4|"
+],
+[
+"1",
+"1|"
+],
+[
+"6",
+"1|\n1|2|\n1|2|3|\n1|2|3|4|\n1|2|3|4|5|\n1|2|3|4|5|6|"
+]
+],
+"hint": "ลูปในวนจาก 1 ถึง i (ไม่ใช่ถึง n)",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= i; j++) printf(\"%d|\", j);\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+"explain": "ต่างจากข้อ 4 แค่ลูปในหยุดที่ i"
+},
+{
+"id": "w4-6",
+"wk": 4,
+"title": "สามเหลี่ยมตัวเลขกลับหัว",
+"tag": "for ซ้อน",
+"desc": "รับตัวเลข n แล้วสร้างสามเหลี่ยมกลับหัว แถวแรกยาวถึง n แล้วสั้นลงทีละ 1",
+"tests": [
+[
+"5",
+"1|2|3|4|5|\n1|2|3|4|\n1|2|3|\n1|2|\n1|"
+],
+[
+"3",
+"1|2|3|\n1|2|\n1|"
+]
+],
+"hint": "ลูปนอกนับถอยหลัง for (i = n; i >= 1; i--)",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = n; i >= 1; i--) {\n        for (j = 1; j <= i; j++) printf(\"%d|\", j);\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+"explain": "แค่กลับทิศลูปนอกจากข้อ 5"
+},
+{
+"id": "w4-7",
+"wk": 4,
+"title": "สามเหลี่ยมชิดขวา",
+"tag": "for ซ้อน",
+"desc": "รับตัวเลข n แล้วสร้างสามเหลี่ยมชิดขวา (เว้นช่องว่างข้างหน้าช่องละ 2 ตัวอักษรต่อหนึ่งตัวเลขที่ขาด)",
+"tests": [
+[
+"6",
+"          1|\n        1|2|\n      1|2|3|\n    1|2|3|4|\n  1|2|3|4|5|\n1|2|3|4|5|6|"
+],
+[
+"3",
+"    1|\n  1|2|\n1|2|3|"
+]
+],
+"hint": "แถวที่ i เว้นวรรค (n - i) × 2 ช่อง แล้วพิมพ์ 1| ถึง i|",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= n - i; j++) printf(\"  \");\n        for (j = 1; j <= i; j++) printf(\"%d|\", j);\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+"explain": "ตัวเลขแต่ละตัวกว้าง 2 ตัวอักษร (\"1|\") ช่องว่างจึงต้องเว้นทีละ 2"
+},
+{
+"id": "w4-8",
+"wk": 4,
+"title": "สามเหลี่ยมชิดขวากลับหัว",
+"tag": "for ซ้อน",
+"desc": "รับตัวเลข n แล้วสร้างสามเหลี่ยมชิดขวาแบบกลับหัว แถวแรกยาวถึง n",
+"tests": [
+[
+"7",
+"1|2|3|4|5|6|7|\n  1|2|3|4|5|6|\n    1|2|3|4|5|\n      1|2|3|4|\n        1|2|3|\n          1|2|\n            1|"
+],
+[
+"3",
+"1|2|3|\n  1|2|\n    1|"
+]
+],
+"hint": "ลูปนอกนับถอยหลัง และเว้นวรรค (n - i) × 2 ช่อง",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = n; i >= 1; i--) {\n        for (j = 1; j <= n - i; j++) printf(\"  \");\n        for (j = 1; j <= i; j++) printf(\"%d|\", j);\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+"explain": "รวมข้อ 6 กับข้อ 7 เข้าด้วยกัน"
+},
+{
+"id": "w4-9",
+"wk": 4,
+"title": "เลขคี่ 1 ถึง 150",
+"tag": "for",
+"desc": "แสดงเลขคี่ตั้งแต่ 1 ถึง 150<br><small>ข้อนี้ไม่มี Input · ระบบไม่นับว่าคั่นด้วยเว้นวรรคหรือขึ้นบรรทัดใหม่</small>",
+"tests": [
+[
+"",
+"1\n3\n5\n7\n9\n11\n13\n15\n17\n19\n21\n23\n25\n27\n29\n31\n33\n35\n37\n39\n41\n43\n45\n47\n49\n51\n53\n55\n57\n59\n61\n63\n65\n67\n69\n71\n73\n75\n77\n79\n81\n83\n85\n87\n89\n91\n93\n95\n97\n99\n101\n103\n105\n107\n109\n111\n113\n115\n117\n119\n121\n123\n125\n127\n129\n131\n133\n135\n137\n139\n141\n143\n145\n147\n149"
+]
+],
+"hint": "เริ่มที่ 1 แล้วเพิ่มทีละ 2 (i += 2)",
+"sol": "#include<stdio.h>\n\nint main() {\n    int i;\n\n    for (i = 1; i <= 150; i += 2) {\n        printf(\"%d\\n\", i);\n    }\n\n    return 0;\n}",
+"explain": "เพิ่มทีละ 2 ไม่ต้องเช็ก % 2 ทุกตัว",
+"tok": true
+},
+{
+"id": "w4-10",
+"wk": 4,
+"title": "เลขคู่ 200 ถึง 448",
+"tag": "for",
+"desc": "แสดงเลขคู่ตั้งแต่ 200 ถึง 448<br><small>ข้อนี้ไม่มี Input · ระบบไม่นับว่าคั่นด้วยเว้นวรรคหรือขึ้นบรรทัดใหม่</small>",
+"tests": [
+[
+"",
+"200\n202\n204\n206\n208\n210\n212\n214\n216\n218\n220\n222\n224\n226\n228\n230\n232\n234\n236\n238\n240\n242\n244\n246\n248\n250\n252\n254\n256\n258\n260\n262\n264\n266\n268\n270\n272\n274\n276\n278\n280\n282\n284\n286\n288\n290\n292\n294\n296\n298\n300\n302\n304\n306\n308\n310\n312\n314\n316\n318\n320\n322\n324\n326\n328\n330\n332\n334\n336\n338\n340\n342\n344\n346\n348\n350\n352\n354\n356\n358\n360\n362\n364\n366\n368\n370\n372\n374\n376\n378\n380\n382\n384\n386\n388\n390\n392\n394\n396\n398\n400\n402\n404\n406\n408\n410\n412\n414\n416\n418\n420\n422\n424\n426\n428\n430\n432\n434\n436\n438\n440\n442\n444\n446\n448"
+]
+],
+"hint": "for (i = 200; i <= 448; i += 2)",
+"sol": "#include<stdio.h>\n\nint main() {\n    int i;\n\n    for (i = 200; i <= 448; i += 2) {\n        printf(\"%d\\n\", i);\n    }\n\n    return 0;\n}",
+"explain": "ต้องใช้ <= เพื่อให้ได้ 448 ด้วย",
+"tok": true
+},
+{
+"id": "w4-11",
+"wk": 4,
+"title": "เครื่องคิดเลข",
+"tag": "if-else + char",
+"desc": "รับตัวเลขตัวที่ 1, ตัวที่ 2 และเครื่องหมาย (+ - * / %) แสดงผลทศนิยม 2 ตำแหน่ง ถ้าเป็น / หรือ % แล้วตัวหารเป็น 0 ให้แสดง <code>cannot divide by zero</code>",
+"tests": [
+[
+"1\n2\n+",
+"3.00"
+],
+[
+"7\n2\n/",
+"3.50"
+],
+[
+"7\n3\n%",
+"1.00"
+],
+[
+"5\n0\n/",
+"cannot divide by zero"
+],
+[
+"4\n2.5\n*",
+"10.00"
+],
+[
+"3\n8\n-",
+"-5.00"
+]
+],
+"hint": "รับเครื่องหมายด้วย scanf(\" %c\", &op) มีช่องว่างหน้า % เพื่อข้าม Enter ที่ค้างอยู่",
+"sol": "#include<stdio.h>\n\nint main() {\n    float a, b;\n    char op;\n\n    scanf(\"%f\", &a);\n    scanf(\"%f\", &b);\n    scanf(\" %c\", &op);\n\n    if ((op == '/' || op == '%') && b == 0) {\n        printf(\"cannot divide by zero\\n\");\n    } else if (op == '+') {\n        printf(\"%.2f\\n\", a + b);\n    } else if (op == '-') {\n        printf(\"%.2f\\n\", a - b);\n    } else if (op == '*') {\n        printf(\"%.2f\\n\", a * b);\n    } else if (op == '/') {\n        printf(\"%.2f\\n\", a / b);\n    } else if (op == '%') {\n        printf(\"%.2f\\n\", (float)((int)a % (int)b));\n    }\n\n    return 0;\n}",
+"explain": "% ใช้กับ int เท่านั้น จึงต้องแปลงเป็น (int) ก่อน"
+},
+{
+"id": "w4-12",
+"wk": 4,
+"title": "คำนวณค่า Y",
+"tag": "else if",
+"desc": "รับ A B C และ m (จำนวนเต็ม) คำนวณ<br>Y = Am² + Bm + C เมื่อ m &gt; 7<br>Y = Am² − Bm − C เมื่อ m = 7<br>Y = Am² + Bm เมื่อ m &lt; 7",
+"tests": [
+[
+"2 4 5 1",
+"6"
+],
+[
+"2 4 1 9",
+"199"
+],
+[
+"1 2 3 7",
+"32"
+]
+],
+"hint": "m² เขียนเป็น m * m",
+"sol": "#include<stdio.h>\n\nint main() {\n    int A, B, C, m, Y;\n\n    scanf(\"%d %d %d %d\", &A, &B, &C, &m);\n\n    if (m > 7)\n        Y = A * m * m + B * m + C;\n    else if (m == 7)\n        Y = A * m * m - B * m - C;\n    else\n        Y = A * m * m + B * m;\n\n    printf(\"%d\\n\", Y);\n\n    return 0;\n}",
+"explain": "เช็ก 3 กรณีด้วย if, else if, else"
+},
+{
+"id": "w4-13",
+"wk": 4,
+"title": "น้ำหนักมาตรฐาน",
+"tag": "if-else + string",
+"desc": "รับชื่อ, เพศ (M/F), ส่วนสูง, น้ำหนัก น้ำหนักมาตรฐานผู้ชาย = สูง − 105 ผู้หญิง = สูง − 110 แล้วแสดงว่าเกินหรือขาดกี่กิโล",
+"tests": [
+[
+"Yaya\nF\n170\n55",
+"Yaya, your ideal weight is 60 kg, you are 5 kg underweight."
+],
+[
+"Tom\nM\n175\n80",
+"Tom, your ideal weight is 70 kg, you are 10 kg overweight."
+]
+],
+"hint": "เพศรับด้วย scanf(\" %c\", &g) แล้วเทียบ g == 'M'",
+"sol": "#include<stdio.h>\n\nint main() {\n    char name[50], gender;\n    int height, weight, ideal;\n\n    scanf(\"%s\", name);\n    scanf(\" %c\", &gender);\n    scanf(\"%d\", &height);\n    scanf(\"%d\", &weight);\n\n    if (gender == 'M')\n        ideal = height - 105;\n    else\n        ideal = height - 110;\n\n    if (weight > ideal)\n        printf(\"%s, your ideal weight is %d kg, you are %d kg overweight.\\n\", name, ideal, weight - ideal);\n    else\n        printf(\"%s, your ideal weight is %d kg, you are %d kg underweight.\\n\", name, ideal, ideal - weight);\n\n    return 0;\n}",
+"explain": "ประโยคต้องตรงทุกตัวอักษร รวมจุลภาคและจุดท้ายประโยค"
+},
+{
+"id": "w4-14",
+"wk": 4,
+"title": "ตัดเกรดวิชา C Programming",
+"tag": "nested if",
+"desc": "รับคะแนน Mid-term (100), Final (100) และ Homework (10) คะแนนรวม = Mid 40% + Final 50% + HW 10% แสดงคะแนนรวมทศนิยม 2 ตำแหน่ง แล้วแสดงเกรด A, B+, B, C+, C, D+, D, F",
+"tests": [
+[
+"28\n50\n5",
+"41.20\nF"
+],
+[
+"90\n95\n10",
+"93.50\nA"
+],
+[
+"80\n85\n8",
+"82.50\nB"
+],
+[
+"70\n75\n7",
+"72.50\nC+"
+]
+],
+"hint": "x = mid * 0.4 + fin * 0.5 + hw (HW เต็ม 10 คิดเป็น 10% พอดี)",
+"sol": "#include<stdio.h>\n\nint main() {\n    float mid, fin, hw, x;\n\n    scanf(\"%f %f %f\", &mid, &fin, &hw);\n\n    x = mid * 0.4 + fin * 0.5 + hw;\n\n    printf(\"%.2f\\n\", x);\n\n    if (x >= 90) printf(\"A\\n\");\n    else if (x >= 85) printf(\"B+\\n\");\n    else if (x >= 80) printf(\"B\\n\");\n    else if (x >= 70) printf(\"C+\\n\");\n    else if (x >= 60) printf(\"C\\n\");\n    else if (x >= 55) printf(\"D+\\n\");\n    else if (x >= 50) printf(\"D\\n\");\n    else printf(\"F\\n\");\n\n    return 0;\n}",
+"explain": "เกรด B+ ต้องพิมพ์เป็นข้อความ \"B+\" ด้วย %s หรือ printf ตรงๆ"
+},
+{
+"id": "w4-15",
+"wk": 4,
+"title": "แฟคทอเรียล",
+"tag": "for",
+"desc": "รับ n แล้วหา n! เช่น 3! = 3×2×1 = 6",
+"tests": [
+[
+"3",
+"6"
+],
+[
+"5",
+"120"
+],
+[
+"1",
+"1"
+],
+[
+"12",
+"479001600"
+]
+],
+"hint": "ตั้ง f = 1 แล้วคูณ 2 ถึง n",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, i;\n    long long f = 1;\n\n    scanf(\"%d\", &n);\n\n    for (i = 2; i <= n; i++) {\n        f = f * i;\n    }\n\n    printf(\"%lld\\n\", f);\n\n    return 0;\n}",
+"explain": "ค่าโตเร็วมาก ใช้ long long กับ %lld จะปลอดภัยกว่า int"
+},
+{
+"id": "w4-16",
+"wk": 4,
+"title": "ตู้ขายอาหารอัตโนมัติ",
+"tag": "while",
+"desc": "เลือกประเภท (1 Sandwich, 2 Cake, 3 Beverage) แล้วเลือกเมนู<br>Sandwich: 1 Tuna 30, 2 Hamburger 40, 3 Ham 35<br>Cake: 1 Donut 17, 2 JamRoll 15, 3 Pastry 25, 4 Cookie 10<br>Beverage: 1 Coke 15, 2 Est 15, 3 GreenTea 60<br>ถามว่าซื้อต่อไหม (Y/N) จนกว่าจะตอบ N แล้วแสดงราคารวม<br><small>ข้อความเมนูในชีทไม่ต้องพิมพ์ แสดงแค่ราคารวม</small>",
+"tests": [
+[
+"1\n2\nY\n2\n2\nN",
+"55"
+],
+[
+"3\n3\nN",
+"60"
+],
+[
+"1\n3\nY\n2\n3\nY\n3\n1\nN",
+"75"
+]
+],
+"hint": "วนด้วย while (again == 'Y') และรับคำตอบด้วย scanf(\" %c\", &again)",
+"sol": "#include<stdio.h>\n\nint main() {\n    int type, item, total = 0;\n    char again = 'Y';\n\n    while (again == 'Y' || again == 'y') {\n        scanf(\"%d\", &type);\n        scanf(\"%d\", &item);\n\n        if (type == 1) {\n            if (item == 1) total += 30;\n            else if (item == 2) total += 40;\n            else if (item == 3) total += 35;\n        } else if (type == 2) {\n            if (item == 1) total += 17;\n            else if (item == 2) total += 15;\n            else if (item == 3) total += 25;\n            else if (item == 4) total += 10;\n        } else if (type == 3) {\n            if (item == 1) total += 15;\n            else if (item == 2) total += 15;\n            else if (item == 3) total += 60;\n        }\n\n        scanf(\" %c\", &again);\n    }\n\n    printf(\"%d\\n\", total);\n\n    return 0;\n}",
+"explain": "ใช้ if ซ้อนตามประเภทแล้วตามเมนู บวกราคาสะสมใน total"
+},
+{
+"id": "w5-1",
+"wk": 5,
+"title": "เรียงเลขคู่หรือเลขคี่",
+"tag": "sort + char",
+"desc": "รับตัวอักษร (e = เลขคู่, o = เลขคี่) แล้วรับจำนวนเต็ม 10 ตัว เรียงจากมากไปน้อย แล้วแสดงเฉพาะเลขคู่หรือเลขคี่ตามที่เลือก ถ้าเป็นตัวอักษรอื่นให้จบโปรแกรม",
+"tests": [
+[
+"e\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10",
+"10 8 6 4 2"
+],
+[
+"o\n1\n3\n4\n5\n6\n7\n8\n9\n10\n20",
+"9 7 5 3 1"
+],
+[
+"a\n1\n1\n1\n1\n1\n2\n2\n2\n2\n2",
+""
+]
+],
+"hint": "เรียงด้วย bubble sort แบบมากไปน้อย แล้วพิมพ์เฉพาะตัวที่ % 2 ตรงเงื่อนไข",
+"sol": "#include<stdio.h>\n\nint main() {\n    char ch;\n    int a[10], i, j, t, first = 1;\n\n    scanf(\" %c\", &ch);\n    if (ch != 'e' && ch != 'o') return 0;\n\n    for (i = 0; i < 10; i++) scanf(\"%d\", &a[i]);\n\n    for (i = 0; i < 9; i++) {\n        for (j = 0; j < 9 - i; j++) {\n            if (a[j] < a[j + 1]) {\n                t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;\n            }\n        }\n    }\n\n    for (i = 0; i < 10; i++) {\n        if ((ch == 'e' && a[i] % 2 == 0) || (ch == 'o' && a[i] % 2 != 0)) {\n            if (!first) printf(\" \");\n            printf(\"%d\", a[i]);\n            first = 0;\n        }\n    }\n    printf(\"\\n\");\n\n    return 0;\n}",
+"explain": "ถ้าเลือกตัวอักษรอื่น ให้ return 0 จบโปรแกรมได้ทันที",
+"ws": true
+},
+{
+"id": "w5-2",
+"wk": 5,
+"title": "จำนวนเฉพาะที่มากที่สุด",
+"tag": "while + prime",
+"desc": "รับจำนวนเต็มบวกไปเรื่อยๆ จนเจอ 0 หาจำนวนเฉพาะที่มากที่สุด ถ้าไม่มีจำนวนเฉพาะเลยให้แสดง -1",
+"tests": [
+[
+"3 5 2 5 5 5 0",
+"5"
+],
+[
+"103 2 4 8 9 24 53 59 111 0",
+"103"
+],
+[
+"4 8 6 10 12 14 0",
+"-1"
+]
+],
+"hint": "x เป็นจำนวนเฉพาะถ้า x ≥ 2 และไม่มีตัวไหนตั้งแต่ 2 ถึง √x หารลงตัว",
+"sol": "#include<stdio.h>\n\nint main() {\n    int x, i, prime, best = -1;\n\n    scanf(\"%d\", &x);\n    while (x != 0) {\n        prime = x >= 2;\n        for (i = 2; i * i <= x; i++) {\n            if (x % i == 0) {\n                prime = 0;\n                break;\n            }\n        }\n        if (prime && x > best) best = x;\n        scanf(\"%d\", &x);\n    }\n\n    printf(\"%d\\n\", best);\n\n    return 0;\n}",
+"explain": "เช็กแค่ถึง i * i <= x ก็พอ เร็วกว่าวนถึง x"
+},
+{
+"id": "w5-3",
+"wk": 5,
+"title": "สูตรคูณแม่ 31",
+"tag": "for",
+"desc": "แสดงสูตรคูณแม่ 31 ตั้งแต่ 1 ถึง 12<br><small>รูปแบบผลลัพธ์ในชีทไม่ได้กำหนดไว้ หน้านี้ใช้รูปแบบตามตัวอย่างด้านล่าง</small>",
+"tests": [
+[
+"",
+"31 x 1 = 31\n31 x 2 = 62\n31 x 3 = 93\n31 x 4 = 124\n31 x 5 = 155\n31 x 6 = 186\n31 x 7 = 217\n31 x 8 = 248\n31 x 9 = 279\n31 x 10 = 310\n31 x 11 = 341\n31 x 12 = 372"
+]
+],
+"hint": "printf(\"31 x %d = %d\\n\", i, 31 * i)",
+"sol": "#include<stdio.h>\n\nint main() {\n    int i;\n\n    for (i = 1; i <= 12; i++) {\n        printf(\"31 x %d = %d\\n\", i, 31 * i);\n    }\n\n    return 0;\n}",
+"explain": "ลูปเดียวพอ",
+"ws": true
+},
+{
+"id": "w5-4",
+"wk": 5,
+"title": "ลดทีละ 3",
+"tag": "while",
+"desc": "รับตัวเลขที่มากกว่า 30 แสดงค่านั้นแล้วลดลงทีละ 3 ไปเรื่อยๆ พิมพ์ตัวที่น้อยกว่าหรือเท่ากับ 10 ตัวแรกแล้วจึงหยุด",
+"tests": [
+[
+"40",
+"40\n37\n34\n31\n28\n25\n22\n19\n16\n13\n10"
+],
+[
+"41",
+"41\n38\n35\n32\n29\n26\n23\n20\n17\n14\n11\n8"
+],
+[
+"42",
+"42\n39\n36\n33\n30\n27\n24\n21\n18\n15\n12\n9"
+],
+[
+"43",
+"43\n40\n37\n34\n31\n28\n25\n22\n19\n16\n13\n10"
+]
+],
+"hint": "พิมพ์ก่อน แล้วค่อยเช็กว่า ≤ 10 หรือยัง ถ้าใช่ให้ break",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n;\n\n    scanf(\"%d\", &n);\n\n    while (1) {\n        printf(\"%d\\n\", n);\n        if (n <= 10) break;\n        n = n - 3;\n    }\n\n    return 0;\n}",
+"explain": "ลำดับ \"พิมพ์ก่อน เช็กทีหลัง\" ทำให้ตัวสุดท้ายที่ ≤ 10 ถูกพิมพ์ด้วย"
+},
+{
+"id": "w5-5",
+"wk": 5,
+"title": "แยกหลักตัวเลข",
+"tag": "while + %",
+"desc": "รับจำนวนเต็มแล้วแสดงแต่ละหลัก เช่น 3046 แสดง <code>3, 0, 4, 6,</code>",
+"tests": [
+[
+"3046",
+"3, 0, 4, 6,"
+],
+[
+"7",
+"7,"
+],
+[
+"120",
+"1, 2, 0,"
+]
+],
+"hint": "ใช้ % 10 ได้หลักหน่วย และ / 10 ตัดหลักหน่วยทิ้ง เก็บลงอาร์เรย์แล้วพิมพ์ย้อนกลับ",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, d[12], k = 0, i;\n\n    scanf(\"%d\", &n);\n\n    do {\n        d[k] = n % 10;\n        n = n / 10;\n        k++;\n    } while (n > 0);\n\n    for (i = k - 1; i >= 0; i--) {\n        printf(\"%d,\", d[i]);\n        if (i > 0) printf(\" \");\n    }\n    printf(\"\\n\");\n\n    return 0;\n}",
+"explain": "ได้หลักจากขวาไปซ้าย จึงต้องเก็บไว้ก่อนแล้วพิมพ์กลับด้าน"
+},
+{
+"id": "w5-6",
+"wk": 5,
+"title": "จำนวนเฉพาะหรือไม่",
+"tag": "for + prime",
+"desc": "รับจำนวนเต็ม 1 ค่า ถ้าเป็นจำนวนเฉพาะแสดง <code>prime number</code> ถ้าไม่ใช่แสดง <code>No prime number</code>",
+"tests": [
+[
+"7",
+"prime number"
+],
+[
+"1",
+"No prime number"
+],
+[
+"9",
+"No prime number"
+],
+[
+"2",
+"prime number"
+]
+],
+"hint": "1 ไม่ใช่จำนวนเฉพาะ ส่วน 2 เป็นจำนวนเฉพาะ",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, i, prime = 1;\n\n    scanf(\"%d\", &n);\n\n    if (n < 2) prime = 0;\n    for (i = 2; i * i <= n; i++) {\n        if (n % i == 0) {\n            prime = 0;\n            break;\n        }\n    }\n\n    if (prime)\n        printf(\"prime number\\n\");\n    else\n        printf(\"No prime number\\n\");\n\n    return 0;\n}",
+"explain": "ถ้าเจอตัวหารลงตัวให้ break ออกได้เลย"
+},
+{
+"id": "w5-7",
+"wk": 5,
+"title": "ค่าเฉลี่ย n ตัว",
+"tag": "for",
+"desc": "รับ n แล้วรับตัวเลขทศนิยม n ตัว แสดงค่าเฉลี่ยทศนิยม 2 ตำแหน่ง",
+"tests": [
+[
+"3\n1.5\n2.5\n3.5",
+"2.50"
+],
+[
+"4\n10\n20\n30\n41",
+"25.25"
+]
+],
+"hint": "บวกสะสมใน float sum แล้วหาร n",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, i;\n    float x, sum = 0;\n\n    scanf(\"%d\", &n);\n\n    for (i = 0; i < n; i++) {\n        scanf(\"%f\", &x);\n        sum = sum + x;\n    }\n\n    printf(\"%.2f\\n\", sum / n);\n\n    return 0;\n}",
+"explain": "sum เป็น float อยู่แล้ว หาร n จึงได้ทศนิยม"
+},
+{
+"id": "w5-8",
+"wk": 5,
+"title": "ค่าเฉลี่ยจนเจอ 0",
+"tag": "while",
+"desc": "รับตัวเลขทศนิยมไปเรื่อยๆ จนเจอ 0 แล้วแสดงค่าเฉลี่ยของตัวที่รับมา (ไม่นับ 0) ทศนิยม 2 ตำแหน่ง",
+"tests": [
+[
+"1.5\n2.5\n0",
+"2.00"
+],
+[
+"10\n20\n30\n41\n0",
+"25.25"
+]
+],
+"hint": "ต้องนับจำนวนตัวไว้ด้วย count++",
+"sol": "#include<stdio.h>\n\nint main() {\n    int count = 0;\n    float x, sum = 0;\n\n    scanf(\"%f\", &x);\n    while (x != 0) {\n        sum = sum + x;\n        count++;\n        scanf(\"%f\", &x);\n    }\n\n    printf(\"%.2f\\n\", sum / count);\n\n    return 0;\n}",
+"explain": "รับค่าแรกก่อนเข้า while แล้วรับตัวถัดไปท้ายลูป"
+},
+{
+"id": "w5-9",
+"wk": 5,
+"title": "พีระมิดตัวเลข",
+"tag": "for ซ้อน",
+"desc": "รับตัวเลข n แล้วสร้างพีระมิด แถวที่ i เป็น 1|2|…|i|…|2|1| จัดกึ่งกลาง",
+"tests": [
+[
+"4",
+"      1|\n    1|2|1|\n  1|2|3|2|1|\n1|2|3|4|3|2|1|"
+],
+[
+"2",
+"  1|\n1|2|1|"
+]
+],
+"hint": "เว้นวรรค (n − i) × 2 ช่อง พิมพ์ 1 ถึง i แล้วพิมพ์ i − 1 ลงไปถึง 1",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= n - i; j++) printf(\"  \");\n        for (j = 1; j <= i; j++) printf(\"%d|\", j);\n        for (j = i - 1; j >= 1; j--) printf(\"%d|\", j);\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+"explain": "แบ่งเป็น 3 ลูปย่อยในแต่ละแถว: ช่องว่าง, ขาขึ้น, ขาลง"
+},
+{
+"id": "w5-10",
+"wk": 5,
+"title": "ห.ร.ม. ของ 4 จำนวน",
+"tag": "while + function",
+"desc": "รับจำนวนเต็ม 4 ค่า แล้วแสดง ห.ร.ม. (ตัวหารร่วมมาก)",
+"tests": [
+[
+"12 18 24 30",
+"6"
+],
+[
+"7 14 21 5",
+"1"
+],
+[
+"100 75 50 25",
+"25"
+]
+],
+"hint": "ใช้วิธียุคลิด: ห.ร.ม.(a, b) = ห.ร.ม.(b, a % b) จน b เป็น 0 แล้วหาทีละคู่",
+"sol": "#include<stdio.h>\n\nint gcd(int a, int b) {\n    int t;\n    while (b != 0) {\n        t = a % b;\n        a = b;\n        b = t;\n    }\n    return a;\n}\n\nint main() {\n    int a, b, c, d;\n\n    scanf(\"%d %d %d %d\", &a, &b, &c, &d);\n\n    printf(\"%d\\n\", gcd(gcd(gcd(a, b), c), d));\n\n    return 0;\n}",
+"explain": "ห.ร.ม. ของ 4 ตัว = ห.ร.ม.(ห.ร.ม.(ห.ร.ม.(a, b), c), d)"
+},
+{
+"id": "w5-11",
+"wk": 5,
+"title": "ค.ร.น. ของ 4 จำนวน",
+"tag": "while + function",
+"desc": "รับจำนวนเต็ม 4 ค่า แล้วแสดง ค.ร.น. (ตัวคูณร่วมน้อย)",
+"tests": [
+[
+"2 3 4 5",
+"60"
+],
+[
+"6 8 12 16",
+"48"
+],
+[
+"1 1 1 1",
+"1"
+]
+],
+"hint": "ค.ร.น.(a, b) = a / ห.ร.ม.(a, b) × b",
+"sol": "#include<stdio.h>\n\nint gcd(int a, int b) {\n    int t;\n    while (b != 0) {\n        t = a % b;\n        a = b;\n        b = t;\n    }\n    return a;\n}\n\nint lcm(int a, int b) {\n    return a / gcd(a, b) * b;\n}\n\nint main() {\n    int a, b, c, d;\n\n    scanf(\"%d %d %d %d\", &a, &b, &c, &d);\n\n    printf(\"%d\\n\", lcm(lcm(lcm(a, b), c), d));\n\n    return 0;\n}",
+"explain": "หารก่อนคูณเพื่อไม่ให้ค่าล้น int"
+},
+{
+"id": "w5-12",
+"wk": 5,
+"title": "ผลรวมแล้วคูณตามช่วง",
+"tag": "while + if",
+"desc": "รับตัวเลขจนเจอ 0 ถ้าผลรวม ≤ 100 คูณ 0.255, ถ้า 100–500 คูณ 0.754, ถ้ามากกว่า 500 คูณ 1.532 แสดงทศนิยม 2 ตำแหน่ง",
+"tests": [
+[
+"10 20 30 0",
+"15.30"
+],
+[
+"100 200 0",
+"226.20"
+],
+[
+"300 300 0",
+"919.20"
+]
+],
+"hint": "บวกสะสมจนเจอ 0 แล้วค่อยเช็กช่วงทีเดียว",
+"sol": "#include<stdio.h>\n\nint main() {\n    float x, sum = 0;\n\n    scanf(\"%f\", &x);\n    while (x != 0) {\n        sum = sum + x;\n        scanf(\"%f\", &x);\n    }\n\n    if (sum <= 100)\n        printf(\"%.2f\\n\", sum * 0.255);\n    else if (sum <= 500)\n        printf(\"%.2f\\n\", sum * 0.754);\n    else\n        printf(\"%.2f\\n\", sum * 1.532);\n\n    return 0;\n}",
+"explain": "เช็กจากช่วงน้อยไปมากด้วย else if"
+},
+{
+"id": "w5-13",
+"wk": 5,
+"title": "ข้าวหลามตัดดาว",
+"tag": "for ซ้อน",
+"desc": "รับตัวเลข n คือจำนวน * มากที่สุด แสดงดาวเพิ่มทีละ 2 จนถึง n แล้วลดลง (ถ้า n คี่เริ่มที่ 1 ถ้า n คู่เริ่มที่ 2)",
+"tests": [
+[
+"9",
+"*\n***\n*****\n*******\n*********\n*******\n*****\n***\n*"
+],
+[
+"6",
+"**\n****\n******\n****\n**"
+]
+],
+"hint": "ใช้ 2 ลูป: ขาขึ้น i = start ถึง n ทีละ 2 และขาลง i = n − 2 ลงถึง start",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j, start;\n\n    scanf(\"%d\", &n);\n\n    if (n % 2 == 0) start = 2;\n    else start = 1;\n\n    for (i = start; i <= n; i += 2) {\n        for (j = 0; j < i; j++) printf(\"*\");\n        printf(\"\\n\");\n    }\n    for (i = n - 2; i >= start; i -= 2) {\n        for (j = 0; j < i; j++) printf(\"*\");\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+"explain": "start = 1 หรือ 2 ขึ้นกับ n % 2"
+},
+{
+"id": "w5-14",
+"wk": 5,
+"title": "สี่เหลี่ยมข้าวหลามตัดกลวง",
+"tag": "for ซ้อน",
+"desc": "รับ N (4 ≤ N ≤ 1000) แล้ววาดรูปข้าวหลามตัดกลวงสูง 2N − 1 แถว",
+"tests": [
+[
+"4",
+"   *\n  * *\n *   *\n*     *\n *   *\n  * *\n   *"
+],
+[
+"5",
+"    *\n   * *\n  *   *\n *     *\n*       *\n *     *\n  *   *\n   * *\n    *"
+]
+],
+"hint": "แถวที่ i (0 ถึง N − 1) เว้น N − 1 − i ช่อง พิมพ์ * แล้วถ้า i > 0 เว้น 2i − 1 ช่องแล้วพิมพ์ * อีกดวง ครึ่งล่างทำกลับกัน",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j, k;\n\n    scanf(\"%d\", &n);\n\n    for (k = 0; k < 2 * n - 1; k++) {\n        if (k < n) i = k;\n        else i = 2 * n - 2 - k;\n\n        for (j = 0; j < n - 1 - i; j++) printf(\" \");\n        printf(\"*\");\n        if (i > 0) {\n            for (j = 0; j < 2 * i - 1; j++) printf(\" \");\n            printf(\"*\");\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+"explain": "คิดครึ่งบนก่อน ครึ่งล่างคือครึ่งบนกลับด้าน"
+},
+{
+"id": "w5-15",
+"wk": 5,
+"title": "ระยะทางรถยนต์",
+"tag": "for",
+"desc": "บรรทัดแรกคือจำนวนช่วง n แต่ละบรรทัดถัดไปคือความเร็ว (กม./ชม.) และเวลา (นาที) หาระยะทางรวม แสดงทศนิยม 1 ตำแหน่ง",
+"tests": [
+[
+"3\n40 15\n60 20\n90 45",
+"97.5"
+],
+[
+"2\n60 30\n100 60",
+"130.0"
+]
+],
+"hint": "ระยะทาง = ความเร็ว × นาที / 60",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, i;\n    float speed, minute, dist = 0;\n\n    scanf(\"%d\", &n);\n\n    for (i = 0; i < n; i++) {\n        scanf(\"%f %f\", &speed, &minute);\n        dist = dist + speed * minute / 60;\n    }\n\n    printf(\"%.1f\\n\", dist);\n\n    return 0;\n}",
+"explain": "ต้องแปลงนาทีเป็นชั่วโมงด้วยการหาร 60"
+},
+{
+"id": "w5-16",
+"wk": 5,
+"title": "ขายเสื้อยืด",
+"tag": "if + คำนวณ",
+"desc": "รับยอดสั่งเสื้อ 7 วัน ราคาจากโรงงาน: ไม่เกิน 100 ตัวละ 80, ตัวที่ 101–250 ตัวละ 70, ตัวที่ 251 ขึ้นไปตัวละ 60 ขายต่อตัวละ 100 แสดงต้นทุน, รายได้, กำไร บรรทัดละค่า",
+"tests": [
+[
+"20 10 15 15 13 32 35",
+"10800\n14000\n3200"
+],
+[
+"50 50 50 50 50 50 50",
+"24500\n35000\n10500"
+],
+[
+"1 2 3 4 5 6 7",
+"2240\n2800\n560"
+]
+],
+"hint": "รวมยอด 7 วันเป็น n แล้วคิดต้นทุนเป็นขั้นบันได",
+"sol": "#include<stdio.h>\n\nint main() {\n    int i, x, n = 0, cost;\n\n    for (i = 0; i < 7; i++) {\n        scanf(\"%d\", &x);\n        n = n + x;\n    }\n\n    if (n <= 100)\n        cost = n * 80;\n    else if (n <= 250)\n        cost = 100 * 80 + (n - 100) * 70;\n    else\n        cost = 100 * 80 + 150 * 70 + (n - 250) * 60;\n\n    printf(\"%d\\n\", cost);\n    printf(\"%d\\n\", n * 100);\n    printf(\"%d\\n\", n * 100 - cost);\n\n    return 0;\n}",
+"explain": "100 ตัวแรกคิด 80 เสมอ ส่วนเกินถึงค่อยคิดราคาถัดไป"
+},
+{
+"id": "w5-17",
+"wk": 5,
+"title": "รหัสลับ 8 หลัก",
+"tag": "if + %",
+"desc": "สร้างรหัส 8 หลักจากตัวเลข<br>1: คู่ = 1, คี่ = 0<br>2: หลักหน่วยคี่ = 1, คู่ = 0<br>3: คี่ → หาร 3 ลงตัว = 0 ไม่ลง = 1 · คู่ → หาร 4 ลงตัว = 0 ไม่ลง = 1<br>4: คี่ → หาร 5 · คู่ → หาร 6 (ลงตัว = 0)<br>5–8: มากกว่า 10, 100, 1000, 10000 = 0 น้อยกว่า = 1",
+"tests": [
+[
+"124514",
+"10110000"
+],
+[
+"124513",
+"01110000"
+],
+[
+"112",
+"10010011"
+],
+[
+"12",
+"10000111"
+],
+[
+"11",
+"01110111"
+]
+],
+"hint": "เก็บแต่ละหลักในอาร์เรย์ c[8] แล้วพิมพ์ติดกัน",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, c[8], i;\n\n    scanf(\"%d\", &n);\n\n    c[0] = (n % 2 == 0) ? 1 : 0;\n    c[1] = (n % 10 % 2 != 0) ? 1 : 0;\n    if (n % 2 != 0) {\n        c[2] = (n % 3 == 0) ? 0 : 1;\n        c[3] = (n % 5 == 0) ? 0 : 1;\n    } else {\n        c[2] = (n % 4 == 0) ? 0 : 1;\n        c[3] = (n % 6 == 0) ? 0 : 1;\n    }\n    c[4] = (n > 10) ? 0 : 1;\n    c[5] = (n > 100) ? 0 : 1;\n    c[6] = (n > 1000) ? 0 : 1;\n    c[7] = (n > 10000) ? 0 : 1;\n\n    for (i = 0; i < 8; i++) printf(\"%d\", c[i]);\n    printf(\"\\n\");\n\n    return 0;\n}",
+"explain": "ใช้ ternary (เงื่อนไข) ? 1 : 0 จะสั้นกว่า if-else"
+},
+{
+"id": "w5-18",
+"wk": 5,
+"title": "ตาราง N × N ไม่ซ้ำ",
+"tag": "for ซ้อน",
+"desc": "รับ N แล้วแสดงตาราง N × N ที่แต่ละแถวและคอลัมน์มีเลข 1 ถึง N ไม่ซ้ำ",
+"tests": [
+[
+"5",
+"1 2 3 4 5\n2 3 4 5 1\n3 4 5 1 2\n4 5 1 2 3\n5 1 2 3 4"
+],
+[
+"3",
+"1 2 3\n2 3 1\n3 1 2"
+]
+],
+"hint": "ช่องแถว i คอลัมน์ j คือ (i + j) % N + 1",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 0; i < n; i++) {\n        for (j = 0; j < n; j++) {\n            printf(\"%d\", (i + j) % n + 1);\n            if (j < n - 1) printf(\" \");\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+"explain": "แต่ละแถวเลื่อนไปทางซ้าย 1 ตำแหน่ง",
+"ws": true
+},
+{
+"id": "w5-19",
+"wk": 5,
+"title": "ตรวจจำนวนเฉพาะ n ตัว",
+"tag": "for + prime",
+"desc": "บรรทัดแรกคือจำนวนตัวเลข n แล้วรับตัวเลข n ตัว แสดง <code>y</code> ถ้าเป็นจำนวนเฉพาะ <code>n</code> ถ้าไม่ใช่ บรรทัดละตัว",
+"tests": [
+[
+"3\n7\n8\n13",
+"y\nn\ny"
+],
+[
+"2\n1\n2",
+"n\ny"
+]
+],
+"hint": "ลูปนอกวน n รอบ ลูปในเช็กจำนวนเฉพาะ",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, x, i, k, prime;\n\n    scanf(\"%d\", &n);\n\n    for (k = 0; k < n; k++) {\n        scanf(\"%d\", &x);\n        prime = x >= 2;\n        for (i = 2; i * i <= x; i++) {\n            if (x % i == 0) {\n                prime = 0;\n                break;\n            }\n        }\n        if (prime) printf(\"y\\n\");\n        else printf(\"n\\n\");\n    }\n\n    return 0;\n}",
+"explain": "ต้องรีเซ็ต prime = 1 ใหม่ทุกครั้งก่อนเช็กตัวถัดไป"
+},
+{
+"id": "w5-20",
+"wk": 5,
+"title": "ตรวจเลข ISBN",
+"tag": "string + for",
+"desc": "รับเลข ISBN 10 หลัก คูณแต่ละหลักกับน้ำหนัก 10, 9, …, 1 แล้วรวมกัน ถ้าหาร 11 ลงตัวแสดง <code>valid</code> ไม่ลงตัวแสดง <code>invalid</code>",
+"tests": [
+[
+"0078818095",
+"valid"
+],
+[
+"0078818096",
+"invalid"
+],
+[
+"0306406152",
+"valid"
+]
+],
+"hint": "รับเป็นข้อความด้วย %s (เพราะมีเลข 0 นำหน้า) แล้วแปลงแต่ละหลักด้วย isbn[i] - '0'",
+"sol": "#include<stdio.h>\n\nint main() {\n    char isbn[20];\n    int i, sum = 0;\n\n    scanf(\"%s\", isbn);\n\n    for (i = 0; i < 10; i++) {\n        sum = sum + (isbn[i] - '0') * (10 - i);\n    }\n\n    if (sum % 11 == 0)\n        printf(\"valid\\n\");\n    else\n        printf(\"invalid\\n\");\n\n    return 0;\n}",
+"explain": "ตัวอักษร '7' ลบ '0' ได้ตัวเลข 7"
+},
+{
+"id": "w6-1",
+"wk": 6,
+"title": "แบ่งข้อมูลตามค่าที่กำหนด",
+"tag": "array + sort",
+"desc": "รับจำนวนตัวเลข n, ตัวเลข n ตัว และค่าที่ใช้แบ่ง k เรียงจากน้อยไปมาก แล้วแสดงตัวที่ ≤ k ในบรรทัดแรก และตัวที่ > k ในบรรทัดที่สอง",
+"tests": [
+[
+"6\n4 5 10 2 1 3\n4",
+"1 2 3 4\n5 10"
+],
+[
+"4\n4 3 1 2\n2",
+"1 2\n3 4"
+]
+],
+"hint": "เรียงก่อน แล้ววนพิมพ์ 2 รอบด้วยเงื่อนไขต่างกัน",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, a[100], k, i, j, t, first;\n\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    scanf(\"%d\", &k);\n\n    for (i = 0; i < n - 1; i++)\n        for (j = 0; j < n - 1 - i; j++)\n            if (a[j] > a[j + 1]) { t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }\n\n    first = 1;\n    for (i = 0; i < n; i++)\n        if (a[i] <= k) { if (!first) printf(\" \"); printf(\"%d\", a[i]); first = 0; }\n    printf(\"\\n\");\n\n    first = 1;\n    for (i = 0; i < n; i++)\n        if (a[i] > k) { if (!first) printf(\" \"); printf(\"%d\", a[i]); first = 0; }\n    printf(\"\\n\");\n\n    return 0;\n}",
+"explain": "ใช้ตัวแปร first ช่วยไม่ให้มีเว้นวรรคเกินหน้าตัวแรก"
+},
+{
+"id": "w6-2",
+"wk": 6,
+"title": "แสดงข้อมูลตามตำแหน่ง",
+"tag": "array",
+"desc": "รับตัวเลข 10 ตัวเก็บในอาร์เรย์ แล้วแสดงข้อมูลตำแหน่ง 3 4 9 8 (ตำแหน่งเริ่มที่ 0)",
+"tests": [
+[
+"7 8 9 3 1 2 10 4 5 6",
+"3 1 6 5"
+],
+[
+"1 2 3 4 5 6 7 8 9 10",
+"4 5 10 9"
+]
+],
+"hint": "printf(\"%d %d %d %d\", a[3], a[4], a[9], a[8])",
+"sol": "#include<stdio.h>\n\nint main() {\n    int a[10], i;\n\n    for (i = 0; i < 10; i++) scanf(\"%d\", &a[i]);\n\n    printf(\"%d %d %d %d\\n\", a[3], a[4], a[9], a[8]);\n\n    return 0;\n}",
+"explain": "index ของอาร์เรย์ใน C เริ่มที่ 0"
+},
+{
+"id": "w6-3",
+"wk": 6,
+"title": "หาตำแหน่งของตัวเลข",
+"tag": "array + search",
+"desc": "มีอาร์เรย์ {7, 8, 9, 3, 1, 2, 10, 4, 5, 6} รับตัวเลข 4 ตัว (1–10) แล้วแสดงตำแหน่งของตัวเลขเหล่านั้น",
+"tests": [
+[
+"2 3 1 8",
+"5 3 4 1"
+],
+[
+"7 6 10 9",
+"0 9 6 2"
+]
+],
+"hint": "ประกาศ int list[10] = {7, 8, 9, …} แล้ววนหาแต่ละตัว",
+"sol": "#include<stdio.h>\n\nint main() {\n    int list[10] = {7, 8, 9, 3, 1, 2, 10, 4, 5, 6};\n    int k, x, i;\n\n    for (k = 0; k < 4; k++) {\n        scanf(\"%d\", &x);\n        for (i = 0; i < 10; i++) {\n            if (list[i] == x) {\n                printf(\"%d\", i);\n                break;\n            }\n        }\n        if (k < 3) printf(\" \");\n    }\n    printf(\"\\n\");\n\n    return 0;\n}",
+"explain": "พอเจอแล้ว break ออกจากลูปค้นหา"
+},
+{
+"id": "w6-4",
+"wk": 6,
+"title": "อาร์เรย์เพิ่มทีละ 1",
+"tag": "array",
+"desc": "รับค่า x แล้วเก็บ x, x+1, …, x+9 ในอาร์เรย์ขนาด 10 แสดงข้อมูลตำแหน่ง 0 5 8 7 4",
+"tests": [
+[
+"5",
+"5 10 13 12 9"
+],
+[
+"100",
+"100 105 108 107 104"
+]
+],
+"hint": "list[i] = x + i",
+"sol": "#include<stdio.h>\n\nint main() {\n    int list[10], x, i;\n\n    scanf(\"%d\", &x);\n    for (i = 0; i < 10; i++) list[i] = x + i;\n\n    printf(\"%d %d %d %d %d\\n\", list[0], list[5], list[8], list[7], list[4]);\n\n    return 0;\n}",
+"explain": "เติมอาร์เรย์ด้วยลูปก่อน แล้วค่อยพิมพ์ตามตำแหน่ง"
+},
+{
+"id": "w6-5",
+"wk": 6,
+"title": "ข้อมูลที่ตำแหน่งที่กำหนด",
+"tag": "array",
+"desc": "รับ n, ตัวเลข n ตัว และตำแหน่ง แล้วแสดงข้อมูลที่ตำแหน่งนั้น (เริ่มที่ 0)",
+"tests": [
+[
+"5\n1 2 3 4 5\n3",
+"4"
+],
+[
+"3\n9 8 7\n0",
+"9"
+]
+],
+"hint": "printf(\"%d\", a[pos])",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, a[100], i, pos;\n\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    scanf(\"%d\", &pos);\n\n    printf(\"%d\\n\", a[pos]);\n\n    return 0;\n}",
+"explain": "ตำแหน่ง 3 คือตัวที่ 4"
+},
+{
+"id": "w6-6",
+"wk": 6,
+"title": "มากสุด น้อยสุด ผลรวม",
+"tag": "array",
+"desc": "รับ n แล้วรับตัวเลข n ตัว แสดงค่ามากสุด, น้อยสุด และผลรวม บรรทัดละค่า",
+"tests": [
+[
+"3\n12\n13\n100",
+"100\n12\n125"
+],
+[
+"4\n-5 0 5 10",
+"10\n-5\n10"
+]
+],
+"hint": "ตั้ง max = min = a[0] แล้ววนเทียบพร้อมบวกสะสม",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, a[100], i, max, min, sum = 0;\n\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n\n    max = a[0];\n    min = a[0];\n    for (i = 0; i < n; i++) {\n        if (a[i] > max) max = a[i];\n        if (a[i] < min) min = a[i];\n        sum = sum + a[i];\n    }\n\n    printf(\"%d\\n%d\\n%d\\n\", max, min, sum);\n\n    return 0;\n}",
+"explain": "ใช้ลูปเดียวหาได้ครบทั้ง 3 ค่า"
+},
+{
+"id": "w6-7",
+"wk": 6,
+"title": "เรียงน้อยไปมากและมากไปน้อย",
+"tag": "array + sort",
+"desc": "รับ n แล้วรับตัวเลข n ตัว แสดงผลเรียงจากน้อยไปมาก แล้วบรรทัดถัดไปจากมากไปน้อย คั่นด้วย <code>, </code>",
+"tests": [
+[
+"5\n13\n5\n100\n9\n45",
+"5, 9, 13, 45, 100\n100, 45, 13, 9, 5"
+],
+[
+"3\n2 2 1",
+"1, 2, 2\n2, 2, 1"
+]
+],
+"hint": "เรียงครั้งเดียว แล้วพิมพ์ไปข้างหน้ากับถอยหลัง",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, a[100], i, j, t;\n\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n\n    for (i = 0; i < n - 1; i++)\n        for (j = 0; j < n - 1 - i; j++)\n            if (a[j] > a[j + 1]) { t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }\n\n    for (i = 0; i < n; i++) {\n        printf(\"%d\", a[i]);\n        if (i < n - 1) printf(\", \");\n    }\n    printf(\"\\n\");\n\n    for (i = n - 1; i >= 0; i--) {\n        printf(\"%d\", a[i]);\n        if (i > 0) printf(\", \");\n    }\n    printf(\"\\n\");\n\n    return 0;\n}",
+"explain": "คั่นด้วย \", \" ยกเว้นตัวสุดท้าย"
+},
+{
+"id": "w6-8",
+"wk": 6,
+"title": "Mean และ Median",
+"tag": "array + sort",
+"desc": "รับ n แล้วรับตัวเลข n ตัว แสดงค่าเฉลี่ย (ทศนิยม 2 ตำแหน่ง) และค่ามัธยฐาน ถ้า n เป็นเลขคู่ให้ใช้ตำแหน่ง (n − 1) / 2 ไม่ต้องเฉลี่ย",
+"tests": [
+[
+"4\n3\n1\n2\n5",
+"2.75\n2"
+],
+[
+"5\n9 1 7 3 5",
+"5.00\n5"
+]
+],
+"hint": "เรียงก่อน แล้ว median = a[(n - 1) / 2]",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, a[100], i, j, t, sum = 0;\n\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) {\n        scanf(\"%d\", &a[i]);\n        sum = sum + a[i];\n    }\n\n    for (i = 0; i < n - 1; i++)\n        for (j = 0; j < n - 1 - i; j++)\n            if (a[j] > a[j + 1]) { t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }\n\n    printf(\"%.2f\\n\", (float)sum / n);\n    printf(\"%d\\n\", a[(n - 1) / 2]);\n\n    return 0;\n}",
+"explain": "ตัวอย่าง n = 4 → (4 − 1) / 2 = 1 จึงใช้ตำแหน่งที่ 1"
+},
+{
+"id": "w6-9",
+"wk": 6,
+"title": "ค้นหาข้อมูล",
+"tag": "array + search",
+"desc": "รับ n, ตัวเลข n ตัว และตัวเลขที่ต้องการค้นหา ถ้าเจอแสดง <code>MEET</code> ไม่เจอแสดง <code>MISS</code>",
+"tests": [
+[
+"5\n1 2 3 4 5\n3",
+"MEET"
+],
+[
+"3\n10 20 30\n25",
+"MISS"
+]
+],
+"hint": "ใช้ตัวแปร found = 0 แล้วตั้งเป็น 1 เมื่อเจอ",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, a[100], i, key, found = 0;\n\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    scanf(\"%d\", &key);\n\n    for (i = 0; i < n; i++) {\n        if (a[i] == key) found = 1;\n    }\n\n    if (found)\n        printf(\"MEET\\n\");\n    else\n        printf(\"MISS\\n\");\n\n    return 0;\n}",
+"explain": "เช็ก found หลังจบลูป ไม่ใช่ในลูป"
+},
+{
+"id": "w6-10",
+"wk": 6,
+"title": "ฟีโบนัชชี",
+"tag": "array",
+"desc": "อาร์เรย์ที่ตำแหน่ง 0 = 0, ตำแหน่ง 1 = 1 และตำแหน่งถัดไปเป็นผลบวกของ 2 ตำแหน่งก่อนหน้า รับตำแหน่ง (ไม่เกิน 100) แล้วแสดงค่าที่ตำแหน่งนั้น",
+"tests": [
+[
+"6",
+"8"
+],
+[
+"10",
+"55"
+],
+[
+"0",
+"0"
+],
+[
+"50",
+"12586269025"
+]
+],
+"hint": "f[i] = f[i - 1] + f[i - 2] ใช้ long long เพราะค่าโตเร็ว",
+"sol": "#include<stdio.h>\n\nint main() {\n    long long f[101];\n    int n, i;\n\n    scanf(\"%d\", &n);\n\n    f[0] = 0;\n    f[1] = 1;\n    for (i = 2; i <= n; i++) f[i] = f[i - 1] + f[i - 2];\n\n    printf(\"%lld\\n\", f[n]);\n\n    return 0;\n}",
+"explain": "ค่าเกิน int ตั้งแต่ตำแหน่งที่ 47 (ตัวรันในเว็บนี้แม่นยำถึงประมาณตำแหน่ง 78)"
+},
+{
+"id": "w6-11",
+"wk": 6,
+"title": "นักวิ่ง 3 อันดับแรก",
+"tag": "array + sort",
+"desc": "รับข้อมูลนักวิ่ง 10 คน (ID และเวลาเป็นวินาที) แสดง ID 3 อันดับแรกที่ใช้เวลาน้อยที่สุด บรรทัดละคน",
+"tests": [
+[
+"1 12\n2 20\n3 14\n4 16\n5 8\n6 7\n7 11\n8 15\n9 3\n0 1",
+"0\n9\n6"
+],
+[
+"1 9.5\n2 9.8\n3 10.1\n4 9.6\n5 11\n6 12\n7 13\n8 14\n9 15\n10 16",
+"1\n4\n2"
+]
+],
+"hint": "เรียงเวลาจากน้อยไปมาก และสลับ ID ตามไปด้วยทุกครั้ง",
+"sol": "#include<stdio.h>\n\nint main() {\n    int id[10], i, j, ti;\n    float time[10], tf;\n\n    for (i = 0; i < 10; i++) scanf(\"%d %f\", &id[i], &time[i]);\n\n    for (i = 0; i < 9; i++) {\n        for (j = 0; j < 9 - i; j++) {\n            if (time[j] > time[j + 1]) {\n                tf = time[j]; time[j] = time[j + 1]; time[j + 1] = tf;\n                ti = id[j]; id[j] = id[j + 1]; id[j + 1] = ti;\n            }\n        }\n    }\n\n    for (i = 0; i < 3; i++) printf(\"%d\\n\", id[i]);\n\n    return 0;\n}",
+"explain": "ต้องสลับทั้งสองอาร์เรย์พร้อมกัน ไม่อย่างนั้น ID จะไม่ตรงกับเวลา"
+},
+{
+"id": "w6-12",
+"wk": 6,
+"title": "ตรวจเลขบัตรประชาชน",
+"tag": "string + %",
+"desc": "รับเลขบัตรประชาชน 13 หลัก นำ 12 หลักแรกคูณเลขประจำตำแหน่ง (13 ถึง 2) รวมกัน หารเอาเศษด้วย 11 แล้ว 11 ลบเศษ (ถ้าได้ 2 หลักเอาหลักหน่วย) ได้ Check Digit ถ้าตรงกับหลักที่ 13 แสดง <code>Valid</code> ไม่ตรงแสดง <code>Invalid</code>",
+"tests": [
+[
+"3340100019856",
+"Valid"
+],
+[
+"1234567890129",
+"Invalid"
+],
+[
+"1234567890121",
+"Valid"
+]
+],
+"hint": "check = (11 - sum % 11) % 10 แล้วเทียบกับ id[12] - '0'",
+"sol": "#include<stdio.h>\n\nint main() {\n    char id[20];\n    int i, sum = 0, check;\n\n    scanf(\"%s\", id);\n\n    for (i = 0; i < 12; i++) {\n        sum = sum + (id[i] - '0') * (13 - i);\n    }\n\n    check = (11 - sum % 11) % 10;\n\n    if (check == id[12] - '0')\n        printf(\"Valid\\n\");\n    else\n        printf(\"Invalid\\n\");\n\n    return 0;\n}",
+"explain": "% 10 ตอนท้ายคือการเอาหลักหน่วย เช่น 11 → 1, 10 → 0"
+},
+{
+"id": "w6-13",
+"wk": 6,
+"title": "ค่ามากสุดและจำนวนครั้ง",
+"tag": "while",
+"desc": "รับจำนวนเต็มบวกจนเจอ 0 แสดงค่าที่มากที่สุดและจำนวนครั้งที่ปรากฏ คั่นด้วยเว้นวรรค",
+"tests": [
+[
+"3 5 2 5 5 5 0",
+"5 4"
+],
+[
+"1 2 3 0",
+"3 1"
+]
+],
+"hint": "ถ้าเจอค่าใหม่ที่มากกว่าให้ count = 1 ถ้าเท่ากับ max ให้ count++",
+"sol": "#include<stdio.h>\n\nint main() {\n    int x, max, count = 0;\n\n    scanf(\"%d\", &x);\n    max = x;\n    while (x != 0) {\n        if (x > max) {\n            max = x;\n            count = 1;\n        } else if (x == max) {\n            count++;\n        }\n        scanf(\"%d\", &x);\n    }\n\n    printf(\"%d %d\\n\", max, count);\n\n    return 0;\n}",
+"explain": "การรีเซ็ต count เมื่อเจอค่ามากกว่าเป็นหัวใจของข้อนี้"
+},
+{
+"id": "w6-14",
+"wk": 6,
+"title": "ค่าเช่าเครื่องไอพ่นเจ็ต",
+"tag": "array + คำนวณ",
+"desc": "สนาม N × M ช่อง มีค่าไฟแต่ละช่อง ค่าเชื้อเพลิงบินครั้งละ L บาท คนละ K ครั้ง มีผู้เช่า C คน หาค่าเช่าต่อคนที่น้อยที่สุด (จำนวนเต็ม) ที่ไม่ขาดทุน<br><small>บรรทัด 1: N M · บรรทัด 2: L K · บรรทัด 3: C · ต่อไปคือค่าไฟ N แถว</small>",
+"tests": [
+[
+"3 3\n2 1\n1\n1 1 1\n1 1 1\n1 1 1",
+"11"
+],
+[
+"3 4\n3 2\n7\n1 2 3 4\n4 3 2 1\n1 1 1 1",
+"10"
+]
+],
+"hint": "ต้นทุนรวม = ค่าไฟทุกช่อง + C × K × L แล้วหาร C ปัดขึ้น",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, m, l, k, c, i, x;\n    long long total = 0;\n\n    scanf(\"%d %d\", &n, &m);\n    scanf(\"%d %d\", &l, &k);\n    scanf(\"%d\", &c);\n\n    for (i = 0; i < n * m; i++) {\n        scanf(\"%d\", &x);\n        total = total + x;\n    }\n\n    total = total + (long long)c * k * l;\n\n    printf(\"%lld\\n\", (total + c - 1) / c);\n\n    return 0;\n}",
+"explain": "หารปัดขึ้นด้วย int: (total + C - 1) / C"
+},
+{
+"id": "w7-1",
+"wk": 7,
+"title": "ค่าเฉลี่ยจนเจอ -1 -1",
+"tag": "while + string",
+"desc": "วนรับ ชื่อ และคะแนน จนกว่าจะเจอ <code>-1 -1</code> แล้วแสดงค่าเฉลี่ยทศนิยม 2 ตำแหน่ง",
+"tests": [
+[
+"Apichit 11\nman 9\nparadee 14\n-1 -1",
+"11.33"
+],
+[
+"a 10\nb 20\n-1 -1",
+"15.00"
+]
+],
+"hint": "รับด้วย scanf(\"%s %f\", name, &score) แล้วเช็ก strcmp(name, \"-1\") == 0",
+"sol": "#include<stdio.h>\n#include<string.h>\n\nint main() {\n    char name[50];\n    float score, sum = 0;\n    int count = 0;\n\n    while (1) {\n        scanf(\"%s %f\", name, &score);\n        if (strcmp(name, \"-1\") == 0) break;\n        sum = sum + score;\n        count++;\n    }\n\n    printf(\"%.2f\\n\", sum / count);\n\n    return 0;\n}",
+"explain": "เทียบข้อความต้องใช้ strcmp จาก string.h"
+},
+{
+"id": "w7-2",
+"wk": 7,
+"title": "ค่าเฉลี่ยคะแนน n คน",
+"tag": "for + string",
+"desc": "รับจำนวนข้อมูล n แล้วรับ ชื่อ วิชา คะแนน n ครั้ง แสดงค่าเฉลี่ยของคะแนน ทศนิยม 2 ตำแหน่ง",
+"tests": [
+[
+"3\nApichit computer 11\nman thai 9\nparadee computer 14",
+"11.33"
+],
+[
+"2\nA math 50\nB math 75",
+"62.50"
+]
+],
+"hint": "อ่าน 3 ค่าต่อบรรทัดด้วย scanf(\"%s %s %f\", …)",
+"sol": "#include<stdio.h>\n\nint main() {\n    char name[50], subject[50];\n    int n, i;\n    float score, sum = 0;\n\n    scanf(\"%d\", &n);\n\n    for (i = 0; i < n; i++) {\n        scanf(\"%s %s %f\", name, subject, &score);\n        sum = sum + score;\n    }\n\n    printf(\"%.2f\\n\", sum / n);\n\n    return 0;\n}",
+"explain": "ชื่อและวิชาไม่ได้ใช้คำนวณ แต่ต้องอ่านทิ้งให้ครบ"
+},
+{
+"id": "w7-3",
+"wk": 7,
+"title": "ส่วนเบี่ยงเบนมาตรฐาน",
+"tag": "array + math.h",
+"desc": "รับจำนวนคน n แล้วรับส่วนสูง n ค่า คำนวณ S.D. = √(Σ(x − x̄)² / (n − 1)) ทศนิยม 2 ตำแหน่ง",
+"tests": [
+[
+"5\n160 178 169 177 168",
+"7.37"
+],
+[
+"5\n185 166 172 167 177",
+"7.83"
+]
+],
+"hint": "หาค่าเฉลี่ยก่อน แล้ววนรอบสองบวก (x − mean)²",
+"sol": "#include<stdio.h>\n#include<math.h>\n\nint main() {\n    int n, i;\n    double x[100], mean = 0, s = 0;\n\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) {\n        scanf(\"%lf\", &x[i]);\n        mean = mean + x[i];\n    }\n    mean = mean / n;\n\n    for (i = 0; i < n; i++) {\n        s = s + (x[i] - mean) * (x[i] - mean);\n    }\n\n    printf(\"%.2f\\n\", sqrt(s / (n - 1)));\n\n    return 0;\n}",
+"explain": "สูตรนี้หาร n − 1 (sample SD) ไม่ใช่ n"
+},
+{
+"id": "w7-4",
+"wk": 7,
+"title": "Z-score",
+"tag": "array + math.h",
+"desc": "รับ n แล้วรับตัวเลข n ตัว หาค่า Z = (X − X̄) / SD ของทุกตัว ทศนิยม 2 ตำแหน่ง บรรทัดละค่า (SD หาร n − 1)<br><small>ตัวอย่างในชีทพิมพ์บรรทัดแรกเป็น 0.0 น่าจะพิมพ์ผิด หน้านี้ใช้ 0.00</small>",
+"tests": [
+[
+"3\n10\n12\n8",
+"0.00\n1.00\n-1.00"
+],
+[
+"4\n2 4 4 6",
+"-1.22\n0.00\n0.00\n1.22"
+]
+],
+"hint": "ใช้วิธีหา SD จากข้อ 3 แล้ววนคำนวณ Z ของแต่ละตัว",
+"sol": "#include<stdio.h>\n#include<math.h>\n\nint main() {\n    int n, i;\n    double x[100], mean = 0, s = 0, sd;\n\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) {\n        scanf(\"%lf\", &x[i]);\n        mean = mean + x[i];\n    }\n    mean = mean / n;\n\n    for (i = 0; i < n; i++) {\n        s = s + (x[i] - mean) * (x[i] - mean);\n    }\n    sd = sqrt(s / (n - 1));\n\n    for (i = 0; i < n; i++) {\n        printf(\"%.2f\\n\", (x[i] - mean) / sd);\n    }\n\n    return 0;\n}",
+"explain": "Z บอกว่าค่านั้นห่างจากค่าเฉลี่ยกี่เท่าของ SD"
+},
+{
+"id": "w7-5",
+"wk": 7,
+"title": "ฐานนิยม (Mode)",
+"tag": "array",
+"desc": "รับ n แล้วรับตัวเลข n ตัว หาค่าที่ซ้ำมากที่สุด ถ้าซ้ำเท่ากันให้เอาตัวที่มากที่สุด",
+"tests": [
+[
+"4\n2\n2\n1\n1",
+"2"
+],
+[
+"4\n1\n2\n1\n2",
+"2"
+],
+[
+"5\n3 3 3 9 9",
+"3"
+]
+],
+"hint": "นับจำนวนครั้งของแต่ละตัวด้วยลูปซ้อน แล้วจำตัวที่นับได้มากสุด",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, a[100], i, j, count, best = 0, mode = 0;\n\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n\n    for (i = 0; i < n; i++) {\n        count = 0;\n        for (j = 0; j < n; j++) {\n            if (a[j] == a[i]) count++;\n        }\n        if (count > best || (count == best && a[i] > mode)) {\n            best = count;\n            mode = a[i];\n        }\n    }\n\n    printf(\"%d\\n\", mode);\n\n    return 0;\n}",
+"explain": "เงื่อนไขเสมอให้เลือกค่ามากกว่า: count == best && a[i] > mode"
+},
+{
+"id": "w7-6",
+"wk": 7,
+"title": "เรียงจากน้อยไปมาก",
+"tag": "sort",
+"desc": "รับ n แล้วรับตัวเลข n ตัว เรียงจากน้อยไปมาก",
+"tests": [
+[
+"4\n36 45 12 20",
+"12 20 36 45"
+],
+[
+"5\n5 -1 3 0 2",
+"-1 0 2 3 5"
+]
+],
+"hint": "bubble sort: เทียบคู่ติดกัน ถ้าตัวหน้ามากกว่าให้สลับ",
+"sol": "#include<stdio.h>\n\nint main() {\n    int n, a[100], i, j, t;\n\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n\n    for (i = 0; i < n - 1; i++)\n        for (j = 0; j < n - 1 - i; j++)\n            if (a[j] > a[j + 1]) { t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }\n\n    for (i = 0; i < n; i++) {\n        printf(\"%d\", a[i]);\n        if (i < n - 1) printf(\" \");\n    }\n    printf(\"\\n\");\n\n    return 0;\n}",
+"explain": "ต้องใช้ตัวแปร t ช่วยสลับค่า"
+},
+{
+"id": "w7-7",
+"wk": 7,
+"title": "เรียงจากมากไปน้อยจนเจอ 0",
+"tag": "while + sort",
+"desc": "รับตัวเลขจนเจอ 0 แล้วเรียงจากมากไปน้อย",
+"tests": [
+[
+"36\n45\n12\n20\n0",
+"45 36 20 12"
+],
+[
+"1 2 3 0",
+"3 2 1"
+]
+],
+"hint": "เก็บใส่อาร์เรย์และนับ n ระหว่างรับ แล้วเรียงด้วยเงื่อนไข <",
+"sol": "#include<stdio.h>\n\nint main() {\n    int a[100], n = 0, x, i, j, t;\n\n    scanf(\"%d\", &x);\n    while (x != 0) {\n        a[n] = x;\n        n++;\n        scanf(\"%d\", &x);\n    }\n\n    for (i = 0; i < n - 1; i++)\n        for (j = 0; j < n - 1 - i; j++)\n            if (a[j] < a[j + 1]) { t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }\n\n    for (i = 0; i < n; i++) {\n        printf(\"%d\", a[i]);\n        if (i < n - 1) printf(\" \");\n    }\n    printf(\"\\n\");\n\n    return 0;\n}",
+"explain": "เปลี่ยนเครื่องหมายเทียบจาก > เป็น < ก็ได้ลำดับกลับกัน"
+},
+{
+"id": "w7-8",
+"wk": 7,
+"title": "เรียงตัวเลขพร้อมข้อความ",
+"tag": "sort + string",
+"desc": "รับ n แล้วรับ ตัวเลข ข้อความ n คู่ เรียงจากน้อยไปมากตามตัวเลข โดยข้อความต้องตามไปด้วย",
+"tests": [
+[
+"4\n36 man\n45 ohm\n12 IherePimi\n20 ISadPin",
+"12 IherePimi\n20 ISadPin\n36 man\n45 ohm"
+],
+[
+"3\n3 c\n1 a\n2 b",
+"1 a\n2 b\n3 c"
+]
+],
+"hint": "เก็บข้อความใน char name[100][50] และสลับด้วย strcpy",
+"sol": "#include<stdio.h>\n#include<string.h>\n\nint main() {\n    int n, num[100], i, j, t;\n    char name[100][50], tmp[50];\n\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) scanf(\"%d %s\", &num[i], name[i]);\n\n    for (i = 0; i < n - 1; i++) {\n        for (j = 0; j < n - 1 - i; j++) {\n            if (num[j] > num[j + 1]) {\n                t = num[j]; num[j] = num[j + 1]; num[j + 1] = t;\n                strcpy(tmp, name[j]);\n                strcpy(name[j], name[j + 1]);\n                strcpy(name[j + 1], tmp);\n            }\n        }\n    }\n\n    for (i = 0; i < n; i++) printf(\"%d %s\\n\", num[i], name[i]);\n\n    return 0;\n}",
+"explain": "อาร์เรย์ 2 มิติของ char ใช้เก็บข้อความหลายข้อความ"
+},
+{
+"id": "w7-9",
+"wk": 7,
+"title": "เรียงมากไปน้อยพร้อมข้อความจนเจอ 0",
+"tag": "sort + string",
+"desc": "รับ ตัวเลข ข้อความ ไปเรื่อยๆ จนเจอ 0 แล้วเรียงจากมากไปน้อย โดยข้อความตามไปด้วย",
+"tests": [
+[
+"36 man\n45 ohm\n12 IherePimi\n20 ISadPin\n0",
+"45 ohm\n36 man\n20 ISadPin\n12 IherePimi"
+],
+[
+"1 a\n3 c\n2 b\n0",
+"3 c\n2 b\n1 a"
+]
+],
+"hint": "รับตัวเลขก่อน ถ้าเป็น 0 หยุด ถ้าไม่ใช่ค่อยรับข้อความ",
+"sol": "#include<stdio.h>\n#include<string.h>\n\nint main() {\n    int n = 0, num[100], x, i, j, t;\n    char name[100][50], tmp[50];\n\n    scanf(\"%d\", &x);\n    while (x != 0) {\n        num[n] = x;\n        scanf(\"%s\", name[n]);\n        n++;\n        scanf(\"%d\", &x);\n    }\n\n    for (i = 0; i < n - 1; i++) {\n        for (j = 0; j < n - 1 - i; j++) {\n            if (num[j] < num[j + 1]) {\n                t = num[j]; num[j] = num[j + 1]; num[j + 1] = t;\n                strcpy(tmp, name[j]);\n                strcpy(name[j], name[j + 1]);\n                strcpy(name[j + 1], tmp);\n            }\n        }\n    }\n\n    for (i = 0; i < n; i++) printf(\"%d %s\\n\", num[i], name[i]);\n\n    return 0;\n}",
+"explain": "ข้อนี้รวมข้อ 7 กับข้อ 8"
+},
+{
+"id": "w7-10",
+"wk": 7,
+"title": "คู่จุดที่ใกล้กันที่สุด",
+"tag": "array + math.h",
+"desc": "รับจำนวนจุด n แล้วรับพิกัด x y ของแต่ละจุด แสดงหมายเลขคู่จุดที่ใกล้กันที่สุด (นับจาก 1) และระยะห่างทศนิยม 2 ตำแหน่ง",
+"tests": [
+[
+"8\n-1 3\n3 3\n1 1\n4 2\n2 0.5\n4 -0.5\n2 -1\n-1 -1",
+"3 5 1.12"
+],
+[
+"3\n0 0\n10 10\n0 1",
+"1 3 1.00"
+]
+],
+"hint": "ลูปซ้อน j เริ่มที่ i + 1 เพื่อเทียบทุกคู่ครั้งเดียว",
+"sol": "#include<stdio.h>\n#include<math.h>\n\nint main() {\n    int n, i, j, bi = 0, bj = 1;\n    double x[100], y[100], d, best = -1;\n\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) scanf(\"%lf %lf\", &x[i], &y[i]);\n\n    for (i = 0; i < n; i++) {\n        for (j = i + 1; j < n; j++) {\n            d = sqrt((x[i] - x[j]) * (x[i] - x[j]) + (y[i] - y[j]) * (y[i] - y[j]));\n            if (best < 0 || d < best) {\n                best = d;\n                bi = i;\n                bj = j;\n            }\n        }\n    }\n\n    printf(\"%d %d %.2f\\n\", bi + 1, bj + 1, best);\n\n    return 0;\n}",
+"explain": "ระยะ = √((x₁ − x₂)² + (y₁ − y₂)²)"
+},
+{
+"id": "w7-11",
+"wk": 7,
+"title": "Transpose เมทริกซ์",
+"tag": "array 2 มิติ",
+"desc": "บรรทัดแรกคือขนาดแถวและคอลัมน์ ตามด้วยสมาชิกของเมทริกซ์ A แสดง Aᵀ (สลับแถวเป็นคอลัมน์)",
+"tests": [
+[
+"4 4\n1 5 3 7\n2 6 9 2\n4 10 1 0\n9 0 8 7",
+"1 2 4 9\n5 6 10 0\n3 9 1 8\n7 2 0 7"
+],
+[
+"2 3\n1 2 3\n4 5 6",
+"1 4\n2 5\n3 6"
+]
+],
+"hint": "พิมพ์ a[i][j] โดยให้ลูปนอกวน j และลูปในวน i",
+"sol": "#include<stdio.h>\n\nint main() {\n    int r, c, a[20][20], i, j;\n\n    scanf(\"%d %d\", &r, &c);\n    for (i = 0; i < r; i++)\n        for (j = 0; j < c; j++)\n            scanf(\"%d\", &a[i][j]);\n\n    for (j = 0; j < c; j++) {\n        for (i = 0; i < r; i++) {\n            printf(\"%d\", a[i][j]);\n            if (i < r - 1) printf(\" \");\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+"explain": "Transpose คือสลับบทบาทของ index แถวกับคอลัมน์",
+"ws": true
+},
+{
+"id": "w7-12",
+"wk": 7,
+"title": "บวกเมทริกซ์",
+"tag": "array 2 มิติ",
+"desc": "บรรทัดแรกคือขนาดแถวและคอลัมน์ ตามด้วยเมทริกซ์ A แล้วเมทริกซ์ B แสดง A + B",
+"tests": [
+[
+"4 4\n1 5 3 7\n2 6 9 2\n4 10 1 0\n9 0 8 7\n11 3 2 1\n5 -5 0 4\n12 1 1 3\n7 5 -4 6",
+"12 8 5 8\n7 1 9 6\n16 11 2 3\n16 5 4 13"
+],
+[
+"2 2\n1 1\n1 1\n2 3\n4 5",
+"3 4\n5 6"
+]
+],
+"hint": "รับ A และ B เป็นอาร์เรย์ 2 มิติ แล้วพิมพ์ a[i][j] + b[i][j]",
+"sol": "#include<stdio.h>\n\nint main() {\n    int r, c, a[20][20], b[20][20], i, j;\n\n    scanf(\"%d %d\", &r, &c);\n    for (i = 0; i < r; i++)\n        for (j = 0; j < c; j++)\n            scanf(\"%d\", &a[i][j]);\n    for (i = 0; i < r; i++)\n        for (j = 0; j < c; j++)\n            scanf(\"%d\", &b[i][j]);\n\n    for (i = 0; i < r; i++) {\n        for (j = 0; j < c; j++) {\n            printf(\"%d\", a[i][j] + b[i][j]);\n            if (j < c - 1) printf(\" \");\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+"explain": "บวกกันทีละช่องที่ตำแหน่งเดียวกัน",
+"ws": true
+},
+{
+"id": "w9-1",
+"wk": 9,
+"title": "ฟังก์ชัน cal",
+"tag": "function",
+"desc": "สร้างฟังก์ชัน cal รับจำนวนเต็ม 3 ค่า ค่าแรกยกกำลัง 2, ค่าที่สองบวก 100, ค่าที่สามลบ 50 แล้วพิมพ์ทั้งหมดภายในฟังก์ชัน บรรทัดละค่า<br><small>รูปแบบผลลัพธ์ในชีทไม่ได้กำหนดไว้ หน้านี้ใช้รูปแบบตามตัวอย่างด้านล่าง</small>",
+"tests": [
+[
+"2 5 60",
+"4\n105\n10"
+],
+[
+"10 0 50",
+"100\n100\n0"
+]
+],
+"hint": "void cal(int a, int b, int c) { printf(…) } แล้วเรียก cal(a, b, c) จาก main",
+"sol": "#include<stdio.h>\n\nvoid cal(int a, int b, int c) {\n    printf(\"%d\\n\", a * a);\n    printf(\"%d\\n\", b + 100);\n    printf(\"%d\\n\", c - 50);\n}\n\nint main() {\n    int a, b, c;\n\n    scanf(\"%d %d %d\", &a, &b, &c);\n\n    cal(a, b, c);\n\n    return 0;\n}",
+"explain": "ฟังก์ชัน void ไม่คืนค่า จึงพิมพ์ผลข้างในได้เลย"
+},
+{
+"id": "w9-2",
+"wk": 9,
+"title": "ฟังก์ชัน cylinder",
+"tag": "function",
+"desc": "รับจำนวนเต็มบวก r และ h แล้วเรียกฟังก์ชัน cylinder คำนวณปริมาตร πr²h (π = 3.14) แสดงทศนิยม 2 ตำแหน่ง",
+"tests": [
+[
+"2 5",
+"62.80"
+],
+[
+"3 10",
+"282.60"
+]
+],
+"hint": "float cylinder(int r, int h) { return 3.14 * r * r * h; }",
+"sol": "#include<stdio.h>\n\nfloat cylinder(int r, int h) {\n    return 3.14 * r * r * h;\n}\n\nint main() {\n    int r, h;\n\n    scanf(\"%d %d\", &r, &h);\n\n    printf(\"%.2f\\n\", cylinder(r, h));\n\n    return 0;\n}",
+"explain": "3.14 เป็นทศนิยม ผลคูณจึงเป็นทศนิยมแม้ r, h เป็น int"
+},
+{
+"id": "w9-3",
+"wk": 9,
+"title": "ฟังก์ชัน velocity",
+"tag": "function",
+"desc": "รับจำนวนเต็มบวก s (ระยะทาง) และ t (เวลา) แล้วเรียกฟังก์ชัน velocity คำนวณ v = s / t แสดงทศนิยม 2 ตำแหน่ง",
+"tests": [
+[
+"100 8",
+"12.50"
+],
+[
+"10 3",
+"3.33"
+]
+],
+"hint": "ต้องแปลง (float)s / t ไม่อย่างนั้น int หาร int จะตัดทศนิยม",
+"sol": "#include<stdio.h>\n\nfloat velocity(int s, int t) {\n    return (float)s / t;\n}\n\nint main() {\n    int s, t;\n\n    scanf(\"%d %d\", &s, &t);\n\n    printf(\"%.2f\\n\", velocity(s, t));\n\n    return 0;\n}",
+"explain": "return (float)s / t;"
+},
+{
+"id": "w9-4",
+"wk": 9,
+"title": "ฟังก์ชัน temperature",
+"tag": "function",
+"desc": "รับเมนูและอุณหภูมิ (จำนวนเต็ม) 1: C → F (F = 1.80C + 32), 2: F → C (C = (F − 32) / 1.80), 3: K → C (C = K − 273), 4: C → K (K = C + 273) แสดงทศนิยม 2 ตำแหน่ง",
+"tests": [
+[
+"1\n100",
+"212.00"
+],
+[
+"2\n212",
+"100.00"
+],
+[
+"3\n300",
+"27.00"
+],
+[
+"4\n25",
+"298.00"
+]
+],
+"hint": "float temperature(int menu, int t) แล้วใช้ if แยก 4 กรณี",
+"sol": "#include<stdio.h>\n\nfloat temperature(int menu, int t) {\n    if (menu == 1) return 1.80 * t + 32;\n    if (menu == 2) return (t - 32) / 1.80;\n    if (menu == 3) return t - 273;\n    return t + 273;\n}\n\nint main() {\n    int menu, t;\n\n    scanf(\"%d\", &menu);\n    scanf(\"%d\", &t);\n\n    printf(\"%.2f\\n\", temperature(menu, t));\n\n    return 0;\n}",
+"explain": "return ออกจากฟังก์ชันได้หลายจุด"
+},
+{
+"id": "w9-5",
+"wk": 9,
+"title": "ฟังก์ชัน calculator สถิติ",
+"tag": "function + menu",
+"desc": "รับ n และตัวเลข n ตัว แล้ววนรับเมนู: 1 ค่าเฉลี่ย, 2 Median (เลขคู่เอาตัวน้อย), 3 Mode, 4 SD, 5 Z-score ทุกตัว, 6 ปิดโปรแกรม ทศนิยม 2 ตำแหน่งสำหรับ 1, 4, 5<br><small>รูปแบบผลลัพธ์ในชีทไม่ได้กำหนดไว้ หน้านี้ใช้รูปแบบตามตัวอย่างด้านล่าง (SD หาร n − 1)</small>",
+"tests": [
+[
+"5\n1 2 2 3 7\n1\n2\n3\n4\n6",
+"3.00\n2\n2\n2.35"
+],
+[
+"3\n10 12 8\n5\n6",
+"0.00\n1.00\n-1.00"
+]
+],
+"hint": "เก็บข้อมูลในอาร์เรย์ global แล้วเขียน calculator(menu) ที่ใช้ if แยกแต่ละเมนู",
+"sol": "#include<stdio.h>\n#include<math.h>\n\nint n;\nint a[100];\n\ndouble mean() {\n    int i;\n    double s = 0;\n    for (i = 0; i < n; i++) s = s + a[i];\n    return s / n;\n}\n\ndouble sd() {\n    int i;\n    double m = mean(), s = 0;\n    for (i = 0; i < n; i++) s = s + (a[i] - m) * (a[i] - m);\n    return sqrt(s / (n - 1));\n}\n\nvoid calculator(int menu) {\n    int i, j, t, b[100], count, best = 0, mode = 0;\n\n    if (menu == 1) {\n        printf(\"%.2f\\n\", mean());\n    } else if (menu == 2) {\n        for (i = 0; i < n; i++) b[i] = a[i];\n        for (i = 0; i < n - 1; i++)\n            for (j = 0; j < n - 1 - i; j++)\n                if (b[j] > b[j + 1]) { t = b[j]; b[j] = b[j + 1]; b[j + 1] = t; }\n        printf(\"%d\\n\", b[(n - 1) / 2]);\n    } else if (menu == 3) {\n        for (i = 0; i < n; i++) {\n            count = 0;\n            for (j = 0; j < n; j++) if (a[j] == a[i]) count++;\n            if (count > best) { best = count; mode = a[i]; }\n        }\n        printf(\"%d\\n\", mode);\n    } else if (menu == 4) {\n        printf(\"%.2f\\n\", sd());\n    } else if (menu == 5) {\n        for (i = 0; i < n; i++) printf(\"%.2f\\n\", (a[i] - mean()) / sd());\n    }\n}\n\nint main() {\n    int i, menu;\n\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n\n    scanf(\"%d\", &menu);\n    while (menu != 6) {\n        calculator(menu);\n        scanf(\"%d\", &menu);\n    }\n\n    return 0;\n}",
+"explain": "แยกฟังก์ชัน mean() และ sd() ไว้ใช้ซ้ำในเมนู 4 และ 5"
+},
+{
+"id": "w9-6",
+"wk": 9,
+"title": "ฟังก์ชัน bank",
+"tag": "function + menu",
+"desc": "โปรแกรมธนาคาร เงินเริ่มต้น 0 เมนู 1 ดูยอดเงิน, 2 ถอน (รับยอด), 3 ฝาก (รับยอด), 4 ปิดโปรแกรม แต่ละเมนูแสดงยอดเงินคงเหลือ<br><small>รูปแบบผลลัพธ์ในชีทไม่ได้กำหนดไว้ หน้านี้ใช้รูปแบบตามตัวอย่างด้านล่าง</small>",
+"tests": [
+[
+"3\n500\n2\n200\n1\n4",
+"500\n300\n300"
+],
+[
+"1\n3\n100\n4",
+"0\n100"
+]
+],
+"hint": "เก็บยอดเงินในตัวแปร global แล้วให้ bank(menu) คืนค่า 0 เมื่อเลือก 4",
+"sol": "#include<stdio.h>\n\nint balance = 0;\n\nint bank(int menu) {\n    int amount;\n\n    if (menu == 1) {\n        printf(\"%d\\n\", balance);\n    } else if (menu == 2) {\n        scanf(\"%d\", &amount);\n        balance = balance - amount;\n        printf(\"%d\\n\", balance);\n    } else if (menu == 3) {\n        scanf(\"%d\", &amount);\n        balance = balance + amount;\n        printf(\"%d\\n\", balance);\n    } else if (menu == 4) {\n        return 0;\n    }\n    return 1;\n}\n\nint main() {\n    int menu;\n\n    do {\n        scanf(\"%d\", &menu);\n    } while (bank(menu));\n\n    return 0;\n}",
+"explain": "do-while วนรับเมนูจนกว่า bank จะคืนค่า 0"
+},
+{
+"id": "w9-7",
+"wk": 9,
+"title": "ฟังก์ชัน fx",
+"tag": "function",
+"desc": "f(x) = x² + 2x + 3 ถ้า x &lt; 0, = 0 ถ้า x = 0, = x − 2 ถ้า x &gt; 0 คำนวณในฟังก์ชัน fx รับ x และแสดงผลใน main ห้ามใช้ตัวแปร global",
+"tests": [
+[
+"-3",
+"6"
+],
+[
+"0",
+"0"
+],
+[
+"5",
+"3"
+]
+],
+"hint": "int fx(int x) แล้ว printf(\"%d\", fx(x)) ใน main",
+"sol": "#include<stdio.h>\n\nint fx(int x) {\n    if (x < 0) return x * x + 2 * x + 3;\n    if (x == 0) return 0;\n    return x - 2;\n}\n\nint main() {\n    int x;\n\n    scanf(\"%d\", &x);\n\n    printf(\"%d\\n\", fx(x));\n\n    return 0;\n}",
+"explain": "ฟังก์ชันรับค่าผ่านพารามิเตอร์และส่งผลกลับด้วย return จึงไม่ต้องใช้ global"
+},
+{
+"id": "w9-8",
+"wk": 9,
+"title": "ฟังก์ชัน Distance 3 มิติ",
+"tag": "function + math.h",
+"desc": "รับจำนวนเต็ม 6 ค่า x1 y1 z1 x2 y2 z2 แล้วใช้ฟังก์ชัน Distance หาระยะห่าง √(Δz² + Δy² + Δx²) แสดงทศนิยม 2 ตำแหน่ง",
+"tests": [
+[
+"0 0 0\n1 2 2",
+"3.00"
+],
+[
+"1 2 3\n4 6 3",
+"5.00"
+],
+[
+"0 0 0\n1 1 1",
+"1.73"
+]
+],
+"hint": "float Distance(int x1, int x2, int y1, int y2, int z1, int z2) ตามแผนภาพในชีท",
+"sol": "#include<stdio.h>\n#include<math.h>\n\nfloat Distance(int x1, int x2, int y1, int y2, int z1, int z2) {\n    return sqrt((z2 - z1) * (z2 - z1) + (y2 - y1) * (y2 - y1) + (x2 - x1) * (x2 - x1));\n}\n\nint main() {\n    int x1, y1, z1, x2, y2, z2;\n\n    scanf(\"%d %d %d\", &x1, &y1, &z1);\n    scanf(\"%d %d %d\", &x2, &y2, &z2);\n\n    printf(\"%.2f\\n\", Distance(x1, x2, y1, y2, z1, z2));\n\n    return 0;\n}",
+"explain": "ลำดับพารามิเตอร์ต้องตรงกันทั้งตอนประกาศและตอนเรียก"
+},
+{
+"id": "w9-9",
+"wk": 9,
+"title": "ฟังก์ชันพื้นที่",
+"tag": "function + menu",
+"desc": "เมนู 1: รับกว้างและยาว (จำนวนเต็ม) คำนวณพื้นที่สี่เหลี่ยมเป็นจำนวนเต็ม · เมนู 2: รับรัศมี (ทศนิยม) คำนวณพื้นที่วงกลม (π = 3.14) ทศนิยม 2 ตำแหน่ง ใช้ฟังก์ชันคำนวณแล้วส่งผลกลับมาแสดงใน main",
+"tests": [
+[
+"1\n4 5",
+"20"
+],
+[
+"2\n2",
+"12.56"
+],
+[
+"2\n10",
+"314.00"
+]
+],
+"hint": "แยกเป็น int rectangle(int w, int l) กับ float circle(float r)",
+"sol": "#include<stdio.h>\n\nint rectangle(int w, int l) {\n    return w * l;\n}\n\nfloat circle(float r) {\n    return 3.14 * r * r;\n}\n\nint main() {\n    int menu, w, l;\n    float r;\n\n    scanf(\"%d\", &menu);\n\n    if (menu == 1) {\n        scanf(\"%d %d\", &w, &l);\n        printf(\"%d\\n\", rectangle(w, l));\n    } else if (menu == 2) {\n        scanf(\"%f\", &r);\n        printf(\"%.2f\\n\", circle(r));\n    }\n\n    return 0;\n}",
+"explain": "ฟังก์ชันแต่ละตัวทำงานเดียว อ่านง่ายและนำไปใช้ซ้ำได้"
+},
+{
+"id": "w9-10",
+"wk": 9,
+"title": "minArray maxArray sumArray",
+"tag": "function + array",
+"desc": "รับจำนวนตัวเลขและค่าเก็บในอาร์เรย์ แล้วใช้ฟังก์ชัน minArray, maxArray, sumArray แสดงค่าน้อยสุด, มากสุด และผลรวม บรรทัดละค่า",
+"tests": [
+[
+"5\n3 21 14 8 10",
+"3\n21\n56"
+],
+[
+"3\n-1 -9 4",
+"-9\n4\n-6"
+]
+],
+"hint": "ฟังก์ชันรับอาร์เรย์ได้ด้วย int A[] ส่วนจำนวนตัวส่งเป็นพารามิเตอร์หรือใช้ global",
+"sol": "#include<stdio.h>\n\nint n;\n\nint minArray(int A[]) {\n    int i, m = A[0];\n    for (i = 1; i < n; i++) if (A[i] < m) m = A[i];\n    return m;\n}\n\nint maxArray(int A[]) {\n    int i, m = A[0];\n    for (i = 1; i < n; i++) if (A[i] > m) m = A[i];\n    return m;\n}\n\nint sumArray(int A[]) {\n    int i, s = 0;\n    for (i = 0; i < n; i++) s = s + A[i];\n    return s;\n}\n\nint main() {\n    int A[100], i;\n\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) scanf(\"%d\", &A[i]);\n\n    printf(\"%d\\n\", minArray(A));\n    printf(\"%d\\n\", maxArray(A));\n    printf(\"%d\\n\", sumArray(A));\n\n    return 0;\n}",
+"explain": "การส่งอาร์เรย์เข้าฟังก์ชันใช้แค่ชื่ออาร์เรย์ ไม่ต้องมี [ ]"
+},
+{
+"id": "w9-14",
+"wk": 9,
+"title": "ฟังก์ชันคณิตศาสตร์มาตรฐาน",
+"tag": "math.h",
+"desc": "พิมพ์โปรแกรมตามชีท (sqrt, exp, log, log10, fabs, ceil, floor, pow, fmod, sin, cos, tan) แล้วดูว่าแต่ละบรรทัดแสดงผลอะไร<br><small>ข้อนี้ไม่มี Input</small>",
+"tests": [
+[
+"",
+"sqrt(900.0) = 30.0\nsqrt(9.0) = 3.0\nexp(1.0) = 2.718282\nexp(2.0) = 7.389056\nlog(2.718282) = 1.0\nlog(7.389056) = 2.0\nlog10(1.0) = 0.0\nlog10(10.0) = 1.0\nlog10(100.0) = 2.0\nfabs(13.5) = 13.5\nfabs(0.0) = 0.0\nfabs(-13.5) = 13.5\nceil(9.2) = 10.0\nceil(-9.8) = -9.0\nfloor(9.2) = 9.0\nfloor(-9.8) = -10.0\npow(2.0, 7.0) = 128.0\npow(9.0, 0.5) = 3.0\nfmod(13.675/2.333) = 2.010\nsin(0.0) = 0.0\ncos(0.0) = 1.0\ntan(0.0) = 0.0"
+]
+],
+"hint": "ต้อง #include<math.h> และเขียน printf ให้ตรงกับในชีททุกบรรทัด",
+"sol": "#include<stdio.h>\n#include<math.h>\n\nint main() {\n    printf(\"sqrt(%.1f) = %.1f\\n\", 900.0, sqrt(900.0));\n    printf(\"sqrt(%.1f) = %.1f\\n\", 9.0, sqrt(9.0));\n    printf(\"exp(%.1f) = %f\\n\", 1.0, exp(1.0));\n    printf(\"exp(%.1f) = %f\\n\", 2.0, exp(2.0));\n    printf(\"log(%f) = %.1f\\n\", 2.718282, log(2.718282));\n    printf(\"log(%f) = %.1f\\n\", 7.389056, log(7.389056));\n    printf(\"log10(%.1f) = %.1f\\n\", 1.0, log10(1.0));\n    printf(\"log10(%.1f) = %.1f\\n\", 10.0, log10(10.0));\n    printf(\"log10(%.1f) = %.1f\\n\", 100.0, log10(100.0));\n    printf(\"fabs(%.1f) = %.1f\\n\", 13.5, fabs(13.5));\n    printf(\"fabs(%.1f) = %.1f\\n\", 0.0, fabs(0.0));\n    printf(\"fabs(%.1f) = %.1f\\n\", -13.5, fabs(-13.5));\n    printf(\"ceil(%.1f) = %.1f\\n\", 9.2, ceil(9.2));\n    printf(\"ceil(%.1f) = %.1f\\n\", -9.8, ceil(-9.8));\n    printf(\"floor(%.1f) = %.1f\\n\", 9.2, floor(9.2));\n    printf(\"floor(%.1f) = %.1f\\n\", -9.8, floor(-9.8));\n    printf(\"pow(%.1f, %.1f) = %.1f\\n\", 2.0, 7.0, pow(2.0, 7.0));\n    printf(\"pow(%.1f, %.1f) = %.1f\\n\", 9.0, 0.5, pow(9.0, 0.5));\n    printf(\"fmod(%.3f/%.3f) = %.3f\\n\", 13.675, 2.333, fmod(13.675, 2.333));\n    printf(\"sin(%.1f) = %.1f\\n\", 0.0, sin(0.0));\n    printf(\"cos(%.1f) = %.1f\\n\", 0.0, cos(0.0));\n    printf(\"tan(%.1f) = %.1f\\n\", 0.0, tan(0.0));\n\n    return 0;\n}",
+"explain": "log คือ ln (ฐาน e) ส่วน log10 คือฐาน 10 และ ceil ปัดขึ้น floor ปัดลง (ระวังเลขติดลบ)"
+}
+];
+EX.push(...W49);
+const QUIZ9A = [
+  ['x = fabs( 7.5 );', 7.5, 'fabs คืนค่าสัมบูรณ์ 7.5 เป็นบวกอยู่แล้ว'],
+  ['x = floor( 7.5 );', 7, 'floor ปัดลงเป็นจำนวนเต็ม ได้ 7.0'],
+  ['x = fabs( 0.0 );', 0, 'ค่าสัมบูรณ์ของ 0 คือ 0'],
+  ['x = ceil( 0.0 );', 0, '0 เป็นจำนวนเต็มอยู่แล้ว ceil จึงได้ 0.0'],
+  ['x = fabs( -6.4 );', 6.4, 'ค่าสัมบูรณ์ตัดเครื่องหมายลบทิ้ง'],
+  ['x = ceil( -6.4 );', -6, 'ceil ปัดขึ้น สำหรับเลขติดลบคือเข้าหา 0 จึงได้ -6.0'],
+  ['x = ceil( -fabs( -8 + floor( -5.5 ) ) );', -14, 'floor(-5.5) = -6 → -8 + -6 = -14 → fabs = 14 → ติดลบเป็น -14 → ceil = -14.0']
+];
+const QUIZ9B = [
+  ['printf("%d\\n", x);  // ครั้งที่ 1', 14, 'x = f1(a + b) = f1(15) = 14'],
+  ['printf("%.2f\\n", f2(&x, y));', 58.5, '*k = f1(10) = 9 ทำให้ x = 9, a *= 5 → 50, y = f1(50) = 49, คืนค่า 9 + 49 + 0.5 = 58.50'],
+  ['printf("%d\\n", a);', 50, 'a เป็นตัวแปร global ถูกเปลี่ยนเป็น 50 ใน f2'],
+  ['printf("%d\\n", x);  // ครั้งที่ 2', 9, 'f2 แก้ x ผ่าน pointer *k ให้เป็น 9'],
+  ['printf("%d\\n", y);', 4, 'y ใน main ยังเป็น f1(b) = 4 เพราะ y ใน f2 เป็นแค่สำเนา']
+];
 const QUIZ19 = [
   ['ระดับปริมาณฝุ่น PM2.5', 'float', 'ค่าฝุ่นมีทศนิยมได้ เช่น 37.5'],
   ['ความยาวเส้นรอบวงกลม', 'float', 'ได้จาก 2πr จึงมีทศนิยม'],
@@ -1304,7 +2973,7 @@ const QUIZ20 = [
   ['y = a/c;', 2, 'int หาร int ตัดทศนิยมทิ้ง 5/2 = 2 แม้ y จะเป็น float'],
   ['y = a/d;', 10, 'd เป็น float จึงหารแบบทศนิยม 5 ÷ 0.5 = 10']
 ];
-if (typeof module !== 'undefined') module.exports = { EX, QUIZ19, QUIZ20 };
+if (typeof module !== 'undefined') module.exports = { EX, QUIZ19, QUIZ20, QUIZ9A, QUIZ9B };
 
 </script>
 <script>
@@ -1312,7 +2981,7 @@ const CInt = (() => {
   class CErr extends Error { constructor(msg, line) { super(msg); this.line = line; } }
   const TYPES = new Set(['int','float','double','char','long','short','unsigned','signed','void','const']);
   const KW = new Set([...TYPES, 'if','else','for','while','do','return','break','continue','switch','case','default','sizeof']);
-  const HDR = { 'stdio.h': 'printf scanf puts putchar getchar fgets fflush', 'math.h': 'pow sqrt fabs floor ceil round sin cos tan log log10 exp',
+  const HDR = { 'stdio.h': 'printf scanf puts putchar getchar fgets fflush', 'math.h': 'pow sqrt fabs floor ceil round sin cos tan log log10 exp fmod',
     'string.h': 'strlen strcpy strcat strcmp', 'ctype.h': 'toupper tolower isdigit isalpha isupper islower isspace', 'stdlib.h': 'abs exit' };
   const FN_HDR = {}; for (const h in HDR) for (const f of HDR[h].split(' ')) FN_HDR[f] = h;
   const SIZE = { char: 1, int: 4, long: 8, float: 4, double: 8 };
@@ -1324,7 +2993,7 @@ const CInt = (() => {
       const t = lines[i].trim();
       if (!t.startsWith('#')) continue;
       let m;
-      if ((m = /^#\s*include\s*[<"]\s*([\w./]+)\s*[>"]/.exec(t))) { inc.add(m[1]); if (m[1] === 'limits.h') { defs.INT_MAX = '2147483647'; defs.INT_MIN = '(-2147483647-1)'; } }
+      if ((m = /^#\s*include\s*[<"]\s*([\w./]+)\s*[>"]/.exec(t))) { if (!['stdio.h', 'math.h', 'string.h'].includes(m[1])) throw new CErr(`grader ของวิชานี้อนุญาตแค่ #include<stdio.h>, <math.h> และ <string.h> (บรรทัดละ 1 ตัว)`, i + 1); inc.add(m[1]); if (m[1] === 'limits.h') { defs.INT_MAX = '2147483647'; defs.INT_MIN = '(-2147483647-1)'; } }
       else if (/^#\s*define\s+[A-Za-z_]\w*\(/.test(t)) throw new CErr('ยังไม่รองรับ #define แบบมีวงเล็บ (macro function)', i + 1);
       else if ((m = /^#\s*define\s+([A-Za-z_]\w*)\s*(.*)$/.exec(t))) defs[m[1]] = m[2].replace(/\/\/.*$/, '').trim();
       else throw new CErr('ไม่รองรับคำสั่ง ' + t.split(/\s/)[0], i + 1);
@@ -1410,13 +3079,14 @@ const CInt = (() => {
       if ((v === ';' || v === ')') && prev) throw new CErr(`ขาด "${v}" ${v === ';' ? 'ท้ายคำสั่ง' : 'ปิดวงเล็บ'}`, prev.line);
       throw new CErr(`ต้องมี "${v}" ${t.k === 'eof' ? 'ก่อนจบโปรแกรม' : 'ก่อน "' + t.v + '"'}`, t.line);
     };
-    const parseType = () => {
+    const parseType = allowStar => {
       const ws = []; while (isType()) ws.push(next().v);
-      if (isP('*')) throw new CErr('ยังไม่รองรับ pointer (*)', peek().line);
+      if (isP('*') && !allowStar) throw new CErr('ยังไม่รองรับ pointer (*)', peek().line);
       if (ws.includes('double')) return 'double';
       if (ws.includes('float')) return 'float';
       if (ws.includes('char')) return 'char';
       if (ws.includes('void')) return 'void';
+      if (ws.includes('long')) return 'long';
       return 'int';
     };
     const ident = () => {
@@ -1429,17 +3099,20 @@ const CInt = (() => {
       const line = peek().line, type = parseType(), items = [];
       if (type === 'void') throw new CErr('ประกาศตัวแปรชนิด void ไม่ได้', line);
       do {
-        const nt = ident(); let arr = false, size = null, init = null;
-        if (isP('[')) { next(); arr = true; if (!isP(']')) size = parseExpr(); expect(']'); if (isP('[')) throw new CErr('ยังไม่รองรับอาร์เรย์ 2 มิติ', nt.line); }
-        if (isP('=')) {
-          next();
-          if (isP('{')) { next(); init = { list: [] }; while (!isP('}')) { init.list.push(parseAssign()); if (!isP('}')) expect(','); } next(); }
-          else init = parseAssign();
-        }
-        items.push({ name: nt.v, arr, size, init, line: nt.line });
+        const nt = ident(); let init = null; const dims = [];
+        while (isP('[')) { next(); dims.push(isP(']') ? null : parseExpr()); expect(']'); }
+        if (dims.length > 3) throw new CErr('รองรับอาร์เรย์ไม่เกิน 3 มิติ', nt.line);
+        if (isP('=')) { next(); init = parseInit(); }
+        items.push({ name: nt.v, arr: dims.length > 0, dims, init, line: nt.line });
       } while (isP(',') && next());
       expect(';');
       return { k: 'decl', type, items, line };
+    }
+    function parseInit() {
+      if (!isP('{')) return parseAssign();
+      next(); const list = [];
+      while (!isP('}')) { if (peek().k === 'eof') expect('}'); list.push(parseInit()); if (!isP('}')) expect(','); }
+      next(); return { list };
     }
     function parseBlock() {
       const t = expect('{'), body = [];
@@ -1552,8 +3225,10 @@ const CInt = (() => {
         next(); const params = [];
         while (!isP(')')) {
           if (isKw('void') && isP(')', 1)) { next(); break; }
-          const pt = parseType(), pn = ident(); let arr = false;
-          if (isP('[')) { next(); if (!isP(']')) parseExpr(); expect(']'); arr = true; }
+          const pt = parseType(true); let arr = false;
+          if (isP('*')) { next(); arr = true; }
+          const pn = ident();
+          while (isP('[')) { next(); if (!isP(']')) parseExpr(); expect(']'); arr = true; }
           params.push({ type: pt, name: pn.v, arr });
           if (!isP(')')) expect(',');
         }
@@ -1616,6 +3291,7 @@ const CInt = (() => {
     const conv = (t, x) => {
       switch (t) {
         case 'int': return Math.trunc(x) | 0;
+        case 'long': return Number.isFinite(x) ? Math.trunc(x) : 0;
         case 'char': return ((Math.trunc(x) | 0) << 24) >> 24;
         case 'float': return Math.fround(x);
         default: return +x;
@@ -1638,16 +3314,23 @@ const CInt = (() => {
       if (v.t === 'str') return v.s;
       const a = v.arr ? v : v.t === 'ptr' && v.cell ? v.cell : null;
       if (!a) throw new CErr('ต้องเป็นข้อความ (char ชื่อ[ขนาด] หรือ "...")', line);
-      let s = ''; for (let i = 0; i < a.size && a.data[i] !== 0; i++) s += String.fromCharCode(a.data[i] < 0 ? a.data[i] + 256 : a.data[i]);
+      const o = a.off || 0;
+      let s = ''; for (let i = 0; i < a.size && a.data[o + i] !== 0; i++) s += String.fromCharCode(a.data[o + i] < 0 ? a.data[o + i] + 256 : a.data[o + i]);
       return s;
     }
     function store(a, s, line) {
       if (s.length + 1 > a.size) throw new CErr(`ข้อความ "${s.slice(0, 20)}" ยาว ${s.length} ตัว เกินขนาด ${a.name}[${a.size}] (ต้องเผื่อที่ให้ \\0 อีก 1 ช่อง)`, line);
-      for (let i = 0; i < s.length; i++) a.data[i] = s.charCodeAt(i) > 127 ? s.charCodeAt(i) : conv('char', s.charCodeAt(i));
-      a.data[s.length] = 0;
+      const o = a.off || 0;
+      for (let i = 0; i < s.length; i++) a.data[o + i] = s.charCodeAt(i) > 127 ? s.charCodeAt(i) : conv('char', s.charCodeAt(i));
+      a.data[o + s.length] = 0;
     }
 
     function lv(e) {
+      const r = lvRaw(e);
+      if (r.view) throw new CErr(`ต้องใส่ index ให้ครบทุกมิติของ ${r.view.name}`, e.line);
+      return r;
+    }
+    function lvRaw(e) {
       if (e.k === 'id') {
         const c = lookup(e.name, e.line);
         if (c.arr) throw new CErr(`กำหนดค่าให้ทั้งอาร์เรย์ "${e.name}" ด้วย = ไม่ได้ (ข้อความให้ใช้ strcpy)`, e.line);
@@ -1663,25 +3346,30 @@ const CInt = (() => {
           return { t: 'char', get: () => ({ t: 'char', v: i.v < a.s.length ? a.s.charCodeAt(i.v) : 0 }), set: () => { throw new CErr('แก้ไขข้อความคงที่ไม่ได้', e.line); } };
         }
         if (!a.arr) throw new CErr('ใช้ [ ] ได้กับอาร์เรย์เท่านั้น', e.line);
-        if (i.v < 0 || i.v >= a.size) throw new CErr(`index ${i.v} เกินขนาดอาร์เรย์ ${a.name}[${a.size}] (ใช้ได้ 0 ถึง ${a.size - 1})`, e.line);
-        return { t: a.et, name: a.name, get: () => ({ t: a.et, v: a.data[i.v] }), set: v => (a.data[i.v] = conv(a.et, v)) };
+        if (i.v < 0 || i.v >= a.size) throw new CErr(`index ${i.v} เกินขนาดอาร์เรย์ ${a.name} (มิตินี้ใช้ได้ 0 ถึง ${a.size - 1})`, e.line);
+        const dims = a.dims || [a.size], o = a.off || 0;
+        if (dims.length > 1) {
+          const stride = dims.slice(1).reduce((x, y) => x * y, 1);
+          return { view: { arr: true, et: a.et, data: a.data, off: o + i.v * stride, dims: dims.slice(1), size: dims[1], name: a.name } };
+        }
+        return { t: a.et, name: a.name, get: () => ({ t: a.et, v: a.data[o + i.v] }), set: v => (a.data[o + i.v] = conv(a.et, v)) };
       }
       throw new CErr('ด้านซ้ายของ = ต้องเป็นตัวแปร', e.line);
     }
 
     function arith(op, a, b, line) {
       num(a, line); num(b, line);
-      const fl = isFl(a.t) || isFl(b.t), rt = fl ? (a.t === 'double' || b.t === 'double' ? 'double' : 'float') : 'int';
+      const fl = isFl(a.t) || isFl(b.t), rt = fl ? (a.t === 'double' || b.t === 'double' ? 'double' : 'float') : (a.t === 'long' || b.t === 'long' ? 'long' : 'int');
       const x = a.v, y = b.v;
       switch (op) {
         case '+': return mk(rt, x + y);
         case '-': return mk(rt, x - y);
-        case '*': return fl ? mk(rt, x * y) : { t: 'int', v: Math.imul(x, y) };
+        case '*': return fl || rt === 'long' ? mk(rt, x * y) : { t: 'int', v: Math.imul(x, y) };
         case '/': if (!fl && y === 0) throw new CErr('หารด้วย 0 ไม่ได้', line); return mk(rt, x / y);
         case '%':
           if (fl) throw new CErr('ใช้ % กับทศนิยม (float/double) ไม่ได้ ใช้ได้กับจำนวนเต็มเท่านั้น', line);
           if (y === 0) throw new CErr('หาเศษด้วย % 0 ไม่ได้', line);
-          return { t: 'int', v: (x % y) | 0 };
+          return rt === 'long' ? { t: 'long', v: x % y } : { t: 'int', v: (x % y) | 0 };
         case '<': return { t: 'int', v: +(x < y) }; case '>': return { t: 'int', v: +(x > y) };
         case '<=': return { t: 'int', v: +(x <= y) }; case '>=': return { t: 'int', v: +(x >= y) };
         case '==': return { t: 'int', v: +(x === y) }; case '!=': return { t: 'int', v: +(x !== y) };
@@ -1700,7 +3388,7 @@ const CInt = (() => {
         case 'num': return { t: e.t, v: e.v };
         case 'str': return { t: 'str', s: e.v };
         case 'id': { const c = lookup(e.name, e.line); if (c.arr) return c; return lv(e).get(); }
-        case 'idx': return lv(e).get();
+        case 'idx': { const r = lvRaw(e); return r.view || r.get(); }
         case 'assign': {
           const r = ev(e.r);
           if (r.t === 'str' || r.arr) throw new CErr('ใช้ = กับข้อความไม่ได้ ให้ใช้ strcpy(ปลายทาง, ต้นทาง)', e.line);
@@ -1718,10 +3406,11 @@ const CInt = (() => {
         case 'un': {
           if (e.op === '&') {
             if (e.e.k === 'id') { const c = lookup(e.e.name, e.line); if (c.arr) return { t: 'ptr', cell: c, name: c.name }; }
+            if (e.e.k === 'idx') { const r = lvRaw(e.e); if (r.view) return { t: 'ptr', cell: r.view, name: r.view.name }; return { t: 'ptr', lv: r, name: r.name }; }
             const l = lv(e.e); return { t: 'ptr', lv: l, name: l.name };
           }
           if (e.op === '++' || e.op === '--') { const l = lv(e.e); const o = l.get(); l.set(o.v + (e.op === '++' ? 1 : -1)); return l.get(); }
-          const v = num(ev(e.e), e.line), rt = isFl(v.t) ? v.t : 'int';
+          const v = num(ev(e.e), e.line), rt = isFl(v.t) ? v.t : v.t === 'long' ? 'long' : 'int';
           if (e.op === '-') return mk(rt, -v.v);
           if (e.op === '+') return mk(rt, v.v);
           if (e.op === '!') return { t: 'int', v: v.v === 0 ? 1 : 0 };
@@ -1732,7 +3421,7 @@ const CInt = (() => {
         case 'cast': { const v = num(ev(e.e), e.line); return mk(e.ty === 'void' ? 'int' : e.ty, v.v); }
         case 'cond': return truth(ev(e.c), e.line) ? ev(e.a) : ev(e.b);
         case 'comma': ev(e.a); return ev(e.b);
-        case 'sizeof': { const v = ev(e.e); if (v.arr) return { t: 'int', v: v.size * SIZE[v.et] }; if (v.t === 'str') return { t: 'int', v: v.s.length + 1 }; return { t: 'int', v: SIZE[v.t] || 4 }; }
+        case 'sizeof': { const v = ev(e.e); if (v.arr) return { t: 'int', v: (v.dims || [v.size]).reduce((x, y) => x * y, 1) * SIZE[v.et] }; if (v.t === 'str') return { t: 'int', v: v.s.length + 1 }; return { t: 'int', v: SIZE[v.t] || 4 }; }
         case 'call': return call(e);
       }
       throw new CErr('นิพจน์ไม่ถูกต้อง', e.line);
@@ -1898,6 +3587,7 @@ const CInt = (() => {
     };
     const m1 = { sqrt: Math.sqrt, fabs: Math.abs, floor: Math.floor, ceil: Math.ceil, round: x => Math.sign(x) * Math.round(Math.abs(x)), sin: Math.sin, cos: Math.cos, tan: Math.tan, log: Math.log, log10: Math.log10, exp: Math.exp };
     for (const k in m1) lib[k] = (args, line) => ({ t: 'double', v: m1[k](num(ev(args[0]), line).v) });
+    lib.fmod = (args, line) => { const a = num(ev(args[0]), line).v, b = num(ev(args[1]), line).v; return { t: 'double', v: a % b }; };
     lib.pow = (args, line) => ({ t: 'double', v: Math.pow(num(ev(args[0]), line).v, num(ev(args[1]), line).v) });
     const c1 = { toupper: c => c >= 97 && c <= 122 ? c - 32 : c, tolower: c => c >= 65 && c <= 90 ? c + 32 : c, isdigit: c => +(c >= 48 && c <= 57),
       isalpha: c => +((c | 32) >= 97 && (c | 32) <= 122), isupper: c => +(c >= 65 && c <= 90), islower: c => +(c >= 97 && c <= 122), isspace: c => +[9, 10, 11, 12, 13, 32].includes(c) };
@@ -1910,7 +3600,7 @@ const CInt = (() => {
         const sc = new Map();
         f.params.forEach((pp, k) => {
           const a = ev(e.args[k]);
-          if (pp.arr) { if (!a.arr) throw new CErr(`ค่าที่ ${k + 1} ของ ${e.name} ต้องเป็นอาร์เรย์`, e.line); sc.set(pp.name, a); }
+          if (pp.arr) { const arr = a.arr ? a : a.t === 'ptr' && a.cell ? a.cell : null; if (!arr) throw new CErr(a.t === 'ptr' ? 'ยังไม่รองรับการส่ง pointer ของตัวแปรเดี่ยวเข้าฟังก์ชัน' : `ค่าที่ ${k + 1} ของ ${e.name} ต้องเป็นอาร์เรย์`, e.line); sc.set(pp.name, arr); }
           else sc.set(pp.name, { t: pp.type, v: conv(pp.type, num(a, e.line).v), init: true, name: pp.name });
         });
         if (++depth > 3000) throw new CErr('เรียกฟังก์ชันซ้อนกันลึกเกินไป (recursion ไม่มีจุดหยุด?)', e.line);
@@ -1932,20 +3622,30 @@ const CInt = (() => {
       for (const it of s.items) {
         if (scope.has(it.name)) throw new CErr(`ประกาศตัวแปร "${it.name}" ซ้ำ`, it.line);
         if (it.arr) {
-          let size;
-          if (it.size) { const v = num(ev(it.size), it.line); if (isFl(v.t)) throw new CErr('ขนาดอาร์เรย์ต้องเป็นจำนวนเต็ม', it.line); size = v.v; }
-          else if (it.init && it.init.list) size = it.init.list.length;
-          else if (it.init && it.init.k === 'str') size = it.init.v.length + 1;
-          else throw new CErr(`ต้องบอกขนาดอาร์เรย์ ${it.name}[ ]`, it.line);
-          if (size <= 0 || size > 1e6) throw new CErr(`ขนาดอาร์เรย์ ${it.name} ไม่ถูกต้อง`, it.line);
-          const cell = { arr: true, et: s.type, size, data: new Array(size).fill(0), name: it.name };
-          if (it.init) {
-            if (it.init.list) {
-              if (it.init.list.length > size) throw new CErr(`ค่าเริ่มต้นมีมากกว่าขนาด ${it.name}[${size}]`, it.line);
-              it.init.list.forEach((x, k) => { cell.data[k] = conv(s.type, num(ev(x), it.line).v); });
-            } else if (it.init.k === 'str' && s.type === 'char') store(cell, it.init.v, it.line);
-            else throw new CErr('ค่าเริ่มต้นของอาร์เรย์ต้องอยู่ใน { } หรือเป็นข้อความ " "', it.line);
-          }
+          const dims = it.dims.map((d, k) => {
+            if (d) { const v = num(ev(d), it.line); if (isFl(v.t)) throw new CErr('ขนาดอาร์เรย์ต้องเป็นจำนวนเต็ม', it.line); return v.v; }
+            if (k > 0) throw new CErr(`ต้องบอกขนาดมิติที่ ${k + 1} ของ ${it.name}`, it.line);
+            if (it.init && it.init.list) return it.init.list.length;
+            if (it.init && it.init.k === 'str') return it.init.v.length + 1;
+            throw new CErr(`ต้องบอกขนาดอาร์เรย์ ${it.name}[ ]`, it.line);
+          });
+          const total = dims.reduce((x, y) => x * y, 1);
+          if (dims.some(d => d <= 0) || total > 2e6) throw new CErr(`ขนาดอาร์เรย์ ${it.name} ไม่ถูกต้อง`, it.line);
+          const cell = { arr: true, et: s.type, size: dims[0], dims, off: 0, data: new Array(total).fill(0), name: it.name };
+          const fill = (init, level, off) => {
+            const stride = dims.slice(level + 1).reduce((x, y) => x * y, 1);
+            if (init.k === 'str') {
+              if (s.type !== 'char' || level !== dims.length - 1) throw new CErr('ค่าเริ่มต้นของอาร์เรย์ไม่ถูกต้อง', it.line);
+              store({ data: cell.data, off, size: dims[level], name: it.name }, init.v, it.line); return;
+            }
+            if (!init.list) throw new CErr('ค่าเริ่มต้นของอาร์เรย์ต้องอยู่ใน { } หรือเป็นข้อความ " "', it.line);
+            let pos = off;
+            init.list.forEach((x, k) => {
+              if (x.list || x.k === 'str' && level < dims.length - 1) { if (level >= dims.length - 1) throw new CErr('ใส่ { } ซ้อนเกินจำนวนมิติ', it.line); fill(x, level + 1, off + k * stride); pos = off + (k + 1) * stride; }
+              else { if (pos >= off + dims[level] * stride) throw new CErr(`ค่าเริ่มต้นมีมากกว่าขนาด ${it.name}`, it.line); cell.data[pos++] = conv(s.type, num(ev(x), it.line).v); }
+            });
+          };
+          if (it.init) fill(it.init, 0, 0);
           scope.set(it.name, cell);
         } else {
           const cell = { t: s.type, v: 0, init: !!global, name: it.name };
@@ -2037,9 +3737,14 @@ st.open = st.open || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const lab = e => e.id.replace(/^w\d-/, '');
 const wk = e => e.wk || 2;
-const GROUPS = [{ wk: 1, name: 'Week 1 · printf และ escape' }, { wk: 2, name: 'Week 2 · ตัวแปรและการคำนวณ' }, { wk: 3, name: 'Week 3 · if-else และโจทย์คิด' }];
-const ORDER = GROUPS.flatMap(g => [...EX.filter(e => wk(e) === g.wk).map(e => e.id), ...(g.wk === 2 ? ['quiz'] : [])]);
-const nm = k => { const m = /^w(\d)-(.+)$/.exec(k); return k === 'quiz' ? 'ข้อ 19–20' : m ? `W${m[1]} ข้อ ${m[2]}` : `ข้อ ${k}`; };
+const GROUPS = [{ wk: 1, name: 'Week 1 · printf และ escape' }, { wk: 2, name: 'Week 2 · ตัวแปรและการคำนวณ' }, { wk: 3, name: 'Week 3 · if-else และโจทย์คิด' }, { wk: 4, name: 'Week 4 · for และลูปซ้อน' }, { wk: 5, name: 'Week 5 · while และรูปแบบ' }, { wk: 6, name: 'Week 6 · อาร์เรย์' }, { wk: 7, name: 'Week 7 · เรียงข้อมูลและ 2 มิติ' }, { wk: 9, name: 'Week 9 · ฟังก์ชัน' }];
+const QINFO = {
+  quiz: { wk: 2, no: '19', title: 'ทบทวนชนิดข้อมูล (19–20)', crumb: 'Week 2 · ข้อ 19–20', mtitle: 'ทบทวนชนิดข้อมูล', view: 'quizview', key: 'ข้อ 19 20 ทบทวนชนิดข้อมูล' },
+  quiz9: { wk: 9, no: '12', title: 'ทายผลฟังก์ชันคณิต (12–13)', crumb: 'Week 9 · ข้อ 12–13', mtitle: 'ทายผลฟังก์ชันคณิตศาสตร์', view: 'quizview9', key: 'ข้อ 12 13 ทายผล fabs ceil floor pointer' }
+};
+const QZ = { 2: 'quiz', 9: 'quiz9' };
+const ORDER = GROUPS.flatMap(g => [...EX.filter(e => wk(e) === g.wk).map(e => e.id), ...(QZ[g.wk] ? [QZ[g.wk]] : [])]);
+const nm = k => { const m = /^w(\d)-(.+)$/.exec(k); return QINFO[k] ? `W${QINFO[k].wk} ${QINFO[k].crumb.split(' · ')[1]}` : m ? `W${m[1]} ข้อ ${m[2]}` : `ข้อ ${k}`; };
 const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
 let filt = 'all', query = '';
@@ -2057,19 +3762,18 @@ let ex = null, errLine = 0, last = {};
 const code = $('code'), hl = $('hl'), gut = $('gut');
 
 function renderNav() {
-  const cw = st.cur === 'quiz' ? 2 : wk(EX.find(e => e.id === st.cur) || EX[0]);
+  const cw = QINFO[st.cur] ? QINFO[st.cur].wk : wk(EX.find(e => e.id === st.cur) || EX[0]);
   const q = query.trim().toLowerCase(), filtering = !!q || filt !== 'all';
   const hit = e => (filt === 'all' || (filt === 'ok') === !!st.pass[e.id]) && (!q || `ข้อ ${lab(e)} ${e.title} ${e.tag}`.toLowerCase().includes(q));
-  const quizHit = filt !== 'ok' && (!q || 'ข้อ 19 20 ทบทวนชนิดข้อมูล'.includes(q));
   let any = false;
   $('nav').innerHTML = GROUPS.map(g => {
     const all = EX.filter(e => wk(e) === g.wk), items = all.filter(hit), done = all.filter(e => st.pass[e.id]).length;
-    const qz = g.wk === 2 && quizHit;
+    const qid = QZ[g.wk], qz = qid && filt !== 'ok' && (!q || QINFO[qid].key.toLowerCase().includes(q));
     if (filtering && !items.length && !qz) return '';
     any = true;
     const open = filtering || (st.open[g.wk] ?? (g.wk === cw));
     const rows = items.map(e => `<button type="button" class="it" data-id="${e.id}" aria-current="${st.cur === e.id}">${ICON[status(e.id)]}<span class="no">${lab(e)}</span><span class="tt">${esc(e.title)}</span></button>`).join('')
-      + (qz ? `<button type="button" class="it" data-id="quiz" aria-current="${st.cur === 'quiz'}">${ICON.quiz}<span class="no">19</span><span class="tt">ทบทวนชนิดข้อมูล (19–20)</span></button>` : '');
+      + (qz ? `<button type="button" class="it" data-id="${qid}" aria-current="${st.cur === qid}">${ICON.quiz}<span class="no">${QINFO[qid].no}</span><span class="tt">${QINFO[qid].title}</span></button>` : '');
     return `<button type="button" class="gh" data-wk="${g.wk}" aria-expanded="${open}">${ICON.chev}<span>${g.name}</span><span class="cnt ${done === all.length ? 'full' : ''}">${done}/${all.length}</span></button><div class="gl"${open ? '' : ' hidden'}>${rows}</div>`;
   }).join('') || '';
   if (!any) $('nav').innerHTML = `<p class="nores">ไม่พบโจทย์ที่ตรงกับการค้นหา</p>`;
@@ -2079,7 +3783,7 @@ function renderNav() {
   $('jump').hidden = !nextTodo();
 }
 function nextTodo() {
-  const ids = ORDER.filter(k => k !== 'quiz'), i = Math.max(0, ids.indexOf(st.cur));
+  const ids = ORDER.filter(k => !QINFO[k]), i = Math.max(0, ids.indexOf(st.cur));
   for (let k = 1; k <= ids.length; k++) { const id = ids[(i + k) % ids.length]; if (!st.pass[id]) return id; }
   return null;
 }
@@ -2122,7 +3826,7 @@ function setPTab(p) {
 function renderBar() {
   const t = document.body.dataset.tab, run = `<button class="go" type="button" data-act="run"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>ตรวจคำตอบ</button>`;
   $('mbar').innerHTML = t === 'prob' ? `<button class="go" type="button" data-act="code">เริ่มเขียนโค้ด</button>`
-    : t === 'code' ? `<button class="btn" type="button" data-act="own">Input ของฉัน</button>${run}`
+    : t === 'code' ? `<button class="btn" type="button" data-act="own"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>รัน</button>${run}`
     : `<button class="btn" type="button" data-act="code" style="flex:1;justify-content:center">กลับไปแก้โค้ด</button>${run.replace('ตรวจคำตอบ', 'ตรวจอีกครั้ง')}`;
 }
 
@@ -2130,11 +3834,12 @@ function openEx(id, keepTab) {
   if (!ORDER.includes(id)) id = EX[0].id;
   st.cur = id; save();
   document.body.classList.remove('nav');
-  const quiz = id === 'quiz';
+  const qi = QINFO[id], quiz = !!qi;
   document.body.classList.toggle('quiz', quiz);
-  $('exview').hidden = quiz; $('quizview').hidden = !quiz;
+  $('exview').hidden = quiz;
+  for (const k in QINFO) $(QINFO[k].view).hidden = k !== id;
   const i = ORDER.indexOf(id);
-  if (quiz) { st.open[2] = st.open[2] ?? true; renderNav(); $('mcrumb').textContent = 'Week 2 · ข้อ 19–20'; $('mtitle').textContent = 'ทบทวนชนิดข้อมูล'; window.scrollTo(0, 0); return; }
+  if (quiz) { renderNav(); $('mcrumb').textContent = qi.crumb; $('mtitle').textContent = qi.mtitle; window.scrollTo(0, 0); return; }
   ex = EX.find(e => e.id === id);
   renderNav();
   const crumb = `Week ${wk(ex)} · ข้อ ${lab(ex)}`;
@@ -2160,13 +3865,19 @@ function openEx(id, keepTab) {
   armReset(); armSol();
   code.value = st.code[ex.id] ?? TEMPLATE;
   errLine = 0; code.scrollTop = 0; code.scrollLeft = 0; paint();
-  $('own').hidden = true; $('owntoggle').setAttribute('aria-expanded', 'false'); $('sharep').hidden = true; $('sharetoggle').setAttribute('aria-expanded', 'false'); $('shared').hidden = true; $('ownout').textContent = 'ผลลัพธ์จะแสดงที่นี่';
+  const samp = ex.tests.map((t, k) => [t[0], k]).filter(t => t[0] !== '');
+  $('samples').innerHTML = samp.map(([, k], j) => `<button type="button" data-k="${k}" aria-pressed="false">ตัวอย่าง ${j + 1}</button>`).join('');
+  $('ownin').value = ownMem[ex.id] ?? (samp[0] ? samp[0][0] : '');
+  $('ownin').placeholder = samp.length ? 'พิมพ์ Input บรรทัดละค่า หรือเว้นวรรคคั่น' : 'ข้อนี้ไม่มี Input กดรันได้เลย';
+  markSample(); $('ownstat').textContent = ''; $('ownstat').className = '';
+  $('ownout').innerHTML = '<span class="dim">กด "รัน" เพื่อดูผลลัพธ์</span>';
+  $('sharep').hidden = true; $('sharetoggle').setAttribute('aria-expanded', 'false'); $('shared').hidden = true; 
   renderRes(last[ex.id]);
   if (!keepTab) setTab('prob');
   window.scrollTo(0, 0);
 }
 
-const norm = (s, blank, ws) => { if (ws) s = s.replace(/[ \t]+/g, ' '); let l = s.replace(/\r/g, '').split('\n').map(x => x.replace(/\s+$/, '')); if (blank) l = l.filter(x => x); while (l.length && l[l.length - 1] === '') l.pop(); return l; };
+const norm = (s, blank, ws, tok) => { if (tok) { const w = s.split(/\s+/).filter(Boolean); return w.length ? [w.join(' ')] : []; } if (ws) s = s.replace(/[ \t]+/g, ' '); let l = s.replace(/\r/g, '').split('\n').map(x => x.replace(/\s+$/, '')); if (blank) l = l.filter(x => x); while (l.length && l[l.length - 1] === '') l.pop(); return l; };
 function diff(E, G) {
   let marked = false;
   const body = G.map((l, i) => { if (!marked && l !== E[i]) { marked = true; return `<mark>${esc(l) || ' '}</mark>`; } return esc(l); }).join('\n');
@@ -2201,7 +3912,7 @@ function check() {
       const r = CInt.run(src, inp);
       if (r.err && !err) err = r.err;
       if (r.err && !r.err.runtime) break;
-      const E = norm(exp, ex.blank, ex.ws), G = norm(r.out, ex.blank, ex.ws);
+      const E = norm(exp, ex.blank, ex.ws, ex.tok), G = norm(r.out, ex.blank, ex.ws, ex.tok);
       const ok = !r.err && same(E, G, ex.tol);
       rows.push({ inp, E, G, ok, tip: ok ? '' : r.err ? '' : smartHint(E, G, exp, r.out) });
     }
@@ -2289,17 +4000,26 @@ const setCode = v => { code.value = v; st.code[ex.id] = v; save(); errLine = 0; 
 const armReset = () => twoStep($('reset'), 'เริ่มใหม่', 'กดอีกครั้งเพื่อล้าง', () => { setCode(TEMPLATE); delete last[ex.id]; renderRes(); });
 const armSol = () => twoStep($('usesol'), 'ใส่เฉลยลงในตัวแก้โค้ด', 'กดอีกครั้งเพื่อแทนที่โค้ดของคุณ', () => { setCode(ex.sol + '\n'); if (mq.matches) setTab('code'); });
 
-function toggleOwn(force) {
-  const show = force ?? $('own').hidden;
-  $('own').hidden = !show; $('owntoggle').setAttribute('aria-expanded', show);
-  if (show) $('own').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+const ownMem = {};
+function markSample() {
+  const v = $('ownin').value.trim();
+  document.querySelectorAll('#samples button').forEach(b => b.setAttribute('aria-pressed', ex.tests[b.dataset.k][0].trim() === v));
 }
-$('owntoggle').addEventListener('click', () => toggleOwn());
-$('ownrun').addEventListener('click', () => {
-  const r = CInt.run(code.value, $('ownin').value);
+function ownRun() {
+  const inp = $('ownin').value, r = CInt.run(code.value, inp);
   errLine = r.err ? r.err.line : 0; paint();
-  $('ownout').textContent = (r.out || '') + (r.err ? (r.out ? '\n\n' : '') + '⚠ ' + (r.err.line ? 'บรรทัด ' + r.err.line + ': ' : '') + r.err.msg : '') || '(ไม่มีผลลัพธ์)';
-});
+  let h = r.out ? esc(r.out) : '';
+  if (r.err) h += (h ? '\n' : '') + `<span class="er">⚠ ${r.err.line ? 'บรรทัด ' + r.err.line + ': ' : ''}${esc(r.err.msg)}</span>`;
+  $('ownout').innerHTML = h || '<span class="dim">(โปรแกรมไม่ได้แสดงอะไร)</span>';
+  const t = ex.tests.find(t => t[0].trim() === inp.trim()), st2 = $('ownstat');
+  if (t && !r.err) { const ok = same(norm(t[1], ex.blank, ex.ws, ex.tok), norm(r.out, ex.blank, ex.ws, ex.tok), ex.tol); st2.textContent = ok ? '✓ ตรงกับคำตอบ' : '✗ ยังไม่ตรงกับคำตอบ'; st2.className = ok ? 'ok' : 'no'; }
+  else { st2.textContent = ''; st2.className = ''; }
+}
+$('ownrun').addEventListener('click', ownRun);
+$('ownclear').addEventListener('click', () => { $('ownin').value = ''; ownMem[ex.id] = ''; markSample(); $('ownin').focus(); });
+$('ownin').addEventListener('input', () => { ownMem[ex.id] = $('ownin').value; markSample(); });
+$('ownin').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); ownRun(); } });
+$('samples').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('ownin').value = ex.tests[b.dataset.k][0]; ownMem[ex.id] = $('ownin').value; markSample(); ownRun(); });
 
 $('run').addEventListener('click', check);
 $('showsol').addEventListener('click', () => { $('solgate').hidden = true; $('solbox').hidden = false; });
@@ -2319,7 +4039,7 @@ $('mbar').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   if (a.dataset.act === 'run') check();
   else if (a.dataset.act === 'code') setTab('code');
-  else if (a.dataset.act === 'own') toggleOwn(true);
+  else if (a.dataset.act === 'own') { $('runp').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); ownRun(); }
 });
 
 $('q').addEventListener('input', e => { query = e.target.value; renderNav(); });
@@ -2391,6 +4111,20 @@ $('q20').addEventListener('submit', e => {
   fb.className = 'fb ' + (ok ? 'ok' : 'no');
   fb.textContent = (ok ? 'ถูกต้อง · ' : 'ยังไม่ใช่ y = ' + q[1].toFixed(6) + ' · ') + q[2];
 });
+
+function numQuiz(el, data, ph, show) {
+  el.innerHTML = data.map((q, i) => `<div class="qrow" data-i="${i}"><code class="q">${String.fromCharCode(97 + i)}) ${esc(q[0])}</code><form class="opts"><input inputmode="decimal" aria-label="คำตอบข้อ ${String.fromCharCode(97 + i)}" placeholder="${ph}"><button type="submit">ตรวจ</button></form><p class="fb"></p></div>`).join('');
+  el.addEventListener('submit', e => {
+    e.preventDefault();
+    const row = e.target.closest('.qrow'), q = data[row.dataset.i], v = parseFloat(e.target.querySelector('input').value), fb = row.querySelector('.fb');
+    if (isNaN(v)) { fb.className = 'fb no'; fb.textContent = 'พิมพ์ตัวเลขก่อนกดตรวจ'; return; }
+    const ok = Math.abs(v - q[1]) < 1e-9;
+    fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    fb.textContent = (ok ? 'ถูกต้อง · ' : 'ยังไม่ใช่ คำตอบคือ ' + show(q[1]) + ' · ') + q[2];
+  });
+}
+numQuiz($('q9a'), QUIZ9A, 'x =', v => v.toFixed(1));
+numQuiz($('q9b'), QUIZ9B, 'ผลลัพธ์', v => Number.isInteger(v) ? String(v) : v.toFixed(2));
 
 if (document.fonts) document.fonts.ready.then(paint);
 try { const h = location.hash; if (h.startsWith('#s=')) { const d = dec(h.slice(3)); if (EX.some(e => e.id === d.i) && typeof d.c === 'string') incoming = d; } } catch (e) {}
