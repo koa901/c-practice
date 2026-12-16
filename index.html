@@ -2,272 +2,313 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>C Lab · ฝึกเขียนภาษา C</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: quiet, modern study tool. IDEA: a course outline beside a code workbench.
-   PICTURE: the live editor, syntax-coloured, with test results under it.
-   COLOUR and TYPE: grey ground, white cards, one blue; green/orange only for pass/fail, always with an icon. IBM Plex Sans Thai + JetBrains Mono.
-   LAYOUT: sticky top bar, outline left, problem | editor+results; phones get tabs and a bottom action bar. */
-:root{color-scheme:light dark;--bg:light-dark(#F5F6F8,#0E1116);--card:light-dark(#fff,#161B22);--ink:light-dark(#0F172A,#E6EAF0);--mute:light-dark(#5B6577,#9AA4B2);--line:light-dark(#E4E7EC,#262D38);--soft:light-dark(#F1F5F9,#1D2430);--code:light-dark(#FBFCFD,#12171E);--ac:light-dark(#1D4ED8,#7AA2FF);--acs:light-dark(#EEF2FF,#1A2442);--acink:light-dark(#fff,#0E1116);--ok:light-dark(#15803D,#4ADE80);--no:light-dark(#C2410C,#FB923C);--nos:light-dark(#FFF4ED,#2E1B10);--noink:light-dark(#9A3412,#FDBA74);--tk:light-dark(#1D4ED8,#7AA2FF);--ts:light-dark(#B45309,#F5B66B);--tn:light-dark(#0F766E,#5EEAD4);--tp:light-dark(#9333EA,#D49BFF);--tc:light-dark(#7C8698,#6B7585);--sans:"IBM Plex Sans Thai",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+/* VOICE:  a calm, exact lab bench. Quiet paper, serious machine.
+   IDEA:   the exam sheet on the left, the computer on the right: a white problem sheet beside a dark
+           workbench where code, keyboard input and terminal output live together like a real run.
+   HERO:   the bench: editor on top, and a dock under it with stdin | terminal side by side.
+   COLOUR: grey desk, white sheet, graphite bench; one ink blue for actions and passes; orange-red pen for failures.
+   TYPE:   IBM Plex Sans Thai for everything written, JetBrains Mono for code, input and output. */
+:root{color-scheme:light dark;
+  --desk:light-dark(#E9ECF0,#0B0E12);--paper:light-dark(#fff,#161A21);--ink:light-dark(#111827,#E6EAF0);--mute:light-dark(#5A6475,#9AA4B2);
+  --line:light-dark(#DDE1E7,#262C36);--soft:light-dark(#F2F4F7,#1D222B);
+  --ac:light-dark(#1D4ED8,#82A8FF);--acs:light-dark(#E8EEFD,#18233D);--acink:light-dark(#fff,#0B0E12);
+  --pen:light-dark(#C2410C,#FB8B4E);--pens:light-dark(#FFF1E8,#2D1A10);--penink:light-dark(#9A3412,#FDBA8C);
+  --bench:#12161C;--bench2:#181D25;--bline:#262D38;--btext:#D9DFE8;--bmute:#8D97A7;--bac:#82A8FF;
+  --sans:"IBM Plex Sans Thai",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:12px;--rc:8px;--top:56px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);overflow-x:clip}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:15px/1.65 var(--sans);overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-code,pre,.mono{font-family:var(--mono)}pre{margin:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.btn{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.btn.warn{border-color:var(--no);color:var(--no)}
-.go{min-height:46px;padding:0 22px;border:0;border-radius:10px;background:var(--ac);color:var(--acink);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+code,pre,kbd{font-family:var(--mono)}pre{margin:0}
+.btn{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:var(--rc);background:var(--paper);font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn.warn{border-color:var(--pen);color:var(--pen)}
+.go{min-height:40px;padding:0 18px;border:0;border-radius:var(--rc);background:var(--ac);color:var(--acink);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .go:disabled{opacity:.6}
+.ic{flex:none;width:18px;height:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body data-tab="prob">
+<body data-tab="prob" data-dock="con">
 
 <style>
-.top{position:sticky;top:0;z-index:20;height:64px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:34px;height:34px;border-radius:9px;background:var(--ac);color:var(--acink);display:grid;place-items:center;font:600 15px var(--mono);flex:none}
-.brand b{font-size:17px}.brand span{color:var(--mute);font-size:14px}
-.picker{display:none;align-items:center;gap:6px;min-height:48px;padding:0 6px;border:0;background:transparent;border-radius:10px;text-align:left}
-.picker small{display:block;font-size:12px;color:var(--mute);line-height:1.3}.picker strong{display:block;font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
-.prog{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);white-space:nowrap;border:1px solid transparent;background:transparent;min-height:44px;padding:0 6px 0 10px;border-radius:10px}.prog:hover{border-color:var(--line)}.plink{color:var(--ac);font-weight:600}.pbar i{display:block}
-.prog b{color:var(--ink)}
-.pbar{display:block;width:140px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--ac);transition:width .4s}
-@media(max-width:899px){.top{padding:0 10px 0 4px}.brand{display:none}.picker{display:flex}.pbar,.plink{display:none}.prog{background:var(--soft);padding:5px 10px;border-radius:99px;font-size:13px}}
+.top{position:sticky;top:0;z-index:30;height:var(--top);background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 16px}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.logo{width:30px;height:30px;border-radius:7px;background:var(--bench);color:#fff;display:grid;place-items:center;font:600 14px var(--mono)}
+.brand b{font-size:16px}
+.picker{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:0;background:transparent;border-radius:10px;text-align:left;flex:1;max-width:520px}
+.picker:hover{background:var(--soft)}
+.picker small{display:block;font-size:12px;color:var(--mute);line-height:1.3}
+.picker strong{display:block;font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picker svg{flex:none;color:var(--mute)}
+.nb{display:flex;gap:6px;margin-left:auto}
+.nb .btn{min-height:36px;padding:0 10px}
+.prog{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--paper);min-height:40px;padding:0 12px;border-radius:99px;font-size:13px;color:var(--mute);white-space:nowrap}
+.prog b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pbar{display:block;width:90px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--ac);transition:width .4s}
+@media(min-width:1100px){.picker .menu-ic{display:none}.picker{pointer-events:none}}
+@media(max-width:899px){.top{padding:0 8px 0 4px;gap:6px}.brand,.nb{display:none}.pbar{display:none}.prog{min-height:36px;padding:0 10px}}
 </style>
 <header class="top">
-  <div class="brand"><div class="logo">C</div><b>C Lab</b><span>ฝึกเขียนภาษา C · Lab Week 1–9</span></div>
-  <button class="picker" id="picker" type="button" aria-label="เลือกข้อ"><span><small id="mcrumb"></small><strong id="mtitle"></strong></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-  <button class="prog" id="progbtn" type="button" aria-haspopup="dialog"><span>ผ่านแล้ว <b id="pc">0</b>/<span id="pt">0</span></span><span class="pbar"><i id="pbar"></i></span><span class="plink">ความคืบหน้า</span></button>
+  <div class="brand"><div class="logo">C</div><b>C Lab</b></div>
+  <button class="picker" id="picker" type="button" aria-label="เลือกข้อ">
+    <svg class="menu-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    <span><small id="mcrumb"></small><strong id="mtitle"></strong></span>
+  </button>
+  <div class="nb"><button class="btn" id="prev" type="button"></button><button class="btn" id="next" type="button"></button></div>
+  <button class="prog" id="progbtn" type="button" aria-haspopup="dialog"><span>ผ่าน <b id="pc">0</b>/<span id="pt">0</span></span><span class="pbar"><i id="pbar"></i></span></button>
 </header>
 
 <style>
-.shell{display:flex;align-items:flex-start}
-.side{flex:0 0 300px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;background:var(--card);border-right:1px solid var(--line);padding:16px 12px 24px 14px}
-.sbox{display:grid;gap:8px;padding:0 2px 12px 4px;margin-bottom:6px;border-bottom:1px solid var(--line)}
-.sbox input{min-height:42px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:16px var(--sans);padding:0 12px}
+.shell{display:flex;height:calc(100dvh - var(--top))}
+.side{flex:0 0 280px;overflow:auto;background:var(--paper);border-right:1px solid var(--line);padding:14px 10px 24px 12px}
+.sbox{display:grid;gap:8px;padding:0 2px 12px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.sbox input{min-height:40px;border:1px solid var(--line);border-radius:var(--rc);background:var(--desk);color:var(--ink);font:16px var(--sans);padding:0 12px}
 .filt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;background:var(--soft);border-radius:9px}
-.filt button{min-height:34px;border:0;border-radius:7px;background:transparent;font-size:13px;color:var(--mute)}.filt button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.jump{justify-content:center;color:var(--ac);font-weight:600}
-.nores{padding:16px 10px;color:var(--mute);font-size:14px}
-.gh{width:100%;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:0;background:transparent;border-radius:8px;font-weight:600;font-size:14px;text-align:left}
+.filt button{min-height:32px;border:0;border-radius:7px;background:transparent;font-size:13px;color:var(--mute)}
+.filt button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.jump{color:var(--ac);font-weight:600}
+.gh{width:100%;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 8px;border:0;background:transparent;border-radius:8px;font-weight:600;font-size:14px;text-align:left}
 .gh svg{flex:none;transition:transform .2s;color:var(--mute)}.gh[aria-expanded=true] svg{transform:rotate(90deg)}
-.gh .cnt{margin-left:auto;font-size:13px;color:var(--mute)}.gh .cnt.full{color:var(--ok)}
-.gl{display:flex;flex-direction:column;gap:2px;margin:2px 0 10px}
-.it{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-size:14px;text-align:left;width:100%}
+.gh .cnt{margin-left:auto;font:500 12px var(--mono);color:var(--mute)}.gh .cnt.full{color:var(--ac)}
+.gl{display:flex;flex-direction:column;gap:1px;margin:2px 0 8px}
+.it{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 8px;border:0;border-radius:8px;background:transparent;font-size:14px;text-align:left;width:100%}
 .it:hover{background:var(--soft)}.it[aria-current=true]{background:var(--acs);font-weight:600}
-.it .no{width:22px;flex:none;color:var(--mute);font:13px var(--mono)}.it .tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ic{flex:none;width:18px;height:18px}
+.it .no{width:22px;flex:none;color:var(--mute);font:12px var(--mono);text-align:right}.it .tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nores{padding:16px 10px;color:var(--mute);font-size:14px}
 .scrim{display:none}
-@media(max-width:899px){.side{position:fixed;z-index:40;top:0;left:0;bottom:0;height:auto;width:min(86vw,340px);transform:translateX(-102%);transition:transform .25s ease}body.nav .side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.18)}body.nav .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(15,23,42,.4)}}
+@media(max-width:1099px){.side{position:fixed;z-index:50;top:0;left:0;bottom:0;width:min(86vw,330px);transform:translateX(-102%);transition:transform .22s ease-out}body.nav .side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.2)}body.nav .scrim{display:block;position:fixed;inset:0;z-index:45;background:rgba(10,14,20,.45)}}
 </style>
 <div class="shell">
-  <aside class="side" id="side" aria-label="รายการโจทย์"><div class="sbox"><input id="q" type="search" placeholder="ค้นหา เช่น เกรด, sin, ข้อ 5" aria-label="ค้นหาโจทย์" autocomplete="off"><div class="filt" role="group" aria-label="กรองตามสถานะ"><button type="button" data-f="all" aria-pressed="true">ทั้งหมด</button><button type="button" data-f="todo" aria-pressed="false">ยังไม่ผ่าน</button><button type="button" data-f="ok" aria-pressed="false">ผ่านแล้ว</button></div><button class="btn jump" id="jump" type="button">ข้อถัดไปที่ยังไม่ผ่าน →</button></div><nav id="nav"></nav></aside>
+  <aside class="side" id="side" aria-label="รายการโจทย์">
+    <div class="sbox">
+      <input id="q" type="search" placeholder="ค้นหา เช่น เกรด, sort, ข้อ 5" aria-label="ค้นหาโจทย์" autocomplete="off">
+      <div class="filt" role="group" aria-label="กรองตามสถานะ"><button type="button" data-f="all" aria-pressed="true">ทั้งหมด</button><button type="button" data-f="todo" aria-pressed="false">ยังไม่ผ่าน</button><button type="button" data-f="ok" aria-pressed="false">ผ่านแล้ว</button></div>
+      <button class="btn jump" id="jump" type="button">ข้อถัดไปที่ยังไม่ผ่าน →</button>
+    </div>
+    <nav id="nav"></nav>
+  </aside>
   <div class="scrim" id="scrim"></div>
 
 <style>
-.main{flex:999 1 560px;padding:24px 28px 48px}
-.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px;max-width:1240px}
-.crumb{font-size:14px;color:var(--mute)}.head h1{margin:2px 0 0;font-size:30px;line-height:1.2}
-.nb{display:flex;gap:8px}
+.main{flex:1;display:flex;min-height:0}
 .mtabs{display:none}
-.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:1240px;align-items:start}
-@media(min-width:1180px){.cols{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}.prob{position:sticky;top:88px}}
-.work{display:flex;flex-direction:column;gap:20px}
-@media(max-width:899px){
-  .main{padding:0 0 110px}.head{display:none}
-  .mtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px 10px 10px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:64px;z-index:10}
-  .mtabs button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px}
-  .mtabs button[aria-selected=true]{background:var(--acs);color:var(--ac);font-weight:600}
-  .cols{gap:0;padding:12px 10px}.work{gap:0}
-  [data-pane]{display:none}
-  body[data-tab=prob] [data-pane=prob],body[data-tab=code] [data-pane=code],body[data-tab=res] [data-pane=res]{display:block}
-}
-.badge{font-size:12px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--soft);color:var(--mute)}
-.badge.ok{color:var(--ok)}.badge.no{background:var(--nos);color:var(--noink)}
-</style>
-  <main class="main">
-    <div id="exview">
-      <div class="head">
-        <div><div class="crumb" id="crumb"></div><h1 id="title"></h1></div>
-        <div class="nb"><button class="btn" id="prev" type="button"></button><button class="btn" id="next" type="button"></button></div>
-      </div>
-      <div class="mtabs" role="tablist" aria-label="มุมมอง">
-        <button type="button" role="tab" data-t="prob">โจทย์</button>
-        <button type="button" role="tab" data-t="code">โค้ด</button>
-        <button type="button" role="tab" data-t="res">ผลตรวจ <span class="badge" id="mbadge" hidden></span></button>
-      </div>
-      <div class="cols">
-
-<style>
-.ptabs{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--line)}
-.ptabs button{min-height:40px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-size:14px}
-.ptabs button[aria-selected=true]{background:var(--acs);color:var(--ac);font-weight:600}
-.pbody{padding:20px 22px 24px}
-.desc{margin:0 0 14px}.desc small{color:var(--mute);font-size:13px}
+.sheet{flex:0 0 clamp(340px,32vw,460px);overflow:auto;background:var(--paper);border-right:1px solid var(--line)}
+.shead{padding:22px 24px 14px;display:flex;gap:16px;align-items:flex-start}
+.qno{flex:none;width:52px;height:52px;border-radius:10px;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 22px var(--mono);font-variant-numeric:tabular-nums}
+.shead h1{margin:0;font-size:24px;line-height:1.25;text-wrap:balance}
+.shead .wk{font-size:13px;color:var(--mute)}
+.ptabs{display:flex;gap:2px;padding:0 20px;border-bottom:1px solid var(--line)}
+.ptabs button{min-height:42px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--mute);font-size:14px;margin-bottom:-1px}
+.ptabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.pbody{padding:18px 24px 32px}
+.desc{margin:0 0 14px}.desc small{display:block;color:var(--mute);font-size:13px;margin-top:6px}
+.desc code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:.92em}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
-.tag{font:12px var(--mono);padding:4px 8px;border-radius:6px;background:var(--soft);color:var(--mute)}
-.pbody h3{margin:0 0 10px;font-size:15px}
-.io{border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.io .r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.io .r+.r{border-top:1px solid var(--line)}
-.io .r>*{padding:10px 14px}.io .r>*+*{border-left:1px solid var(--line)}
-.io .h{background:var(--soft);font-size:12px;font-weight:600;color:var(--mute)}.io .h>*{padding:8px 14px}
-.io pre{font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.io.one .r{grid-template-columns:minmax(0,1fr)}
-.note{margin:14px 0 0;font-size:13px;color:var(--mute)}
+.tag{font:12px var(--mono);padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--mute)}
+.pbody h3{margin:0 0 8px;font-size:15px}
+.sample{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.sample .sh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;background:var(--soft);font-size:13px;font-weight:600;color:var(--mute)}
+.sample .sh button{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--paper);font-size:12px;color:var(--ac);font-weight:600}
+.sample .sb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sample .sb>div{padding:8px 12px 10px}.sample .sb>div+div{border-left:1px solid var(--line)}
+.sample .sb small{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.sample pre{font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.sample.one .sb{grid-template-columns:minmax(0,1fr)}
+.note{margin:12px 0 0;font-size:13px;color:var(--mute)}
 .solgate{padding:18px;border:1px dashed var(--line);border-radius:10px;text-align:center;color:var(--mute)}
 .solgate p{margin:0 0 12px}
-.solcode{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13.5px;line-height:1.6;overflow-x:auto;margin-bottom:12px}
+.solcode{background:var(--bench);color:var(--btext);border-radius:10px;padding:14px;font-size:13px;line-height:1.6;overflow-x:auto;margin-bottom:12px}
 </style>
-        <section class="card prob" data-pane="prob">
-          <div class="ptabs" role="tablist" aria-label="รายละเอียดโจทย์">
-            <button type="button" role="tab" data-p="desc" aria-selected="true">โจทย์</button>
-            <button type="button" role="tab" data-p="hint" aria-selected="false">คำใบ้</button>
-            <button type="button" role="tab" data-p="sol" aria-selected="false">เฉลย</button>
-          </div>
-          <div class="pbody">
-            <div data-pp="desc">
-              <p class="desc" id="desc"></p>
-              <div class="tags" id="tags"></div>
-              <h3>ตัวอย่าง</h3>
-              <div class="io" id="io"></div>
-              <p class="note" id="iocount"></p>
-            </div>
-            <div data-pp="hint" hidden><p class="desc" id="hint"></p></div>
-            <div data-pp="sol" hidden>
-              <div class="solgate" id="solgate"><p>ลองทำเองก่อน ติดตรงไหนค่อยเปิดดู</p><button class="btn" id="showsol" type="button">แสดงเฉลย</button></div>
-              <div id="solbox" hidden><pre class="solcode" id="solcode"></pre><p class="desc" id="explain"></p><button class="btn" id="usesol" type="button"></button></div>
-            </div>
-          </div>
-        </section>
-
-        <div class="work">
-<style>
-.etb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--line)}
-.etb .fn{font:600 13px var(--mono);color:var(--mute)}.etb div{display:flex;gap:6px}
-.etb .btn{min-height:36px;font-size:13px;padding:0 12px}
-.ed{display:flex;background:var(--code);height:clamp(320px,50vh,560px);position:relative;overflow:hidden}
-.gut{flex:none;width:50px;padding:12px 12px 12px 0;text-align:right;color:var(--tc);overflow:hidden;user-select:none;border-right:1px solid var(--line)}
-.gut>div>div{height:24px}.gut .e{color:#fff;background:var(--no);border-radius:0 4px 4px 0}
-.ew{flex:1;position:relative;overflow:hidden}
-.et,.hl{font:15px/24px var(--mono);tab-size:4;padding:12px 14px;margin:0;white-space:pre;letter-spacing:0;word-spacing:0}
-.hl{position:absolute;top:0;left:0;min-width:100%;pointer-events:none;color:var(--ink)}
-.et{position:absolute;inset:0;width:100%;height:100%;border:0;outline:0;resize:none;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink);overflow:auto}
-.et::selection{background:color-mix(in srgb,var(--ac) 28%,transparent)}
-.hl .tk{color:var(--tk)}.hl .ts{color:var(--ts)}.hl .tn{color:var(--tn)}.hl .tp{color:var(--tp)}.hl .tc{color:var(--tc);font-style:italic}
-.sym{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
-.sym button{flex:none;min-width:42px;height:38px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:var(--card);font:15px var(--mono)}
-.efoot{display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:12px 16px;border-top:1px solid var(--line)}
-.efoot>span{font-size:13px;color:var(--mute)}
-.own{border-top:1px solid var(--line);padding:14px 16px;display:grid;gap:10px}
-.own label{font-size:13px;font-weight:600}
-.own textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font:15px/1.5 var(--mono);padding:10px;resize:vertical}
-.own pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;min-height:44px;white-space:pre-wrap;overflow-wrap:anywhere}
-.own .row{display:flex;gap:8px;align-items:center}.own .row input{flex:1;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font:13px var(--mono);padding:0 10px}.own .small{margin:0;font-size:13px;color:var(--mute)}
-.shared{display:grid;gap:4px;padding:14px 16px;background:var(--acs);border-bottom:1px solid var(--line)}.shared span{font-size:14px;color:var(--mute)}.shared div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.shared .go{min-height:40px;font-size:14px}
-.etb{flex-wrap:wrap}
-@media(max-width:899px){.ed{height:max(300px,calc(100dvh - 330px))}.et,.hl{font-size:16px}.sym{flex-wrap:nowrap;overflow-x:auto}.sym button{height:44px;min-width:44px;font-size:16px}.efoot{display:none}.card{border-radius:12px}}
-</style>
-          <section class="card" data-pane="code">
-            <div class="shared" id="shared" hidden><b>มีคนแชร์โค้ดข้อนี้มาให้ดู</b><span>เปิดแล้วโค้ดที่แชร์จะแทนที่โค้ดของคุณในข้อนี้</span><div><button class="go" id="sharedopen" type="button"></button><button class="btn" id="sharedno" type="button">ไม่เป็นไร</button></div></div>
-            <div class="etb"><span class="fn">main.c</span><div><button class="btn" id="sharetoggle" type="button" aria-expanded="false">แชร์โค้ด</button><button class="btn" id="reset" type="button"></button></div></div>
-            <div class="own" id="sharep" hidden><label for="sharelink">ส่งลิงก์นี้ให้เพื่อน เปิดแล้วจะเห็นโค้ดข้อนี้ของคุณ เหมาะกับให้เพื่อนช่วยดูว่าผิดตรงไหน</label><div class="row"><input id="sharelink" readonly><button class="btn" id="sharecopy" type="button">คัดลอก</button></div><p class="small" id="sharenote"></p></div>
-            <div class="ed">
-              <div class="gut" id="gut" aria-hidden="true"></div>
-              <div class="ew"><pre class="hl" id="hl" aria-hidden="true"></pre><textarea class="et" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="โค้ดภาษา C"></textarea></div>
-            </div>
-            <div class="sym" id="sym" aria-label="แทรกสัญลักษณ์"></div>
-            <div class="efoot"><span>Ctrl + Enter</span><button class="go" id="run" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span>ตรวจคำตอบ</span></button></div>
-          </section>
-
-<style>
-.rph{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:14px 16px 10px}
-.rph b{font-size:16px}.rph span{font-size:13px;color:var(--mute)}
-.rpb{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;padding:0 16px}
-.rpl{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin-bottom:6px;font-size:13px;font-weight:600}
-.chipset{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
-.chipset button{min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:12px;color:var(--mute)}
-.chipset button[aria-pressed=true]{border-color:var(--ac);color:var(--ac);background:var(--acs)}
-#ownin{width:100%;height:150px;border:1px solid var(--line);border-radius:10px;background:var(--code);color:var(--ink);font:15px/1.5 var(--mono);padding:10px 12px;resize:vertical}
-.console{height:150px;overflow:auto;margin:0;border-radius:10px;padding:10px 12px;background:#0f141b;color:#d8dee9;font:14px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
-.console .er{color:#ffb4a0}.console .dim{color:#7d8794}
-#ownstat{font-weight:600}#ownstat.ok{color:var(--ok)}#ownstat.no{color:var(--noink)}
-.rpf{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 14px}
-.rpf .go{min-height:42px;font-size:15px}
-@media(max-width:899px){.runp{margin-top:12px}#ownin,.console{height:120px}#ownin{font-size:16px}}
-</style>
-          <section class="card runp" data-pane="code" id="runp" aria-label="ทดลองรัน">
-            <div class="rph"><b>ทดลองรัน</b><span>ใส่ Input เองแล้วกดรัน เห็นผลลัพธ์ทันทีเหมือนรันในเครื่อง</span></div>
-            <div class="rpb">
-              <div><div class="rpl"><label for="ownin">Input</label><div class="chipset" id="samples" aria-label="ใส่ Input ตัวอย่าง"></div></div><textarea id="ownin" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="พิมพ์ Input บรรทัดละค่า หรือเว้นวรรคคั่น"></textarea></div>
-              <div><div class="rpl"><span>Output</span><span id="ownstat" aria-live="polite"></span></div><pre class="console" id="ownout" tabindex="0"><span class="dim">กด "รัน" เพื่อดูผลลัพธ์</span></pre></div>
-            </div>
-            <div class="rpf"><button class="btn" id="ownclear" type="button">ล้าง Input</button><button class="go" id="ownrun" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>รัน</button></div>
-          </section>
-
-<style>
-.rhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
-.rhead b{display:block;font-size:18px;line-height:1.3}.rhead span{font-size:13px;color:var(--mute)}
-.segs{display:flex;gap:4px;flex:none}.segs i{width:26px;height:6px;border-radius:3px;background:var(--line)}.segs .ok{background:var(--ok)}.segs .no{background:var(--no)}
-.empty{padding:26px 18px;text-align:center;color:var(--mute)}
-.err{margin:14px 18px 0;padding:12px 14px;border-radius:10px;background:var(--nos);color:var(--noink);font-size:14px}
-.err b{display:block}
-.tc{border-top:1px solid var(--line)}.rhead+.tc{border-top:0}
-.tch{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 18px;font-weight:600;font-size:14px;width:100%;border:0;background:transparent;text-align:left}
-.tch .sm{margin-left:auto;font:400 13px var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
-.tcb{padding:0 18px 16px}
-.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.cmp>div{background:var(--soft);border-radius:8px;padding:10px 12px}
-.cmp h4{margin:0 0 2px;font-size:12px;font-weight:500;color:var(--mute)}
-.cmp pre{font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.cmp .bad{background:var(--nos);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--no) 45%,transparent)}.cmp .bad h4,.cmp .bad pre{color:var(--noink)}
-.cmp mark{background:color-mix(in srgb,var(--no) 22%,transparent);color:inherit;border-radius:3px;font-weight:600}
-.tip{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--acs);color:var(--ink);font-size:14px}
-.tip svg{flex:none;margin-top:2px;color:var(--ac)}
-.rnext{padding:14px 18px;border-top:1px solid var(--line)}
-@media(max-width:600px){.cmp{grid-template-columns:minmax(0,1fr)}.rhead{padding:14px 16px}}
-</style>
-          <section class="card" data-pane="res" id="res" aria-live="polite"></section>
+  <main class="main" id="exview">
+    <div class="mtabs" role="tablist" aria-label="มุมมอง">
+      <button type="button" role="tab" data-t="prob">โจทย์</button>
+      <button type="button" role="tab" data-t="code">โค้ด</button>
+      <button type="button" role="tab" data-t="run">รัน</button>
+      <button type="button" role="tab" data-t="res">ผลตรวจ<span class="badge" id="mbadge" hidden></span></button>
+    </div>
+    <section class="sheet" data-pane="prob" aria-label="โจทย์">
+      <div class="shead"><div class="qno" id="qno"></div><div><div class="wk" id="crumb"></div><h1 id="title"></h1></div></div>
+      <div class="ptabs" role="tablist" aria-label="รายละเอียดโจทย์">
+        <button type="button" role="tab" data-p="desc" aria-selected="true">โจทย์</button>
+        <button type="button" role="tab" data-p="hint" aria-selected="false">คำใบ้</button>
+        <button type="button" role="tab" data-p="sol" aria-selected="false">เฉลย</button>
+      </div>
+      <div class="pbody">
+        <div data-pp="desc">
+          <p class="desc" id="desc"></p>
+          <div class="tags" id="tags"></div>
+          <h3>ตัวอย่าง</h3>
+          <div id="io"></div>
+          <p class="note" id="iocount"></p>
+        </div>
+        <div data-pp="hint" hidden><p class="desc" id="hint"></p></div>
+        <div data-pp="sol" hidden>
+          <div class="solgate" id="solgate"><p>ลองทำเองก่อน ติดตรงไหนค่อยเปิดดู</p><button class="btn" id="showsol" type="button">แสดงเฉลย</button></div>
+          <div id="solbox" hidden><pre class="solcode" id="solcode"></pre><p class="desc" id="explain"></p><button class="btn" id="usesol" type="button"></button></div>
         </div>
       </div>
-    </div>
+    </section>
 
 <style>
-.quiz{max-width:900px}
-.quiz h1{margin:0 0 4px;font-size:30px;line-height:1.2}
-.quiz .lead{color:var(--mute);margin:0 0 18px}
-.quiz .card{padding:6px 20px 10px;margin-bottom:20px}
+.bench{flex:1;display:flex;flex-direction:column;background:var(--bench);color:var(--btext);min-height:0}
+.btb{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--bline);background:var(--bench2);flex-wrap:wrap}
+.btb .fn{font:600 13px var(--mono);color:var(--bmute);display:flex;align-items:center;gap:8px}
+.btb .fn i{width:8px;height:8px;border-radius:50%;background:var(--bmute)}.btb .fn i.dirty{background:#F2B880}
+.btb .sp{flex:1}
+.bbtn{min-height:36px;padding:0 12px;border:1px solid var(--bline);border-radius:var(--rc);background:transparent;color:var(--btext);font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.bbtn:hover{background:#1F2530}.bbtn.warn{border-color:var(--pen);color:#FDBA8C}
+.bbtn kbd,.go kbd{font-size:11px;opacity:.7;margin-left:2px}
+.bench .go{min-height:36px;font-size:14px;background:var(--bac);color:#0B0E12}
+.shared{display:grid;gap:4px;padding:12px 14px;background:#18233D;border-bottom:1px solid var(--bline);font-size:14px}.shared span{color:var(--bmute)}.shared div{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.sharep{display:grid;gap:8px;padding:12px 14px;border-bottom:1px solid var(--bline);font-size:13px;color:var(--bmute)}
+.sharep .row{display:flex;gap:8px}.sharep input{flex:1;min-height:36px;border:1px solid var(--bline);border-radius:var(--rc);background:var(--bench2);color:var(--btext);font:12px var(--mono);padding:0 10px}
+.ed{flex:1;display:flex;min-height:180px;position:relative;overflow:hidden}
+.gut{flex:none;width:48px;padding:12px 10px 12px 0;text-align:right;color:#5B6576;overflow:hidden;user-select:none;font:14px/23px var(--mono)}
+.gut>div>div{height:23px}.gut .e{color:#fff;background:var(--pen);border-radius:0 4px 4px 0}
+.ew{flex:1;position:relative;overflow:hidden}
+.et,.hl{font:14.5px/23px var(--mono);tab-size:4;padding:12px 14px;margin:0;white-space:pre;letter-spacing:0;word-spacing:0}
+.hl{position:absolute;top:0;left:0;min-width:100%;pointer-events:none;color:var(--btext)}
+.et{position:absolute;inset:0;width:100%;height:100%;border:0;outline:0;resize:none;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff;overflow:auto}
+.et::selection{background:rgba(130,168,255,.3)}
+.hl .tk{color:#8AB4FF}.hl .ts{color:#F2B880}.hl .tn{color:#7FD6C2}.hl .tp{color:#D3A6FF}.hl .tc{color:#6B7585;font-style:italic}
+.sym{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--bline);overflow-x:auto;scrollbar-width:none;flex:none}
+.sym button{flex:none;min-width:40px;height:36px;padding:0 8px;border:1px solid var(--bline);border-radius:7px;background:var(--bench2);color:var(--btext);font:14px var(--mono)}
+@media(min-width:900px){.sym{display:none}}
+</style>
+    <section class="bench" aria-label="โต๊ะทำงาน">
+      <div class="shared" id="shared" hidden><b>มีคนแชร์โค้ดข้อนี้มาให้ดู</b><span>เปิดแล้วโค้ดที่แชร์จะแทนที่โค้ดของคุณในข้อนี้</span><div><button class="go" id="sharedopen" type="button"></button><button class="bbtn" id="sharedno" type="button">ไม่เป็นไร</button></div></div>
+      <div class="btb" data-pane="code">
+        <span class="fn"><i id="dirty"></i>main.c</span>
+        <span class="sp"></span>
+        <button class="bbtn" id="sharetoggle" type="button" aria-expanded="false">แชร์</button>
+        <button class="bbtn" id="reset" type="button"></button>
+        <button class="bbtn" id="runbtn" type="button" title="รันด้วย Input ในช่องด้านล่าง"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>รัน</button>
+        <button class="go" id="run" type="button" title="รันกับชุดทดสอบทั้งหมด"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>ตรวจคำตอบ</button>
+      </div>
+      <div class="sharep" id="sharep" hidden data-pane="code"><label for="sharelink">ส่งลิงก์นี้ให้เพื่อน เปิดแล้วจะเห็นโค้ดข้อนี้ของคุณ (โค้ดอยู่ในลิงก์ ไม่ได้อัปโหลดไปไหน)</label><div class="row"><input id="sharelink" readonly><button class="bbtn" id="sharecopy" type="button">คัดลอก</button></div><span id="sharenote"></span></div>
+      <div class="ed" data-pane="code">
+        <div class="gut" id="gut" aria-hidden="true"></div>
+        <div class="ew"><pre class="hl" id="hl" aria-hidden="true"></pre><textarea class="et" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="โค้ดภาษา C"></textarea></div>
+      </div>
+      <div class="sym" id="sym" data-pane="code" aria-label="แทรกสัญลักษณ์"></div>
+
+<style>
+.dock{flex:none;height:clamp(240px,38vh,380px);display:flex;flex-direction:column;border-top:1px solid var(--bline);background:var(--bench2)}
+.dtabs{display:flex;align-items:center;gap:2px;padding:0 8px;border-bottom:1px solid var(--bline);flex:none}
+.dtabs button{min-height:38px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--bmute);font-size:13px;font-weight:600;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
+.dtabs button[aria-selected=true]{color:var(--btext);border-bottom-color:var(--bac)}
+.dtabs .hint{margin-left:auto;font-size:12px;color:var(--bmute);padding-right:6px}
+.badge{font:600 11px var(--mono);padding:1px 6px;border-radius:99px;background:#262D38;color:var(--bmute)}
+.badge.ok{background:#18233D;color:#9DBBFF}.badge.no{background:#3A1F12;color:#FDBA8C}
+.pcon{flex:1;display:grid;grid-template-columns:minmax(220px,2fr) minmax(0,3fr);min-height:0}
+.stdin,.term{display:flex;flex-direction:column;min-height:0}
+.stdin{border-right:1px solid var(--bline)}
+.ph{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;min-height:40px;font-size:12px;color:var(--bmute);flex:none}
+.ph b{color:var(--btext);font-weight:600;font-size:12px}
+.chips{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.chips button{flex:none;min-height:28px;padding:0 9px;border:1px solid var(--bline);border-radius:99px;background:transparent;color:var(--bmute);font-size:12px}
+.chips button[aria-pressed=true]{border-color:var(--bac);color:var(--bac)}
+.inwrap{flex:1;display:flex;min-height:0;margin:0 8px 8px;border:1px solid var(--bline);border-radius:var(--rc);background:var(--bench);overflow:hidden}
+.inwrap:focus-within{border-color:var(--bac)}
+.ingut{flex:none;width:30px;padding:8px 6px 8px 0;text-align:right;color:#4E5767;font:13px/21px var(--mono);overflow:hidden;user-select:none}
+.ingut>div>div{height:21px}
+#ownin{flex:1;border:0;outline:0;resize:none;background:transparent;color:var(--btext);font:14px/21px var(--mono);padding:8px 10px;white-space:pre;overflow:auto}
+#ownin::placeholder{color:#5B6576}
+.term .ph .st{margin-left:auto;font-weight:600}.st.ok{color:#9DBBFF}.st.no{color:#FDBA8C}.st.warn{color:#F2D080}
+.tout{flex:1;overflow:auto;margin:0 8px 8px;padding:8px 12px;border-radius:var(--rc);background:#0C0F14;font:14px/21px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:#E6EAF0}
+.tout .in{color:#82A8FF;text-decoration:underline;text-decoration-color:rgba(130,168,255,.35);text-underline-offset:3px}
+.tout .er{color:#FDBA8C}.tout .dim{color:#5B6576}.tout .sys{color:#8D97A7}
+.tout .exp{display:block;margin-top:10px;padding-top:8px;border-top:1px dashed #2A313C;color:var(--bmute)}
+.tout .exp b{color:#E6EAF0;font-weight:600}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--bmute);padding:0 12px 8px;flex:none}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
+.legend .l1::before{background:#E6EAF0}.legend .l2::before{background:#82A8FF}
+@media(min-width:900px){body[data-dock=con] .pres{display:none}body[data-dock=res] .pcon{display:none}}
+</style>
+      <section class="dock" aria-label="Console และผลตรวจ">
+        <div class="dtabs" role="tablist">
+          <button type="button" role="tab" data-d="con" aria-selected="true">Console</button>
+          <button type="button" role="tab" data-d="res" aria-selected="false">ผลตรวจ <span class="badge" id="dbadge" hidden></span></button>
+          <span class="hint" id="dhint">Ctrl + Enter รัน · Ctrl + Shift + Enter ตรวจ</span>
+        </div>
+        <div class="pcon" data-pane="run" data-dpane="con">
+          <div class="stdin">
+            <div class="ph"><label for="ownin"><b>Input</b></label><div class="chips" id="samples" aria-label="ใส่ Input ตัวอย่าง"></div></div>
+            <div class="inwrap"><div class="ingut" id="ingut" aria-hidden="true"></div><textarea id="ownin" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off"></textarea></div>
+          </div>
+          <div class="term">
+            <div class="ph"><b>Terminal</b><span class="st" id="ownstat" aria-live="polite"></span><button class="bbtn" id="ownclear" type="button" style="min-height:28px;padding:0 9px;font-size:12px">ล้าง Input</button></div>
+            <pre class="tout" id="ownout" tabindex="0" aria-label="ผลลัพธ์ของโปรแกรม"></pre>
+            <div class="legend" aria-hidden="true"><span class="l1">โปรแกรมพิมพ์</span><span class="l2">Input ที่ป้อน</span></div>
+          </div>
+        </div>
+
+<style>
+.pres{flex:1;overflow:auto;min-height:0}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--bline)}
+.rhead b{display:block;font-size:16px;line-height:1.3}.rhead span{font-size:12px;color:var(--bmute)}
+.segs{display:flex;gap:3px;flex:none}.segs i{width:22px;height:6px;border-radius:3px;background:#2A313C}.segs .ok{background:var(--bac)}.segs .no{background:#FB8B4E}
+.empty{padding:24px 16px;text-align:center;color:var(--bmute);font-size:14px}
+.err{margin:12px 14px 0;padding:10px 12px;border-radius:var(--rc);background:#2D1A10;color:#FDBA8C;font-size:14px}.err b{display:block}
+.tc{border-top:1px solid var(--bline)}.rhead+.tc,.err+.tc{border-top:0}
+.tch{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;font-weight:600;font-size:14px;width:100%;border:0;background:transparent;text-align:left;color:var(--btext)}
+.tch .sm{margin-left:auto;font:400 12px var(--mono);color:var(--bmute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.tcb{padding:0 14px 14px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cmp>div{background:var(--bench);border:1px solid var(--bline);border-radius:var(--rc);padding:8px 10px}
+.cmp h4{margin:0 0 2px;font-size:11px;font-weight:500;color:var(--bmute)}
+.cmp pre{font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmp .bad{border-color:#7A3A18}.cmp .bad h4,.cmp .bad pre{color:#FDBA8C}
+.cmp mark{background:rgba(251,139,78,.22);color:inherit;border-radius:3px;font-weight:600}
+.tip{display:flex;gap:10px;align-items:flex-start;margin-top:8px;padding:8px 10px;border-radius:var(--rc);background:#18233D;color:#D6E2FF;font-size:13.5px}
+.tip svg{flex:none;margin-top:2px;color:var(--bac)}
+.rrow{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-top:1px solid var(--bline)}
+.tbtn{min-height:30px;padding:0 10px;border:1px solid var(--bline);border-radius:7px;background:transparent;color:var(--bac);font-size:12px;font-weight:600}
+@media(max-width:700px){.cmp{grid-template-columns:minmax(0,1fr)}}
+</style>
+        <div class="pres" id="res" data-pane="res" data-dpane="res" aria-live="polite"></div>
+      </section>
+    </section>
+  </main>
+
+<style>
+.quiz{flex:1;overflow:auto;padding:28px clamp(16px,4vw,48px) 48px}
+.quiz .wrap{max-width:860px}
+.quiz h1{margin:0 0 4px;font-size:28px;line-height:1.2}
+.quiz .lead{color:var(--mute);margin:0 0 16px}
+.quiz .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:6px 20px 10px;margin-bottom:18px}
 .quiz h2{font-size:18px;margin:14px 0 4px}
-.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .qrow .q{font-weight:500}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
-.opts button,.opts input{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:600 14px var(--mono);padding:0 12px}
-.opts input{width:100px;font-size:16px}
-.opts button.ok{background:var(--ok);border-color:var(--ok);color:var(--acink)}.opts button.no{border-color:var(--no);color:var(--no)}
-.fb{grid-column:1/-1;margin:0;font-size:14px}.fb.ok{color:var(--ok)}.fb.no{color:var(--noink)}
+.opts button,.opts input{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font:600 14px var(--mono);padding:0 12px}
+.opts input{width:110px;font-size:16px;color:var(--ink)}
+.opts button.ok{background:var(--ac);border-color:var(--ac);color:var(--acink)}.opts button.no{border-color:var(--pen);color:var(--pen)}
+.fb{grid-column:1/-1;margin:0;font-size:14px}.fb.ok{color:var(--ac)}.fb.no{color:var(--penink)}
 .given{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.given code{background:var(--soft);padding:5px 10px;border-radius:6px;font-size:13px}
-@media(max-width:899px){.quiz{padding:16px 12px}.quiz h1{font-size:24px}}
 @media(max-width:600px){.qrow{grid-template-columns:minmax(0,1fr)}}
 </style>
-    <div class="quiz" id="quizview" hidden>
-      <div class="crumb">Week 2 › ข้อ 19–20</div>
-      <h1>ทบทวนชนิดข้อมูล</h1>
-      <p class="lead">ไม่ต้องเขียนโปรแกรม เลือกหรือพิมพ์คำตอบแล้วดูเหตุผลได้เลย</p>
-      <section class="card"><h2>ข้อ 19 · ควรประกาศตัวแปรชนิดไหน</h2><div id="q19"></div></section>
-      <section class="card"><h2>ข้อ 20 · y มีค่าเท่าไร</h2><p class="lead" style="margin:0">y เป็น float และทุกข้อใช้ค่าเดิมของตัวแปร</p><div class="given"><code>int a = 5</code><code>int b = 3</code><code>int c = 2</code><code>float d = 0.5</code></div><div id="q20"></div></section>
-    </div>
-
-    <div class="quiz" id="quizview9" hidden>
-      <div class="crumb">Week 9 › ข้อ 12–13</div>
-      <h1>ทายผลฟังก์ชันคณิตศาสตร์</h1>
-      <p class="lead">พิมพ์ค่าที่คิดว่าโปรแกรมจะได้ แล้วกดตรวจเพื่อดูเหตุผล</p>
-      <section class="card"><h2>ข้อ 12 · x มีค่าเท่าไร</h2><p class="lead" style="margin:0">ทุกข้อ #include&lt;math.h&gt; และ x เป็น double</p><div id="q9a"></div></section>
-      <section class="card"><h2>ข้อ 13 · โปรแกรมนี้พิมพ์อะไร</h2>
+  <main class="quiz" id="quizview" hidden><div class="wrap">
+    <div class="wk" style="color:var(--mute);font-size:13px">Week 2 › ข้อ 19–20</div>
+    <h1>ทบทวนชนิดข้อมูล</h1>
+    <p class="lead">ไม่ต้องเขียนโปรแกรม เลือกหรือพิมพ์คำตอบแล้วดูเหตุผลได้เลย</p>
+    <section class="card"><h2>ข้อ 19 · ควรประกาศตัวแปรชนิดไหน</h2><div id="q19"></div></section>
+    <section class="card"><h2>ข้อ 20 · y มีค่าเท่าไร</h2><p class="lead" style="margin:0">y เป็น float และทุกข้อใช้ค่าเดิมของตัวแปร</p><div class="given"><code>int a = 5</code><code>int b = 3</code><code>int c = 2</code><code>float d = 0.5</code></div><div id="q20"></div></section>
+  </div></main>
+  <main class="quiz" id="quizview9" hidden><div class="wrap">
+    <div class="wk" style="color:var(--mute);font-size:13px">Week 9 › ข้อ 12–13</div>
+    <h1>ทายผลฟังก์ชันคณิตศาสตร์</h1>
+    <p class="lead">พิมพ์ค่าที่คิดว่าโปรแกรมจะได้ แล้วกดตรวจเพื่อดูเหตุผล</p>
+    <section class="card"><h2>ข้อ 12 · x มีค่าเท่าไร</h2><p class="lead" style="margin:0">ทุกข้อ #include&lt;math.h&gt; และ x เป็น double</p><div id="q9a"></div></section>
+    <section class="card"><h2>ข้อ 13 · โปรแกรมนี้พิมพ์อะไร</h2>
 <pre class="solcode" style="margin-top:8px">int f1(int);
 float f2(int *, int);
 int a = 10;
@@ -289,34 +330,56 @@ main() {
     printf("%d\n", x);
     printf("%d\n", y);
 }</pre><div id="q9b"></div></section>
-    </div>
-
-<style>
-.foot{max-width:1240px;color:var(--mute);font-size:13px;margin-top:28px}
-.foot p{margin:0 0 4px;max-width:90ch}
-@media(max-width:899px){.foot{padding:0 14px}}
-</style>
-    <footer class="foot"><p>ตัวรันโค้ดในหน้านี้จำลองภาษา C ในเบราว์เซอร์ รองรับ int, float, double, char, อาร์เรย์ 1 มิติ, if, switch, ลูป, ฟังก์ชัน, printf, scanf และ string.h, math.h บางตัว ยังไม่รองรับ pointer ของตัวแปรเดี่ยว, struct และไฟล์</p><p>เฉลยทุกข้อทดสอบกับ gcc แล้ว แต่ก่อนส่งงานควรลองกับ grader จริงอีกครั้ง โค้ดและความคืบหน้าจำไว้ในเบราว์เซอร์นี้เท่านั้น</p></footer>
-  </main>
+  </div></main>
 </div>
 
 <style>
 .mbar{display:none}
-@media(max-width:899px){.mbar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:15;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}.mbar .btn{min-height:50px;font-size:15px;border-radius:12px}.mbar .go{flex:1;min-height:50px;border-radius:12px;font-size:16px}body.typing .mbar,body.quiz .mbar{display:none}body.quiz .main{padding-bottom:30px}}
+@media(max-width:899px){
+  .shell{height:auto;display:block}
+  .main{display:block}
+  .mtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px 8px 8px;background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:var(--top);z-index:20}
+  .mtabs button{min-height:42px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-size:14px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;padding:0 4px}
+  .mtabs .badge{font-size:10px;padding:1px 5px}
+  .mtabs button[aria-selected=true]{background:var(--acs);color:var(--ac);font-weight:600}
+  .mtabs .badge{background:var(--soft);color:var(--mute)}.mtabs .badge.ok{background:var(--acs);color:var(--ac)}.mtabs .badge.no{background:var(--pens);color:var(--penink)}
+  [data-pane]{display:none!important}
+  body[data-tab=prob] [data-pane=prob],body[data-tab=res] [data-pane=res]{display:block!important}
+  body[data-tab=code] [data-pane=code]{display:flex!important}
+  body[data-tab=code] .sharep[data-pane=code]{display:grid!important}
+  body[data-tab=code] .sharep[hidden]{display:none!important}
+  body[data-tab=run] [data-pane=run]{display:flex!important}
+  .sheet{border:0}
+  .bench{min-height:calc(100dvh - var(--top) - 58px)}
+  body[data-tab=prob] .bench{display:none}
+  .ed{min-height:calc(100dvh - var(--top) - 58px - 52px - 54px - 74px)}
+  .et,.hl{font-size:16px;line-height:24px}.gut{font-size:14px;line-height:24px}.gut>div>div{height:24px}
+  .btb .bbtn kbd,.btb #runbtn,.btb #run{display:none}
+  .dock{height:auto;flex:1;border-top:0}.dtabs{display:none}
+  .pcon{flex-direction:column;flex:1}
+  .stdin{border-right:0;min-height:190px}.term{min-height:240px}
+  #ownin{font-size:16px;line-height:23px}.ingut{line-height:23px}.ingut>div>div{height:23px}
+  .tout{font-size:14px}
+  .pres{padding-bottom:90px}.pcon{padding-bottom:84px}
+  .mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:25;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
+  .mbar .btn,.mbar .go{min-height:48px;border-radius:12px;font-size:15px}.mbar .go{flex:1}
+  body.typing .mbar,body.quiz .mbar{display:none}
+}
 </style>
 <div class="mbar" id="mbar"></div>
 
 <style>
-.modal{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow:auto}
-.mcard{width:min(560px,100%);background:var(--card);border-radius:16px;padding:20px 22px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
-.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.mhead h2{margin:0;font-size:22px}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(10,14,20,.5);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow:auto}
+.mcard{width:min(560px,100%);background:var(--paper);border-radius:16px;padding:20px 22px 22px}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.mhead h2{margin:0;font-size:22px}
 .x{width:44px;height:44px;border:0;border-radius:10px;background:var(--soft);font-size:22px;line-height:1}
-.wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}.wrow b{font-size:15px}.wrow span{font:600 14px var(--mono);color:var(--mute)}
-.wbar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.wbar i{display:block;height:100%;background:var(--ok)}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-top:1px solid var(--line)}.wrow b{font-size:14px;font-weight:600}.wrow span{font:600 13px var(--mono);color:var(--mute)}
+.wbar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.wbar i{display:block;height:100%;background:var(--ac)}
 .mcard h3{margin:20px 0 4px;font-size:16px}.mcard p{margin:0 0 10px;font-size:14px;color:var(--mute)}
-.mcard textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font:12px/1.4 var(--mono);padding:8px 10px;resize:vertical;word-break:break-all}
+.mcard textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font:12px/1.4 var(--mono);padding:8px 10px;resize:vertical;word-break:break-all}
 .mcard .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}.mcard label{font-size:14px;font-weight:600;display:block;margin-top:12px}
-.msg{font-size:14px;margin:6px 0 0;color:var(--ok)}.msg.bad{color:var(--noink)}
+.msg{font-size:14px;margin:6px 0 0;color:var(--ac)}.msg.bad{color:var(--penink)}
+.foot{font-size:12px;color:var(--mute);margin-top:18px}
 </style>
 <div class="modal" id="modal" hidden><div class="mcard" role="dialog" aria-modal="true" aria-labelledby="mh">
   <div class="mhead"><h2 id="mh">ความคืบหน้าของฉัน</h2><button class="x" id="mclose" type="button" aria-label="ปิด">×</button></div>
@@ -329,6 +392,7 @@ main() {
   <textarea id="bin" placeholder="CLAB1:..."></textarea>
   <div class="row"><button class="btn" id="bload" type="button"></button></div>
   <p class="msg" id="bmsg" aria-live="polite"></p>
+  <p class="foot">ตัวรันโค้ดจำลองภาษา C ในเบราว์เซอร์ รองรับ int, float, double, char, long long, อาร์เรย์ 1–3 มิติ, if, switch, ลูป, ฟังก์ชัน, printf, scanf และ string.h, math.h บางตัว ยังไม่รองรับ pointer ของตัวแปรเดี่ยว, struct และไฟล์ ก่อนส่งงานควรลองกับ grader จริงอีกครั้ง</p>
 </div></div>
 
 <script>
@@ -2973,6 +3037,59 @@ const QUIZ20 = [
   ['y = a/c;', 2, 'int หาร int ตัดทศนิยมทิ้ง 5/2 = 2 แม้ y จะเป็น float'],
   ['y = a/d;', 10, 'd เป็น float จึงหารแบบทศนิยม 5 ÷ 0.5 = 10']
 ];
+const LT = [
+ {
+  "id": "lt-1",
+  "wk": 10,
+  "title": "รับ char int float แล้วแสดงผล",
+  "tag": "scanf + printf",
+  "tol": 0.001,
+  "desc": "รับค่า 3 ค่าตามลำดับ คือ ตัวอักษร 1 ตัว (char), จำนวนเต็ม (int) และทศนิยม (float) แล้วแสดงค่าที่รับมาบรรทัดละ 1 ค่า โดยทศนิยมแสดง 2 ตำแหน่ง<br><small>รูปแบบผลลัพธ์เว็บนี้กำหนดเอง ถ้าอาจารย์ให้รูปแบบมา ให้แก้ printf ตามนั้น</small>",
+  "tests": [
+   [
+    "A 25 3.5",
+    "char = A\nint = 25\nfloat = 3.50"
+   ],
+   [
+    "z -7 0.75",
+    "char = z\nint = -7\nfloat = 0.75"
+   ],
+   [
+    "#\n1000\n99.99",
+    "char = #\nint = 1000\nfloat = 99.99"
+   ]
+  ],
+  "hint": "ใช้ scanf(\" %c %d %f\", &c, &n, &f) ช่องว่างหน้า %c ช่วยข้ามช่องว่างหรือ Enter ที่ค้างอยู่ ส่วนตอนแสดงผลใช้ %c %d และ %.2f",
+  "sol": "#include<stdio.h>\n\nint main() {\n    char c;\n    int n;\n    float f;\n\n    scanf(\" %c %d %f\", &c, &n, &f);\n\n    printf(\"char = %c\\n\", c);\n    printf(\"int = %d\\n\", n);\n    printf(\"float = %.2f\\n\", f);\n\n    return 0;\n}",
+  "explain": "char ใช้ %c, int ใช้ %d, float ใช้ %f (ใส่ .2 เพื่อให้แสดงทศนิยม 2 ตำแหน่ง) และทุกตัวแปรใน scanf ต้องมี & นำหน้า"
+ },
+ {
+  "id": "lt-2",
+  "wk": 10,
+  "title": "คำนวณภาษี 3 คน",
+  "tag": "string + if-else",
+  "tol": 0.01,
+  "desc": "รับชื่อ (คำเดียว) และรายได้ทั้งปีของคน 3 คน คนละบรรทัด แล้วแสดงขั้นภาษีและจำนวนภาษีที่แต่ละคนต้องจ่าย<br>• รายได้ไม่เกิน 150,000 → ไม่ต้องเสียภาษี (No tax)<br>• รายได้ 150,001 – 500,000 → เสีย 5% ของรายได้<br>• รายได้มากกว่า 500,000 → เสีย 15% ของรายได้<br>แสดงผลคนละบรรทัดในรูปแบบ <code>ชื่อ: ขั้นภาษี, pay ภาษี baht</code> (ภาษีทศนิยม 2 ตำแหน่ง)<br><small>เกณฑ์รายได้และรูปแบบผลลัพธ์เว็บนี้กำหนดเอง ถ้าโจทย์จริงให้ตัวเลขอื่น ให้แก้ตามนั้น</small>",
+  "tests": [
+   [
+    "Somchai 120000\nSomsri 250000\nSomsak 600000",
+    "Somchai: No tax, pay 0.00 baht\nSomsri: 5%, pay 12500.00 baht\nSomsak: 15%, pay 90000.00 baht"
+   ],
+   [
+    "Anan 150000\nBee 500000\nCat 500001",
+    "Anan: No tax, pay 0.00 baht\nBee: 5%, pay 25000.00 baht\nCat: 15%, pay 75000.15 baht"
+   ],
+   [
+    "Dao 980000\nEk 150001\nFon 0",
+    "Dao: 15%, pay 147000.00 baht\nEk: 5%, pay 7500.05 baht\nFon: No tax, pay 0.00 baht"
+   ]
+  ],
+  "hint": "วนลูป 3 รอบ (หรือเขียน scanf 3 ชุด) แต่ละรอบใช้ if / else if / else ตรวจรายได้ แล้วใช้ strcpy(level, \"5%\") เก็บชื่อขั้นภาษีไว้ในตัวแปรข้อความ ระวังขอบเขต: 150000 พอดีไม่เสียภาษี และ 500000 พอดีเสีย 5%",
+  "sol": "#include<stdio.h>\n#include<string.h>\n\nint main() {\n    char name[50], level[20];\n    double income, tax;\n    int i;\n\n    for (i = 1; i <= 3; i++) {\n        scanf(\"%s %lf\", name, &income);\n\n        if (income <= 150000) {\n            strcpy(level, \"No tax\");\n            tax = 0;\n        } else if (income <= 500000) {\n            strcpy(level, \"5%\");\n            tax = income * 0.05;\n        } else {\n            strcpy(level, \"15%\");\n            tax = income * 0.15;\n        }\n\n        printf(\"%s: %s, pay %.2f baht\\n\", name, level, tax);\n    }\n\n    return 0;\n}",
+  "explain": "ใช้ <= เพื่อให้ตัวเลขที่ขอบพอดี (150000, 500000) อยู่ขั้นล่าง ภาษี = รายได้ × อัตรา และกำหนดค่าให้ตัวแปรข้อความด้วย = ไม่ได้ ต้องใช้ strcpy (หรือจะ printf ข้อความตรงๆ ใน if แต่ละกิ่งก็ได้)"
+ }
+];
+EX.push(...LT);
 if (typeof module !== 'undefined') module.exports = { EX, QUIZ19, QUIZ20, QUIZ9A, QUIZ9B };
 
 </script>
@@ -3272,7 +3389,9 @@ const CInt = (() => {
   }
 
   function run(src, input = '', opts = {}) {
-    let out = '', ip = 0, steps = 0, depth = 0;
+    let out = '', ip = 0, steps = 0, depth = 0, starved = false;
+    const reads = [];
+    const mark = from => { if (ip > from) reads.push({ at: out.length, from, to: ip }); };
     const MAXSTEPS = opts.maxSteps || 3e6;
     input = String(input).replace(/\r/g, '');
     src = String(src).replace(/\r/g, '').replace(/[“”„″]/g, '"').replace(/[‘’′]/g, "'").replace(/ /g, ' ');
@@ -3480,6 +3599,11 @@ const CInt = (() => {
     }
 
     function doScanf(argExprs, line) {
+      const from = ip, r = doScanf0(argExprs, line);
+      mark(from);
+      return r;
+    }
+    function doScanf0(argExprs, line) {
       const fmtv = ev(argExprs[0]), fmt = strOf(fmtv, line);
       for (let k = 1; k < argExprs.length; k++) {
         const a = argExprs[k];
@@ -3509,7 +3633,7 @@ const CInt = (() => {
         const sup = !!m[1], width = m[2] ? +m[2] : Infinity, len = m[3] || '', cv = m[4];
         if (cv === '%') { skipWs(); if (input[ip] === '%') { ip++; continue; } break; }
         if (cv !== 'c' && cv[0] !== '[') skipWs();
-        if (ip >= input.length) return count === 0 ? -1 : count;
+        if (ip >= input.length) { starved = true; return count === 0 ? -1 : count; }
         const rest = input.slice(ip, ip + (width === Infinity ? input.length : width));
         const t = sup ? null : target(cv);
         if ('diux'.includes(cv)) {
@@ -3569,13 +3693,13 @@ const CInt = (() => {
       scanf: (args, line) => ({ t: 'int', v: doScanf(args, line) }),
       puts(args, line) { const s = strOf(ev(args[0]), line); out += s + '\n'; return { t: 'int', v: s.length + 1 }; },
       putchar(args, line) { const v = num(ev(args[0]), line).v; out += String.fromCharCode(v < 0 ? v + 256 : v); return { t: 'int', v }; },
-      getchar() { if (ip >= input.length) return { t: 'int', v: -1 }; return { t: 'int', v: input.charCodeAt(ip++) }; },
+      getchar() { if (ip >= input.length) { starved = true; return { t: 'int', v: -1 }; } const from = ip; const v = input.charCodeAt(ip++); mark(from); return { t: 'int', v }; },
       fgets(args, line) {
         const a = ev(args[0]), n = num(ev(args[1]), line).v;
         if (!a.arr) throw new CErr('fgets ต้องใช้กับ char ชื่อ[ขนาด]', line);
-        if (ip >= input.length) return { t: 'int', v: 0 };
-        let s = ''; while (ip < input.length && s.length < n - 1) { const c = input[ip++]; s += c; if (c === '\n') break; }
-        store(a, s, line); return { t: 'int', v: 1 };
+        if (ip >= input.length) { starved = true; return { t: 'int', v: 0 }; }
+        const from = ip; let s = ''; while (ip < input.length && s.length < n - 1) { const c = input[ip++]; s += c; if (c === '\n') break; }
+        mark(from); store(a, s, line); return { t: 'int', v: 1 };
       },
       fflush: () => ({ t: 'int', v: 0 }),
       strlen: (args, line) => ({ t: 'int', v: strOf(ev(args[0]), line).length }),
@@ -3711,11 +3835,11 @@ const CInt = (() => {
     try {
       for (const g of prog.globals) declare(g, globals, true);
       const r = call({ k: 'call', name: 'main', args: [], line: prog.funcs.main.line });
-      return { out, err: null, code: r.v };
+      return { out, err: null, code: r.v, reads, ip, starved };
     } catch (e) {
-      if (e instanceof Exit) return { out, err: null, code: e.code };
-      if (e instanceof CErr) return { out, err: { msg: e.message, line: e.line, runtime: true } };
-      if (e instanceof RangeError) return { out, err: { msg: 'โปรแกรมซ้อนกันลึกเกินไป', line: 0, runtime: true } };
+      if (e instanceof Exit) return { out, err: null, code: e.code, reads, ip, starved };
+      if (e instanceof CErr) return { out, err: { msg: e.message, line: e.line, runtime: true }, reads, ip, starved };
+      if (e instanceof RangeError) return { out, err: { msg: 'โปรแกรมซ้อนกันลึกเกินไป', line: 0, runtime: true }, reads, ip, starved };
       throw e;
     }
   }
@@ -3728,39 +3852,44 @@ if (typeof module !== 'undefined') module.exports = CInt;
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const TEMPLATE = '#include <stdio.h>\n\nint main() {\n    \n\n    return 0;\n}\n';
+const TEMPLATE = '#include<stdio.h>\n\nint main() {\n    \n\n    return 0;\n}\n';
 const KEY = 'c-drill-v1';
 const mq = matchMedia('(max-width: 899px)');
 let st = { code: {}, pass: {}, tried: {}, cur: EX[0].id, open: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) st = Object.assign(st, s); } catch (e) {}
 st.open = st.open || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
-const lab = e => e.id.replace(/^w\d-/, '');
+const lab = e => e.id.replace(/^(w\d|lt)-/, '');
+const wkName = w => w === 10 ? 'Lab Test' : `Week ${w}`;
 const wk = e => e.wk || 2;
-const GROUPS = [{ wk: 1, name: 'Week 1 · printf และ escape' }, { wk: 2, name: 'Week 2 · ตัวแปรและการคำนวณ' }, { wk: 3, name: 'Week 3 · if-else และโจทย์คิด' }, { wk: 4, name: 'Week 4 · for และลูปซ้อน' }, { wk: 5, name: 'Week 5 · while และรูปแบบ' }, { wk: 6, name: 'Week 6 · อาร์เรย์' }, { wk: 7, name: 'Week 7 · เรียงข้อมูลและ 2 มิติ' }, { wk: 9, name: 'Week 9 · ฟังก์ชัน' }];
+const GROUPS = [{ wk: 1, name: 'Week 1 · printf และ escape' }, { wk: 2, name: 'Week 2 · ตัวแปรและการคำนวณ' }, { wk: 3, name: 'Week 3 · if-else และโจทย์คิด' }, { wk: 4, name: 'Week 4 · for และลูปซ้อน' }, { wk: 5, name: 'Week 5 · while และรูปแบบ' }, { wk: 6, name: 'Week 6 · อาร์เรย์' }, { wk: 7, name: 'Week 7 · เรียงข้อมูลและ 2 มิติ' }, { wk: 9, name: 'Week 9 · ฟังก์ชัน' }, { wk: 10, name: 'Lab Test · ฝึกก่อนสอบ' }];
 const QINFO = {
   quiz: { wk: 2, no: '19', title: 'ทบทวนชนิดข้อมูล (19–20)', crumb: 'Week 2 · ข้อ 19–20', mtitle: 'ทบทวนชนิดข้อมูล', view: 'quizview', key: 'ข้อ 19 20 ทบทวนชนิดข้อมูล' },
   quiz9: { wk: 9, no: '12', title: 'ทายผลฟังก์ชันคณิต (12–13)', crumb: 'Week 9 · ข้อ 12–13', mtitle: 'ทายผลฟังก์ชันคณิตศาสตร์', view: 'quizview9', key: 'ข้อ 12 13 ทายผล fabs ceil floor pointer' }
 };
 const QZ = { 2: 'quiz', 9: 'quiz9' };
 const ORDER = GROUPS.flatMap(g => [...EX.filter(e => wk(e) === g.wk).map(e => e.id), ...(QZ[g.wk] ? [QZ[g.wk]] : [])]);
-const nm = k => { const m = /^w(\d)-(.+)$/.exec(k); return QINFO[k] ? `W${QINFO[k].wk} ${QINFO[k].crumb.split(' · ')[1]}` : m ? `W${m[1]} ข้อ ${m[2]}` : `ข้อ ${k}`; };
+const nm = k => { const m = /^w(\d)-(.+)$/.exec(k); return QINFO[k] ? `W${QINFO[k].wk} ${QINFO[k].crumb.split(' · ')[1]}` : m ? `W${m[1]} ข้อ ${m[2]}` : /^lt-/.test(k) ? `Lab Test ข้อ ${k.slice(3)}` : `ข้อ ${k}`; };
 const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
 let filt = 'all', query = '';
 const ICON = {
-  ok: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="ผ่าน"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>',
-  no: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--no)" stroke-width="2.4" stroke-linecap="round" role="img" aria-label="ยังไม่ผ่าน"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  ok: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="ผ่าน"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>',
+  no: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--pen)" stroke-width="2.4" stroke-linecap="round" role="img" aria-label="ยังไม่ผ่าน"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
   todo: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--line)" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>',
   quiz: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17v.1"/></svg>',
   chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
-  bulb: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>'
+  bulb: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>',
+  okd: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#82A8FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="ผ่าน"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>',
+  nod: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#FB8B4E" stroke-width="2.4" stroke-linecap="round" role="img" aria-label="ไม่ผ่าน"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>'
 };
 const status = id => st.pass[id] ? 'ok' : st.tried[id] ? 'no' : 'todo';
 
 let ex = null, errLine = 0, last = {};
-const code = $('code'), hl = $('hl'), gut = $('gut');
+const ownMem = {};
+const code = $('code'), hl = $('hl'), gut = $('gut'), ownin = $('ownin');
 
+/* ---------- navigation ---------- */
 function renderNav() {
   const cw = QINFO[st.cur] ? QINFO[st.cur].wk : wk(EX.find(e => e.id === st.cur) || EX[0]);
   const q = query.trim().toLowerCase(), filtering = !!q || filt !== 'all';
@@ -3775,7 +3904,7 @@ function renderNav() {
     const rows = items.map(e => `<button type="button" class="it" data-id="${e.id}" aria-current="${st.cur === e.id}">${ICON[status(e.id)]}<span class="no">${lab(e)}</span><span class="tt">${esc(e.title)}</span></button>`).join('')
       + (qz ? `<button type="button" class="it" data-id="${qid}" aria-current="${st.cur === qid}">${ICON.quiz}<span class="no">${QINFO[qid].no}</span><span class="tt">${QINFO[qid].title}</span></button>` : '');
     return `<button type="button" class="gh" data-wk="${g.wk}" aria-expanded="${open}">${ICON.chev}<span>${g.name}</span><span class="cnt ${done === all.length ? 'full' : ''}">${done}/${all.length}</span></button><div class="gl"${open ? '' : ' hidden'}>${rows}</div>`;
-  }).join('') || '';
+  }).join('');
   if (!any) $('nav').innerHTML = `<p class="nores">ไม่พบโจทย์ที่ตรงกับการค้นหา</p>`;
   const n = EX.filter(e => st.pass[e.id]).length;
   $('pc').textContent = n; $('pt').textContent = EX.length;
@@ -3788,8 +3917,9 @@ function nextTodo() {
   return null;
 }
 
+/* ---------- editor ---------- */
 const KWS = new Set('int float double char void long short unsigned signed const return if else for while do switch case default break continue sizeof struct'.split(' '));
-const TOK = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?)|('(?:\\.|[^'\\\n])*'?)|(^[ \t]*#[^\n]*)|(\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[fFlLuU]?\b)|([A-Za-z_]\w*)/gm;
+const TOK = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?)|('(?:\\.|[^'\\\n])*'?)|(^[ \t]*#[^\n]*)|(\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[fFlLuU]*\b)|([A-Za-z_]\w*)/gm;
 function highlight(src) {
   let out = '', lastI = 0, m;
   TOK.lastIndex = 0;
@@ -3802,32 +3932,45 @@ function highlight(src) {
   }
   return out + esc(src.slice(lastI)) + '\n ';
 }
+const lines = (n, mark) => { let g = ''; for (let i = 1; i <= n; i++) g += `<div${i === mark ? ' class="e"' : ''}>${i}</div>`; return `<div>${g}</div>`; };
 function paint() {
   hl.innerHTML = highlight(code.value);
-  const n = code.value.split('\n').length;
-  let g = ''; for (let i = 1; i <= n; i++) g += `<div${i === errLine ? ' class="e"' : ''}>${i}</div>`;
-  gut.innerHTML = `<div>${g}</div>`;
+  gut.innerHTML = lines(code.value.split('\n').length, errLine);
   sync();
 }
 function sync() {
   hl.style.transform = `translate(${-code.scrollLeft}px,${-code.scrollTop}px)`;
   if (gut.firstChild) gut.firstChild.style.transform = `translateY(${-code.scrollTop}px)`;
 }
+function paintIn() {
+  $('ingut').innerHTML = lines(Math.max(1, ownin.value.split('\n').length));
+  syncIn();
+}
+function syncIn() { const g = $('ingut').firstChild; if (g) g.style.transform = `translateY(${-ownin.scrollTop}px)`; }
+const setDirty = d => $('dirty').classList.toggle('dirty', d);
 
+/* ---------- views ---------- */
 function setTab(t) {
   document.body.dataset.tab = t;
   document.querySelectorAll('.mtabs [data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
   renderBar();
 }
+function setDock(d) {
+  document.body.dataset.dock = d;
+  document.querySelectorAll('.dtabs [data-d]').forEach(b => b.setAttribute('aria-selected', b.dataset.d === d));
+}
 function setPTab(p) {
   document.querySelectorAll('.ptabs [data-p]').forEach(b => b.setAttribute('aria-selected', b.dataset.p === p));
   document.querySelectorAll('[data-pp]').forEach(d => d.hidden = d.dataset.pp !== p);
 }
+const PLAY = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>';
+const CHECK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function renderBar() {
-  const t = document.body.dataset.tab, run = `<button class="go" type="button" data-act="run"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>ตรวจคำตอบ</button>`;
+  const t = document.body.dataset.tab;
   $('mbar').innerHTML = t === 'prob' ? `<button class="go" type="button" data-act="code">เริ่มเขียนโค้ด</button>`
-    : t === 'code' ? `<button class="btn" type="button" data-act="own"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>รัน</button>${run}`
-    : `<button class="btn" type="button" data-act="code" style="flex:1;justify-content:center">กลับไปแก้โค้ด</button>${run.replace('ตรวจคำตอบ', 'ตรวจอีกครั้ง')}`;
+    : t === 'code' ? `<button class="btn" type="button" data-act="own">${PLAY}รัน</button><button class="go" type="button" data-act="check">${CHECK}ตรวจคำตอบ</button>`
+    : t === 'run' ? `<button class="btn" type="button" data-act="code">แก้โค้ด</button><button class="go" type="button" data-act="own">${PLAY}รันอีกครั้ง</button>`
+    : `<button class="btn" type="button" data-act="code">แก้โค้ด</button><button class="go" type="button" data-act="check">${CHECK}ตรวจอีกครั้ง</button>`;
 }
 
 function openEx(id, keepTab) {
@@ -3838,58 +3981,59 @@ function openEx(id, keepTab) {
   document.body.classList.toggle('quiz', quiz);
   $('exview').hidden = quiz;
   for (const k in QINFO) $(QINFO[k].view).hidden = k !== id;
-  const i = ORDER.indexOf(id);
-  if (quiz) { renderNav(); $('mcrumb').textContent = qi.crumb; $('mtitle').textContent = qi.mtitle; window.scrollTo(0, 0); return; }
-  ex = EX.find(e => e.id === id);
-  renderNav();
-  const crumb = `Week ${wk(ex)} · ข้อ ${lab(ex)}`;
-  $('crumb').textContent = `Week ${wk(ex)} › ข้อ ${lab(ex)}`; $('title').textContent = ex.title;
-  $('mcrumb').textContent = crumb; $('mtitle').textContent = ex.title;
-  document.title = `${ex.title} · C Lab`;
-  const pv = ORDER[i - 1], nx = ORDER[i + 1];
+  const i = ORDER.indexOf(id), pv = ORDER[i - 1], nx = ORDER[i + 1];
   $('prev').hidden = !pv; $('next').hidden = !nx;
   if (pv) { $('prev').textContent = '← ' + nm(pv); $('prev').dataset.go = pv; }
   if (nx) { $('next').textContent = nm(nx) + ' →'; $('next').dataset.go = nx; }
+  if (quiz) { renderNav(); $('mcrumb').textContent = qi.crumb; $('mtitle').textContent = qi.mtitle; document.title = `${qi.mtitle} · C Lab`; return; }
+  ex = EX.find(e => e.id === id);
+  renderNav();
+  $('qno').textContent = lab(ex);
+  $('crumb').textContent = `${wkName(wk(ex))} · ${ex.tag}`; $('title').textContent = ex.title;
+  $('mcrumb').textContent = `${wkName(wk(ex))} · ข้อ ${lab(ex)}`; $('mtitle').textContent = ex.title;
+  document.title = `${ex.title} · C Lab`;
   $('desc').innerHTML = ex.desc;
   $('tags').innerHTML = ex.tag.split(/\s+\+\s+/).map(t => `<span class="tag">${esc(t)}</span>`).join('') + `<span class="tag">${ex.tests.length} ชุดทดสอบ</span>`;
-  const noIn = ex.tests.every(t => t[0] === ''), s = ex.tests.slice(0, 2);
-  $('io').className = 'io' + (noIn ? ' one' : '');
-  $('io').innerHTML = noIn
-    ? `<div class="r h"><div>Output</div></div>` + s.map(t => `<div class="r"><pre>${esc(t[1])}</pre></div>`).join('')
-    : `<div class="r h"><div>Input</div><div>Output</div></div>` + s.map(t => `<div class="r"><pre>${esc(t[0])}</pre><pre>${esc(t[1] || '(ไม่แสดงอะไร)')}</pre></div>`).join('');
-  $('iocount').textContent = noIn ? 'ข้อนี้ไม่มี Input' : ex.tests.length > 2 ? `ตอนตรวจจะรันอีก ${ex.tests.length - 2} ชุดที่ไม่ได้แสดงตรงนี้` : '';
+  const noIn = ex.tests.every(t => t[0] === ''), shown = ex.tests.slice(0, 2);
+  $('io').innerHTML = shown.map((t, k) => `<div class="sample${noIn ? ' one' : ''}"><div class="sh"><span>ตัวอย่าง ${k + 1}</span><button type="button" data-try="${k}">${PLAY} ลองรันชุดนี้</button></div><div class="sb">${noIn ? '' : `<div><small>Input</small><pre>${esc(t[0])}</pre></div>`}<div><small>Output</small><pre>${esc(t[1] || '(ไม่แสดงอะไร)')}</pre></div></div></div>`).join('');
+  $('iocount').textContent = noIn ? 'ข้อนี้ไม่มี Input' : ex.tests.length > 2 ? `ตอนตรวจคำตอบจะรันอีก ${ex.tests.length - 2} ชุดที่ไม่ได้แสดงตรงนี้` : '';
   $('hint').textContent = ex.hint;
   $('solcode').textContent = ex.sol; $('explain').innerHTML = ex.explain;
   $('solgate').hidden = false; $('solbox').hidden = true;
   setPTab('desc');
   armReset(); armSol();
   code.value = st.code[ex.id] ?? TEMPLATE;
-  errLine = 0; code.scrollTop = 0; code.scrollLeft = 0; paint();
+  errLine = 0; code.scrollTop = 0; code.scrollLeft = 0; paint(); setDirty(false);
   const samp = ex.tests.map((t, k) => [t[0], k]).filter(t => t[0] !== '');
   $('samples').innerHTML = samp.map(([, k], j) => `<button type="button" data-k="${k}" aria-pressed="false">ตัวอย่าง ${j + 1}</button>`).join('');
-  $('ownin').value = ownMem[ex.id] ?? (samp[0] ? samp[0][0] : '');
-  $('ownin').placeholder = samp.length ? 'พิมพ์ Input บรรทัดละค่า หรือเว้นวรรคคั่น' : 'ข้อนี้ไม่มี Input กดรันได้เลย';
-  markSample(); $('ownstat').textContent = ''; $('ownstat').className = '';
-  $('ownout').innerHTML = '<span class="dim">กด "รัน" เพื่อดูผลลัพธ์</span>';
-  $('sharep').hidden = true; $('sharetoggle').setAttribute('aria-expanded', 'false'); $('shared').hidden = true; 
+  ownin.value = ownMem[ex.id] ?? (samp[0] ? samp[0][0] : '');
+  ownin.placeholder = samp.length ? 'พิมพ์ค่าที่จะป้อนให้ scanf\nบรรทัดละค่า หรือเว้นวรรคคั่น' : 'ข้อนี้ไม่ต้องใช้ Input\nกดรันได้เลย';
+  paintIn(); markSample();
+  $('ownstat').textContent = ''; $('ownstat').className = 'st';
+  $('ownout').innerHTML = `<span class="dim">กด "รัน" เพื่อรันโปรแกรมด้วย Input ด้านซ้าย\nสิ่งที่โปรแกรมพิมพ์จะเป็นสีขาว ส่วน Input ที่ป้อนจะเป็นสีฟ้า\nเหมือนที่เห็นใน Terminal ตอนรันในเครื่อง</span>`;
+  $('sharep').hidden = true; $('sharetoggle').setAttribute('aria-expanded', 'false'); $('shared').hidden = true;
   renderRes(last[ex.id]);
+  setDock(last[ex.id] ? 'res' : 'con');
   if (!keepTab) setTab('prob');
-  window.scrollTo(0, 0);
+  $('exview').querySelector('.sheet').scrollTop = 0;
 }
 
+/* ---------- compare ---------- */
 const norm = (s, blank, ws, tok) => { if (tok) { const w = s.split(/\s+/).filter(Boolean); return w.length ? [w.join(' ')] : []; } if (ws) s = s.replace(/[ \t]+/g, ' '); let l = s.replace(/\r/g, '').split('\n').map(x => x.replace(/\s+$/, '')); if (blank) l = l.filter(x => x); while (l.length && l[l.length - 1] === '') l.pop(); return l; };
-function diff(E, G) {
-  let marked = false;
-  const body = G.map((l, i) => { if (!marked && l !== E[i]) { marked = true; return `<mark>${esc(l) || ' '}</mark>`; } return esc(l); }).join('\n');
-  return body + (!marked && G.length < E.length ? (G.length ? '\n' : '') + '<mark>(ขาดบรรทัด)</mark>' : '');
-}
+const N = s => norm(s, ex.blank, ex.ws, ex.tok);
 const same = (E, G, tol) => {
   if (E.join('\n') === G.join('\n')) return true;
   if (!tol || E.length !== G.length) return false;
   const sp = /(-?\d+\.?\d*)/;
   return E.every((l, i) => { const A = l.split(sp), B = G[i].split(sp); return A.length === B.length && A.every((x, j) => j % 2 ? Math.abs(x - B[j]) <= tol : x === B[j]); });
 };
-function smartHint(E, G, exp, got) {
+function diff(E, G) {
+  let marked = false;
+  const body = G.map((l, i) => { if (!marked && l !== E[i]) { marked = true; return `<mark>${esc(l) || ' '}</mark>`; } return esc(l); }).join('\n');
+  return body + (!marked && G.length < E.length ? (G.length ? '\n' : '') + '<mark>(ขาดบรรทัด)</mark>' : '');
+}
+function smartHint(E, G, exp, got, r) {
+  if (r && r.starved) return 'โปรแกรมพยายามอ่าน Input มากกว่าที่ชุดทดสอบให้มา ลองเช็กจำนวน scanf หรือเงื่อนไขหยุดลูป';
   if (!E.length && G.length) return 'Input แบบนี้ไม่ควรแสดงอะไรเลย ลองเช็กเงื่อนไขใน if อีกครั้ง';
   if (!G.length) return 'โปรแกรมไม่ได้แสดงผลอะไรเลย ตรวจว่ามี printf และโปรแกรมทำงานมาถึงบรรทัดนั้น';
   if (!/[A-Za-z]/.test(exp) && /[A-Za-z]/.test(got)) return 'โปรแกรมพิมพ์ข้อความเพิ่ม เช่น "Enter number:" grader จะไม่ให้ผ่าน ให้แสดงเฉพาะคำตอบ';
@@ -3898,12 +4042,15 @@ function smartHint(E, G, exp, got) {
     if (E.every((l, i) => parseFloat(l) === parseFloat(G[i]))) return 'ตัวเลขถูกแล้ว แต่จำนวนตำแหน่งทศนิยมไม่ตรง ลองดู %.1f หรือ %.2f';
     if (G.every(l => /\.0+$/.test(l)) && E.some(l => !/\.0+$/.test(l))) return 'ผลลงท้ายด้วย .0 ทุกครั้ง ลองดูว่ามี int หาร int ที่ทำให้ทศนิยมหายหรือไม่';
   }
+  if (E.length === G.length && E.every((l, i) => l.replace(/\s+/g, '') === G[i].replace(/\s+/g, ''))) return 'ตัวอักษรถูกหมดแล้ว ต่างกันแค่การเว้นวรรค ลองเทียบช่องว่างทีละบรรทัด';
   if (G.length !== E.length) return `ผลลัพธ์มี ${G.length} บรรทัด แต่ควรมี ${E.length} บรรทัด ตรวจ \\n ในแต่ละ printf`;
   return '';
 }
 
+/* ---------- check against all tests ---------- */
 function check() {
-  const btns = document.querySelectorAll('[data-act=run],#run');
+  if (!ex) return;
+  const btns = document.querySelectorAll('[data-act=check],#run');
   btns.forEach(b => b.disabled = true);
   setTimeout(() => {
     const src = code.value, rows = [];
@@ -3912,32 +4059,33 @@ function check() {
       const r = CInt.run(src, inp);
       if (r.err && !err) err = r.err;
       if (r.err && !r.err.runtime) break;
-      const E = norm(exp, ex.blank, ex.ws, ex.tok), G = norm(r.out, ex.blank, ex.ws, ex.tok);
+      const E = N(exp), G = N(r.out);
       const ok = !r.err && same(E, G, ex.tol);
-      rows.push({ inp, E, G, ok, tip: ok ? '' : r.err ? '' : smartHint(E, G, exp, r.out) });
+      rows.push({ inp, E, G, ok, tip: ok ? '' : r.err ? '' : smartHint(E, G, exp, r.out, r) });
     }
     const pass = rows.filter(x => x.ok).length, all = pass === ex.tests.length && !err;
     st.tried[ex.id] = true; if (all) st.pass[ex.id] = true;
     st.code[ex.id] = src; save();
     last[ex.id] = { rows, err, pass, all };
-    errLine = err ? err.line : 0; paint();
+    errLine = err ? err.line : 0; paint(); setDirty(false);
     renderNav(); renderRes(last[ex.id]);
-    if (mq.matches) setTab('res');
+    setDock('res'); if (mq.matches) setTab('res');
     btns.forEach(b => b.disabled = false);
   }, 20);
 }
-
 function renderRes(R) {
-  const n = ex.tests.length, b = $('mbadge');
+  const n = ex.tests.length;
+  for (const b of [$('mbadge'), $('dbadge')]) {
+    b.hidden = !R; if (!R) continue;
+    b.textContent = `${R.pass}/${n}`; b.className = 'badge ' + (R.all ? 'ok' : 'no');
+  }
   if (!R) {
-    b.hidden = true;
-    $('res').innerHTML = `<div class="rhead"><div><b>ผลตรวจ</b><span>ยังไม่ได้ตรวจข้อนี้</span></div><div class="segs" aria-hidden="true">${'<i></i>'.repeat(n)}</div></div><div class="empty">กดตรวจคำตอบ ระบบจะรันโค้ดกับชุดทดสอบ ${n} ชุด</div>`;
+    $('res').innerHTML = `<div class="rhead"><div><b>ยังไม่ได้ตรวจข้อนี้</b><span>กด "ตรวจคำตอบ" เพื่อรันกับชุดทดสอบทั้ง ${n} ชุด</span></div><div class="segs" aria-hidden="true">${'<i></i>'.repeat(n)}</div></div><div class="empty">ระบบจะเทียบผลลัพธ์ของคุณกับคำตอบทีละบรรทัด และบอกว่าผิดตรงไหน</div>`;
     return;
   }
-  b.hidden = false; b.textContent = `${R.pass}/${n}`; b.className = 'badge ' + (R.all ? 'ok' : 'no');
   const compile = R.err && !R.err.runtime;
   const headT = R.all ? 'ผ่านทุกชุด' : compile ? 'คอมไพล์ไม่ผ่าน' : `ผ่าน ${R.pass} จาก ${n} ชุด`;
-  const headS = R.all ? 'ได้ผลตรงกับที่โจทย์ต้องการ' : compile ? 'แก้บรรทัดที่ไฮไลต์สีส้มแล้วตรวจอีกครั้ง' : R.err ? 'โปรแกรมหยุดกลางคันระหว่างรัน' : 'คอมไพล์ผ่าน แต่ผลลัพธ์ยังไม่ตรง';
+  const headS = R.all ? 'ได้ผลตรงกับที่โจทย์ต้องการ' : compile ? 'แก้บรรทัดที่ไฮไลต์สีส้มในโค้ดแล้วตรวจอีกครั้ง' : R.err ? 'โปรแกรมหยุดกลางคันระหว่างรัน' : 'คอมไพล์ผ่าน แต่ผลลัพธ์ยังไม่ตรง';
   const segs = ex.tests.map((_, i) => `<i class="${R.rows[i] ? (R.rows[i].ok ? 'ok' : 'no') : compile ? 'no' : ''}"></i>`).join('');
   let h = `<div class="rhead"><div><b>${headT}</b><span>${headS}</span></div><div class="segs" aria-hidden="true">${segs}</div></div>`;
   if (R.err) h += `<div class="err"><b>${R.err.line ? 'บรรทัด ' + R.err.line + ' · ' : ''}${compile ? 'คอมไพล์ไม่ผ่าน' : 'ข้อผิดพลาดตอนรัน'}</b>${esc(R.err.msg)}</div>`;
@@ -3945,15 +4093,61 @@ function renderRes(R) {
   h += R.rows.map((x, i) => {
     const expand = !x.ok && firstFail; if (!x.ok) firstFail = false;
     const sm = x.ok ? esc(x.G.join(' ⏎ ') || '(ไม่แสดงอะไร)') : `ควรได้ ${esc(x.E[0] ?? '(ว่าง)')} · ได้ ${esc(x.G[0] ?? '(ว่าง)')}`;
-    return `<div class="tc"><button type="button" class="tch" aria-expanded="${expand}">${x.ok ? ICON.ok : ICON.no}ชุดที่ ${i + 1} · ${x.ok ? 'ผ่าน' : 'ไม่ผ่าน'}<span class="sm">${sm}</span></button><div class="tcb"${expand ? '' : ' hidden'}>
+    return `<div class="tc"><button type="button" class="tch" aria-expanded="${expand}">${x.ok ? ICON.okd : ICON.nod}ชุดที่ ${i + 1} · ${x.ok ? 'ผ่าน' : 'ไม่ผ่าน'}<span class="sm">${sm}</span></button><div class="tcb"${expand ? '' : ' hidden'}>
       <div class="cmp"><div><h4>Input</h4><pre>${esc(x.inp || '(ไม่มี)')}</pre></div><div><h4>ที่ควรได้</h4><pre>${esc(x.E.join('\n') || '(ไม่แสดงอะไร)')}</pre></div><div class="${x.ok ? '' : 'bad'}"><h4>ที่โปรแกรมคุณแสดง</h4><pre>${x.G.length ? (x.ok ? esc(x.G.join('\n')) : diff(x.E, x.G)) : x.ok ? '(ไม่แสดงอะไร)' : '<mark>(ไม่มีผลลัพธ์)</mark>'}</pre></div></div>
-      ${x.tip ? `<div class="tip">${ICON.bulb}<span>${esc(x.tip)}</span></div>` : ''}</div></div>`;
+      ${x.tip ? `<div class="tip">${ICON.bulb}<span>${esc(x.tip)}</span></div>` : ''}
+      ${x.inp ? `<div style="margin-top:8px"><button type="button" class="tbtn" data-tryin="${i}">${PLAY} เปิดชุดนี้ใน Console</button></div>` : ''}</div></div>`;
   }).join('');
   const nt = nextTodo();
-  if (R.all) h += `<div class="rnext">${nt ? `<button class="go" type="button" data-go="${nt}">ข้อถัดไปที่ยังไม่ผ่าน: ${nm(nt)} →</button>` : '<b>ผ่านครบทุกข้อแล้ว เก่งมาก</b>'}</div>`;
+  if (R.all) h += `<div class="rrow">${nt ? `<button class="go" type="button" data-go="${nt}">ข้อถัดไปที่ยังไม่ผ่าน: ${nm(nt)} →</button>` : '<b>ผ่านครบทุกข้อแล้ว เก่งมาก</b>'}</div>`;
   $('res').innerHTML = h;
 }
 
+/* ---------- run with own input (terminal transcript) ---------- */
+function markSample() {
+  const v = ownin.value.trim();
+  document.querySelectorAll('#samples button').forEach(b => b.setAttribute('aria-pressed', ex.tests[b.dataset.k][0].trim() === v));
+}
+function transcript(r, inp) {
+  let h = '', o = 0, echoed = 0;
+  for (const ev of r.reads) {
+    if (ev.to <= echoed) continue;
+    let end = inp.indexOf('\n', Math.max(echoed, ev.to - 1));
+    end = end < 0 ? inp.length : end + 1;
+    let seg = inp.slice(echoed, end);
+    if (!seg.endsWith('\n')) seg += '\n';
+    h += esc(r.out.slice(o, ev.at)) + `<span class="in">${esc(seg)}</span>`;
+    o = ev.at; echoed = end;
+  }
+  return h + esc(r.out.slice(o));
+}
+function ownRun() {
+  if (!ex) return;
+  const inp = ownin.value, r = CInt.run(code.value, inp);
+  errLine = r.err ? r.err.line : 0; paint();
+  let h = transcript(r, inp);
+  const sys = [];
+  if (r.starved) sys.push('<span class="sys">⏎ โปรแกรมรออ่าน Input เพิ่ม แต่ Input หมดแล้ว ลองเพิ่มค่าในช่อง Input</span>');
+  if (r.err) sys.push(`<span class="er">⚠ ${r.err.line ? 'บรรทัด ' + r.err.line + ': ' : ''}${esc(r.err.msg)}</span>`);
+  const rest = r.reads && !r.err ? inp.slice(r.ip).trim() : '';
+  if (rest) sys.push(`<span class="sys">Input ที่โปรแกรมไม่ได้อ่าน: ${esc(rest.length > 40 ? rest.slice(0, 40) + '…' : rest)}</span>`);
+  const k = ex.tests.findIndex(t => t[0].trim() === inp.trim() && (t[0] !== '' || inp.trim() === ''));
+  const stE = $('ownstat');
+  if (k >= 0 && !r.err) {
+    const ok = same(N(ex.tests[k][1]), N(r.out), ex.tol), label = ex.tests[k][0] === '' ? 'คำตอบ' : `ตัวอย่าง ${ex.tests.filter(t => t[0] !== '').indexOf(ex.tests[k]) + 1}`;
+    stE.textContent = ok ? `✓ ตรงกับ${label}` : `✗ ไม่ตรงกับ${label}`; stE.className = 'st ' + (ok ? 'ok' : 'no');
+    if (!ok) sys.push(`<span class="exp">ที่ควรได้\n<b>${esc(N(ex.tests[k][1]).join('\n') || '(ไม่แสดงอะไร)')}</b></span>`);
+  } else if (r.starved) { stE.textContent = '⚠ Input ไม่พอ'; stE.className = 'st warn'; }
+  else if (r.err) { stE.textContent = '⚠ มีข้อผิดพลาด'; stE.className = 'st no'; }
+  else { stE.textContent = 'รันเสร็จ'; stE.className = 'st'; }
+  if (!h && !sys.length) h = '<span class="dim">(โปรแกรมไม่ได้แสดงอะไร)</span>';
+  $('ownout').innerHTML = h + (sys.length ? (h && !h.endsWith('\n') ? '\n' : '') + sys.join('\n') : '');
+  $('ownout').scrollTop = 0;
+  setDock('con'); if (mq.matches) setTab('run');
+}
+function loadInput(text, run) { ownin.value = text; ownMem[ex.id] = text; paintIn(); markSample(); if (run) ownRun(); }
+
+/* ---------- typing helpers ---------- */
 function ins(text) {
   code.focus();
   if (!document.execCommand('insertText', false, text)) { code.setRangeText(text, code.selectionStart, code.selectionEnd, 'end'); paint(); }
@@ -3963,13 +4157,19 @@ let tmr;
 const persist = () => { clearTimeout(tmr); tmr = setTimeout(() => { if (ex) { st.code[ex.id] = code.value; save(); } }, 400); };
 code.addEventListener('input', () => {
   if (/[“”‘’]/.test(code.value)) { const p = code.selectionStart; code.value = code.value.replace(/[“”]/g, '"').replace(/[‘’]/g, "'"); code.setSelectionRange(p, p); }
-  errLine = 0; paint(); persist();
+  errLine = 0; paint(); persist(); setDirty(true);
 });
 code.addEventListener('scroll', sync);
-code.addEventListener('focus', () => { if (mq.matches) document.body.classList.add('typing'); });
-code.addEventListener('blur', () => document.body.classList.remove('typing'));
+for (const el of [code, ownin]) {
+  el.addEventListener('focus', () => { if (mq.matches) document.body.classList.add('typing'); });
+  el.addEventListener('blur', () => document.body.classList.remove('typing'));
+}
+const runKeys = e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (e.shiftKey) check(); else ownRun(); return true; }
+  return false;
+};
 code.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); check(); return; }
+  if (runKeys(e)) return;
   if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ins('    '); return; }
   if (e.key === 'Enter' && !e.isComposing && !e.shiftKey) {
     const v = code.value, p = code.selectionStart, ls = v.lastIndexOf('\n', p - 1) + 1;
@@ -3980,6 +4180,13 @@ code.addEventListener('keydown', e => {
       else ins('\n' + ind + '    ');
     } else if (ind) { e.preventDefault(); ins('\n' + ind); }
   }
+});
+ownin.addEventListener('keydown', runKeys);
+ownin.addEventListener('input', () => { ownMem[ex.id] = ownin.value; paintIn(); markSample(); });
+ownin.addEventListener('scroll', syncIn);
+document.addEventListener('keydown', e => {
+  if (e.target === code || e.target === ownin) return;
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !QINFO[st.cur]) { e.preventDefault(); if (e.shiftKey) check(); else ownRun(); }
 });
 
 const SYM = ['{', '}', '(', ')', ';', '"', "'", '%', '&', '[', ']', '\\n', '<', '>', '=', '+', '-', '*', '/', '#', ',', 'Tab'];
@@ -3997,34 +4204,19 @@ function twoStep(btn, label, armed, act) {
   };
 }
 const setCode = v => { code.value = v; st.code[ex.id] = v; save(); errLine = 0; paint(); };
-const armReset = () => twoStep($('reset'), 'เริ่มใหม่', 'กดอีกครั้งเพื่อล้าง', () => { setCode(TEMPLATE); delete last[ex.id]; renderRes(); });
+const armReset = () => twoStep($('reset'), 'เริ่มใหม่', 'กดอีกครั้งเพื่อล้างโค้ด', () => { setCode(TEMPLATE); delete last[ex.id]; renderRes(); setDock('con'); });
 const armSol = () => twoStep($('usesol'), 'ใส่เฉลยลงในตัวแก้โค้ด', 'กดอีกครั้งเพื่อแทนที่โค้ดของคุณ', () => { setCode(ex.sol + '\n'); if (mq.matches) setTab('code'); });
 
-const ownMem = {};
-function markSample() {
-  const v = $('ownin').value.trim();
-  document.querySelectorAll('#samples button').forEach(b => b.setAttribute('aria-pressed', ex.tests[b.dataset.k][0].trim() === v));
-}
-function ownRun() {
-  const inp = $('ownin').value, r = CInt.run(code.value, inp);
-  errLine = r.err ? r.err.line : 0; paint();
-  let h = r.out ? esc(r.out) : '';
-  if (r.err) h += (h ? '\n' : '') + `<span class="er">⚠ ${r.err.line ? 'บรรทัด ' + r.err.line + ': ' : ''}${esc(r.err.msg)}</span>`;
-  $('ownout').innerHTML = h || '<span class="dim">(โปรแกรมไม่ได้แสดงอะไร)</span>';
-  const t = ex.tests.find(t => t[0].trim() === inp.trim()), st2 = $('ownstat');
-  if (t && !r.err) { const ok = same(norm(t[1], ex.blank, ex.ws, ex.tok), norm(r.out, ex.blank, ex.ws, ex.tok), ex.tol); st2.textContent = ok ? '✓ ตรงกับคำตอบ' : '✗ ยังไม่ตรงกับคำตอบ'; st2.className = ok ? 'ok' : 'no'; }
-  else { st2.textContent = ''; st2.className = ''; }
-}
-$('ownrun').addEventListener('click', ownRun);
-$('ownclear').addEventListener('click', () => { $('ownin').value = ''; ownMem[ex.id] = ''; markSample(); $('ownin').focus(); });
-$('ownin').addEventListener('input', () => { ownMem[ex.id] = $('ownin').value; markSample(); });
-$('ownin').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); ownRun(); } });
-$('samples').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('ownin').value = ex.tests[b.dataset.k][0]; ownMem[ex.id] = $('ownin').value; markSample(); ownRun(); });
-
+/* ---------- wiring ---------- */
 $('run').addEventListener('click', check);
+$('runbtn').addEventListener('click', ownRun);
 $('showsol').addEventListener('click', () => { $('solgate').hidden = true; $('solbox').hidden = false; });
 document.querySelector('.ptabs').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) setPTab(b.dataset.p); });
 document.querySelector('.mtabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) setTab(b.dataset.t); });
+document.querySelector('.dtabs').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) setDock(b.dataset.d); });
+$('io').addEventListener('click', e => { const b = e.target.closest('[data-try]'); if (b) loadInput(ex.tests[b.dataset.try][0], true); });
+$('samples').addEventListener('click', e => { const b = e.target.closest('button'); if (b) loadInput(ex.tests[b.dataset.k][0], true); });
+$('ownclear').addEventListener('click', () => { loadInput('', false); ownin.focus(); });
 $('nav').addEventListener('click', e => {
   const g = e.target.closest('.gh');
   if (g) { const open = g.getAttribute('aria-expanded') !== 'true'; st.open[g.dataset.wk] = open; save(); g.setAttribute('aria-expanded', open); g.nextElementSibling.hidden = !open; return; }
@@ -4033,15 +4225,16 @@ $('nav').addEventListener('click', e => {
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.closest('#nav')) openEx(b.dataset.go); });
 $('picker').addEventListener('click', () => document.body.classList.add('nav'));
 $('scrim').addEventListener('click', () => document.body.classList.remove('nav'));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.body.classList.remove('nav'); if (!$('modal').hidden) closeModal(); } });
-$('res').addEventListener('click', e => { const t = e.target.closest('.tch'); if (t) { const o = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', o); t.nextElementSibling.hidden = !o; } });
+$('res').addEventListener('click', e => {
+  const tr = e.target.closest('[data-tryin]'); if (tr) { loadInput(last[ex.id].rows[tr.dataset.tryin].inp, true); return; }
+  const t = e.target.closest('.tch'); if (t) { const o = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', o); t.nextElementSibling.hidden = !o; }
+});
 $('mbar').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
-  if (a.dataset.act === 'run') check();
+  if (a.dataset.act === 'check') check();
   else if (a.dataset.act === 'code') setTab('code');
-  else if (a.dataset.act === 'own') { $('runp').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); ownRun(); }
+  else if (a.dataset.act === 'own') ownRun();
 });
-
 $('q').addEventListener('input', e => { query = e.target.value; renderNav(); });
 document.querySelector('.filt').addEventListener('click', e => {
   const b = e.target.closest('[data-f]'); if (!b) return;
@@ -4049,6 +4242,7 @@ document.querySelector('.filt').addEventListener('click', e => {
 });
 $('jump').addEventListener('click', () => { const t = nextTodo(); if (t) openEx(t); });
 
+/* ---------- share ---------- */
 async function copyText(input, btn, label) {
   try { await navigator.clipboard.writeText(input.value); btn.textContent = 'คัดลอกแล้ว'; }
   catch (e) { input.focus(); input.select(); btn.textContent = 'เลือกข้อความแล้ว กดคัดลอกเอง'; }
@@ -4060,13 +4254,14 @@ $('sharetoggle').addEventListener('click', () => {
   if (!show) return;
   const base = location.href.split('#')[0];
   $('sharelink').value = base + '#s=' + enc({ i: ex.id, c: code.value });
-  $('sharenote').textContent = /^https?:/.test(base) && !/claude\.ai|claudeusercontent/.test(base) ? 'ลิงก์มีโค้ดอยู่ในตัว ไม่ได้อัปโหลดไปไหน' : 'ลิงก์แชร์ใช้ได้เมื่อเปิดเว็บจาก GitHub Pages';
+  $('sharenote').textContent = /^https?:/.test(base) && !/claude\.ai|claudeusercontent/.test(base) ? '' : 'ลิงก์แชร์ใช้ได้เมื่อเปิดเว็บจาก GitHub Pages';
 });
 $('sharecopy').addEventListener('click', () => copyText($('sharelink'), $('sharecopy'), 'คัดลอก'));
 let incoming = null;
 const clearHash = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} };
 $('sharedno').addEventListener('click', () => { $('shared').hidden = true; incoming = null; clearHash(); });
 
+/* ---------- progress / backup ---------- */
 const backup = () => 'CLAB1:' + enc({ code: st.code, pass: st.pass, tried: st.tried });
 function openModal() {
   $('mstats').innerHTML = GROUPS.map(g => {
@@ -4093,7 +4288,9 @@ twoStep($('bload'), 'กู้คืน', 'กดอีกครั้งเพ�
     m.className = 'msg'; m.textContent = 'กู้คืนเรียบร้อย รวมกับข้อมูลเดิมในเครื่องนี้แล้ว';
   } catch (e) { m.className = 'msg bad'; m.textContent = 'รหัสไม่ถูกต้อง ลองคัดลอกใหม่ทั้งหมดอีกครั้ง'; }
 });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.body.classList.remove('nav'); if (!$('modal').hidden) closeModal(); } });
 
+/* ---------- quizzes ---------- */
 $('q19').innerHTML = QUIZ19.map((q, i) => `<div class="qrow" data-i="${i}"><span class="q">${i + 1}. ${esc(q[0])}</span><div class="opts">${['int', 'float', 'char', 'char[ ]'].map(o => `<button type="button" data-o="${o}">${o}</button>`).join('')}</div><p class="fb"></p></div>`).join('');
 $('q19').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -4102,18 +4299,8 @@ $('q19').addEventListener('click', e => {
   const fb = row.querySelector('.fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no');
   fb.textContent = (ok ? 'ถูกต้อง · ' : 'ยังไม่ใช่ คำตอบคือ ' + q[1] + ' · ') + q[2];
 });
-$('q20').innerHTML = QUIZ20.map((q, i) => `<div class="qrow" data-i="${i}"><code class="q">${i + 1}. ${esc(q[0])}</code><form class="opts"><input inputmode="decimal" aria-label="คำตอบข้อ ${i + 1}" placeholder="y ="><button type="submit">ตรวจ</button></form><p class="fb"></p></div>`).join('');
-$('q20').addEventListener('submit', e => {
-  e.preventDefault();
-  const row = e.target.closest('.qrow'), q = QUIZ20[row.dataset.i], v = parseFloat(e.target.querySelector('input').value), fb = row.querySelector('.fb');
-  if (isNaN(v)) { fb.className = 'fb no'; fb.textContent = 'พิมพ์ตัวเลขก่อนกดตรวจ'; return; }
-  const ok = Math.abs(v - q[1]) < 1e-9;
-  fb.className = 'fb ' + (ok ? 'ok' : 'no');
-  fb.textContent = (ok ? 'ถูกต้อง · ' : 'ยังไม่ใช่ y = ' + q[1].toFixed(6) + ' · ') + q[2];
-});
-
-function numQuiz(el, data, ph, show) {
-  el.innerHTML = data.map((q, i) => `<div class="qrow" data-i="${i}"><code class="q">${String.fromCharCode(97 + i)}) ${esc(q[0])}</code><form class="opts"><input inputmode="decimal" aria-label="คำตอบข้อ ${String.fromCharCode(97 + i)}" placeholder="${ph}"><button type="submit">ตรวจ</button></form><p class="fb"></p></div>`).join('');
+function numQuiz(el, data, ph, show, label) {
+  el.innerHTML = data.map((q, i) => `<div class="qrow" data-i="${i}"><code class="q">${label(i)} ${esc(q[0])}</code><form class="opts"><input inputmode="decimal" aria-label="คำตอบ ${label(i)}" placeholder="${ph}"><button type="submit">ตรวจ</button></form><p class="fb"></p></div>`).join('');
   el.addEventListener('submit', e => {
     e.preventDefault();
     const row = e.target.closest('.qrow'), q = data[row.dataset.i], v = parseFloat(e.target.querySelector('input').value), fb = row.querySelector('.fb');
@@ -4123,10 +4310,12 @@ function numQuiz(el, data, ph, show) {
     fb.textContent = (ok ? 'ถูกต้อง · ' : 'ยังไม่ใช่ คำตอบคือ ' + show(q[1]) + ' · ') + q[2];
   });
 }
-numQuiz($('q9a'), QUIZ9A, 'x =', v => v.toFixed(1));
-numQuiz($('q9b'), QUIZ9B, 'ผลลัพธ์', v => Number.isInteger(v) ? String(v) : v.toFixed(2));
+numQuiz($('q20'), QUIZ20, 'y =', v => v.toFixed(6), i => `${i + 1}.`);
+numQuiz($('q9a'), QUIZ9A, 'x =', v => v.toFixed(1), i => `${String.fromCharCode(97 + i)})`);
+numQuiz($('q9b'), QUIZ9B, 'ผลลัพธ์', v => Number.isInteger(v) ? String(v) : v.toFixed(2), i => `${i + 1}.`);
 
-if (document.fonts) document.fonts.ready.then(paint);
+/* ---------- boot ---------- */
+if (document.fonts) document.fonts.ready.then(() => { paint(); paintIn(); });
 try { const h = location.hash; if (h.startsWith('#s=')) { const d = dec(h.slice(3)); if (EX.some(e => e.id === d.i) && typeof d.c === 'string') incoming = d; } } catch (e) {}
 openEx(incoming ? incoming.i : st.cur);
 if (incoming) {
@@ -4136,6 +4325,7 @@ if (incoming) {
   else twoStep($('sharedopen'), 'เปิดโค้ดที่แชร์', 'กดอีกครั้งเพื่อแทนที่โค้ดของคุณ', act);
 }
 }
+
 </script>
 </body>
 </html>
