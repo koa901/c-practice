@@ -304,7 +304,7 @@ body.exam .ptabs [data-p=hint],body.exam .ptabs [data-p=sol],body.exam .ptabs [d
 .opts{display:flex;flex-wrap:wrap;gap:6px}
 .opts button,.opts input{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font:600 14px var(--mono);padding:0 12px}
 .opts input{width:110px;font-size:16px;color:var(--ink)}.opts input.wide{flex:1;min-width:0;max-width:320px}
-.tq pre{margin:4px 0 12px}.tq .opts{margin-bottom:8px}.tq .fb{margin-bottom:8px}
+.tqsec{font-size:15px;color:var(--mute);margin:26px 0 10px;font-weight:600}.tqsec:first-child{margin-top:4px}.tq pre{margin:4px 0 12px}.tq .opts{margin-bottom:8px}.tq .fb{margin-bottom:8px}
 .opts button.ok{background:var(--ac);border-color:var(--ac);color:var(--acink)}.opts button.no{border-color:var(--pen);color:var(--pen)}
 .fb{grid-column:1/-1;margin:0;font-size:14px}.fb.ok{color:var(--ac)}.fb.no{color:var(--penink)}
 .given{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.given code{background:var(--soft);padding:5px 10px;border-radius:6px;font-size:13px}
@@ -347,8 +347,8 @@ main() {
   </div></main>
   <main class="quiz" id="quizview11" hidden><div class="wrap">
     <div class="wk" style="color:var(--mute);font-size:13px">Lab Test 2 › ทายผล</div>
-    <h1>ทายผลลูป for</h1>
-    <p class="lead">ทุกข้อเริ่มด้วย <code>int a = 0, b = 0;</code> และ <code>int i, j;</code> อ่านโค้ดแล้วพิมพ์สิ่งที่โปรแกรมแสดงออกมา ถ้ามีหลายค่าหรือหลายบรรทัด ให้คั่นด้วยช่องว่าง</p>
+    <h1>ทายผลลูป for / while</h1>
+    <p class="lead">อ่านโค้ดแล้วพิมพ์สิ่งที่โปรแกรมแสดงออกมา ถ้ามีหลายค่าหรือหลายบรรทัด ให้คั่นด้วยช่องว่าง</p>
     <div id="qlt2"></div>
   </div></main>
 </div>
@@ -3432,10 +3432,58 @@ const LT2 = [
   "hint": "เขียนพีระมิดก่อน แล้วต่อด้วยลูปตัวบ้าน: พิมพ์ * เมื่อ j == 1, j == 2n - 1 หรือเป็นแถวสุดท้าย",
   "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= n - i; j++) {\n            printf(\" \");\n        }\n        for (j = 1; j <= 2 * i - 1; j++) {\n            printf(\"*\");\n        }\n        printf(\"\\n\");\n    }\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= 2 * n - 1; j++) {\n            if (i == n || j == 1 || j == 2 * n - 1) {\n                printf(\"*\");\n            } else {\n                printf(\" \");\n            }\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
   "explain": "แยกเป็น 2 ส่วนแล้วต่อกัน หลังคาใช้สูตรพีระมิด ตัวบ้านใช้หลักเดียวกับสี่เหลี่ยมกลวง"
+ },
+ {
+  "id": "lt2-13",
+  "wk": 11,
+  "title": "ลาย # กับ *",
+  "tag": "if (i + j)",
+  "desc": "รับ n แล้วพิมพ์ตาราง n × n ช่อง (i, j เริ่มที่ 0) ถ้า i + j มากกว่า n − 2 ให้พิมพ์ * ไม่งั้นพิมพ์ # (n = 4 คือโค้ดตัวอย่างที่อาจารย์ทำเป็นตารางในคาบ)<br><small>ห้ามพิมพ์ช่องว่างต่อท้ายบรรทัด</small>",
+  "tests": [
+   [
+    "4",
+    "###*\n##**\n#***\n****"
+   ],
+   [
+    "5",
+    "####*\n###**\n##***\n#****\n*****"
+   ],
+   [
+    "2",
+    "#*\n**"
+   ]
+  ],
+  "hint": "ลูป i และ j วิ่ง 0 ถึง n - 1 แล้วใช้ if (i + j > n - 2) เลือกว่าจะพิมพ์ * หรือ #",
+  "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 0; i < n; i++) {\n        for (j = 0; j < n; j++) {\n            if (i + j > n - 2) {\n                printf(\"*\");\n            } else {\n                printf(\"#\");\n            }\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+  "explain": "ลองวาดตาราง i (แถว) × j (คอลัมน์) แล้วเขียนค่า i + j ลงแต่ละช่อง ช่องที่เกิน n − 2 คือ *"
+ },
+ {
+  "id": "lt2-14",
+  "wk": 11,
+  "title": "กระดานหมากรุก",
+  "tag": "if (i + j) % 2",
+  "desc": "รับ n แล้วพิมพ์กระดานหมากรุก n × n โดยช่องที่ i + j เป็นเลขคู่พิมพ์ # และช่องที่เป็นเลขคี่พิมพ์ * (i, j เริ่มที่ 0)<br><small>ห้ามพิมพ์ช่องว่างต่อท้ายบรรทัด</small>",
+  "tests": [
+   [
+    "4",
+    "#*#*\n*#*#\n#*#*\n*#*#"
+   ],
+   [
+    "5",
+    "#*#*#\n*#*#*\n#*#*#\n*#*#*\n#*#*#"
+   ],
+   [
+    "1",
+    "#"
+   ]
+  ],
+  "hint": "ใช้ if ((i + j) % 2 == 0) ในลูปซ้อน",
+  "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 0; i < n; i++) {\n        for (j = 0; j < n; j++) {\n            if ((i + j) % 2 == 0) {\n                printf(\"#\");\n            } else {\n                printf(\"*\");\n            }\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+  "explain": "ช่องติดกันทั้งแนวนอนและแนวตั้ง i + j ต่างกัน 1 ผลจึงสลับคู่ คี่ ทำให้ได้ลายสลับ"
  }
 ];
 EX.push(...LT2);
-const QUIZLT2 = [["for(i=0 ; i <= 5 ; i++)\n{\n    a = a + i;\n}\nprintf(\"%f \",a);",["0.000000","0"],"a เป็น int แต่สั่งพิมพ์ด้วย %f ซึ่งใช้กับ float/double ผลจึงผิด ส่วนใหญ่ได้ 0.000000 (บางเครื่องได้ค่าขยะ) ทั้งที่ a จริงๆ คือ 0+1+2+3+4+5 = 15 ถ้าใช้ %d จะได้ 15"],["for(i=0 ; i < 5 ; i++)\n{\n    a = a + i*i;\n}\nprintf(\"%d \",a);",["30"],"บวกกำลังสองของ 0 ถึง 4: 0 + 1 + 4 + 9 + 16 = 30 (i < 5 จึงไม่รวม 5)"],["for(i=0 ; i < 5 ; i++)\n{\n    a += a + i;\n    printf(\"%d \",a);\n}\nprintf(\"%d \",a);",["0 1 4 11 26 26"],"a += a + i คือ a = a + a + i: 0 → 0+0+0=0 → 0+0+1=1 → 1+1+2=4 → 4+4+3=11 → 11+11+4=26 แล้วพิมพ์ a อีกครั้งนอกลูป"],["for(i=0 ; i < 5 ; i++)\n{\n    for(j=0 ; j < 5 ; j++)\n    {\n        b = i + j;\n    }\n    a = a + b;\n    printf(\"%d \",b);\n}\nprintf(\"%d \",a);",["4 5 6 7 8 30"],"ลูปในเขียนทับ b ทุกรอบ ค่าที่เหลือคือรอบสุดท้าย j = 4 จึงได้ b = i + 4 คือ 4 5 6 7 8 แล้ว a = 4+5+6+7+8 = 30"],["for(i=1 ; i <= 3 ; i++)\n{\n    for(j=1 ; j <= i ; j++)\n    {\n        printf(\"%d\",j);\n    }\n    printf(\"\\n\");\n}",["1 12 123"],"แถวที่ i พิมพ์ 1 ถึง i ติดกัน: 1 / 12 / 123 (พิมพ์คำตอบคั่นด้วยช่องว่างแทนการขึ้นบรรทัดได้)"],["for(i=0 ; i < 3 ; i++)\n{\n    for(j=0 ; j < 2 ; j++)\n    {\n        printf(\"%d%d \",i,j);\n    }\n}",["00 01 10 11 20 21"],"ลูปในวิ่งครบ j = 0, 1 ก่อน ลูปนอกจึงขยับ i: 00 01 แล้ว 10 11 แล้ว 20 21"],["for(i=0 ; i < 4 ; i++)\n{\n    for(j=0 ; j <= i ; j++)\n    {\n        a++;\n    }\n}\nprintf(\"%d\",a);",["10"],"รอบ i = 0, 1, 2, 3 ลูปในทำ 1, 2, 3, 4 ครั้ง รวม 10 ครั้ง (เท่ากับจำนวนดาวในสามเหลี่ยมสูง 4)"],["for(i=5 ; i > 0 ; i -= 2)\n{\n    for(j=0 ; j < i ; j++)\n    {\n        printf(\"*\");\n    }\n    printf(\"\\n\");\n}",["***** *** *"],"i = 5, 3, 1 (ลดทีละ 2) แต่ละแถวพิมพ์ * i ตัว: ***** / *** / *"]];
+const QUIZLT2 = ["ลูป for และลูปซ้อน",["int a = 0, b = 0;\nint i, j;\nfor(i=0 ; i <= 5 ; i++)\n{\n    a = a + i;\n}\nprintf(\"%f \",a);",["0.000000","0"],"a เป็น int แต่สั่งพิมพ์ด้วย %f ซึ่งใช้กับ float/double ผลจึงผิด ส่วนใหญ่ได้ 0.000000 (บางเครื่องได้ค่าขยะ) ทั้งที่ a จริงๆ คือ 0+1+2+3+4+5 = 15 ถ้าใช้ %d จะได้ 15"],["int a = 0, b = 0;\nint i, j;\nfor(i=0 ; i < 5 ; i++)\n{\n    a = a + i*i;\n}\nprintf(\"%d \",a);",["30"],"บวกกำลังสองของ 0 ถึง 4: 0 + 1 + 4 + 9 + 16 = 30 (i < 5 จึงไม่รวม 5)"],["int a = 0, b = 0;\nint i, j;\nfor(i=0 ; i < 5 ; i++)\n{\n    a += a + i;\n    printf(\"%d \",a);\n}\nprintf(\"%d \",a);",["0 1 4 11 26 26"],"a += a + i คือ a = a + a + i: 0 → 0+0+0=0 → 0+0+1=1 → 1+1+2=4 → 4+4+3=11 → 11+11+4=26 แล้วพิมพ์ a อีกครั้งนอกลูป"],["int a = 0, b = 0;\nint i, j;\nfor(i=0 ; i < 5 ; i++)\n{\n    for(j=0 ; j < 5 ; j++)\n    {\n        b = i + j;\n    }\n    a = a + b;\n    printf(\"%d \",b);\n}\nprintf(\"%d \",a);",["4 5 6 7 8 30"],"ลูปในเขียนทับ b ทุกรอบ ค่าที่เหลือคือรอบสุดท้าย j = 4 จึงได้ b = i + 4 คือ 4 5 6 7 8 แล้ว a = 4+5+6+7+8 = 30"],["int a = 0, b = 0;\nint i, j;\nfor(i=1 ; i <= 3 ; i++)\n{\n    for(j=1 ; j <= i ; j++)\n    {\n        printf(\"%d\",j);\n    }\n    printf(\"\\n\");\n}",["1 12 123"],"แถวที่ i พิมพ์ 1 ถึง i ติดกัน: 1 / 12 / 123 (พิมพ์คำตอบคั่นด้วยช่องว่างแทนการขึ้นบรรทัดได้)"],["int a = 0, b = 0;\nint i, j;\nfor(i=0 ; i < 3 ; i++)\n{\n    for(j=0 ; j < 2 ; j++)\n    {\n        printf(\"%d%d \",i,j);\n    }\n}",["00 01 10 11 20 21"],"ลูปในวิ่งครบ j = 0, 1 ก่อน ลูปนอกจึงขยับ i: 00 01 แล้ว 10 11 แล้ว 20 21"],["int a = 0, b = 0;\nint i, j;\nfor(i=0 ; i < 4 ; i++)\n{\n    for(j=0 ; j <= i ; j++)\n    {\n        a++;\n    }\n}\nprintf(\"%d\",a);",["10"],"รอบ i = 0, 1, 2, 3 ลูปในทำ 1, 2, 3, 4 ครั้ง รวม 10 ครั้ง (เท่ากับจำนวนดาวในสามเหลี่ยมสูง 4)"],["int a = 0, b = 0;\nint i, j;\nfor(i=5 ; i > 0 ; i -= 2)\n{\n    for(j=0 ; j < i ; j++)\n    {\n        printf(\"*\");\n    }\n    printf(\"\\n\");\n}",["***** *** *"],"i = 5, 3, 1 (ลดทีละ 2) แต่ละแถวพิมพ์ * i ตัว: ***** / *** / *"],["int i = 0, j = 0;\nfor(i=0 ; i < 4 ; i++)\n{\n    for(j=0 ; j < 4 ; j++)\n    {\n        if( j+i > 2 )\n        {\n            printf(\"*\");\n        }\n        else\n        {\n            printf(\"#\");\n        }\n    }\n    printf(\"\\n\");\n}",["###* ##** #*** ****"],"ทำเป็นตาราง i (แถว) กับ j (คอลัมน์) ช่องไหน i + j > 2 ได้ * นอกนั้น #: แถว 0 = ###* แถว 1 = ##** แถว 2 = #*** แถว 3 = ****"],"แนวข้อสอบจดเพิ่มเติม: i++ กับ ++i",["int i = 0;\nfor(i=0 ; i < 10 ; i++)\n{\n    printf(\"%d \",i++);\n    i = i + 3;\n}",["0 5"],"i++ พิมพ์ค่าเดิมก่อนแล้วค่อยบวก: พิมพ์ 0 (i เป็น 1) → +3 เป็น 4 → i++ ของ for เป็น 5 → พิมพ์ 5 (i เป็น 6) → 9 → 10 หยุด"],["int i = 0;\nfor(i=0 ; i < 10 ; i++)\n{\n    printf(\"%d \",++i);\n    i = i + 3;\n}",["1 6"],"++i บวกก่อนแล้วค่อยพิมพ์: i เป็น 1 พิมพ์ 1 → +3 เป็น 4 → for บวกเป็น 5 → ++i เป็น 6 พิมพ์ 6 → 9 → 10 หยุด"],"ลูป while และ do-while",["int a = 1;\nwhile(a < 10)\n{\n    printf(\"%d \",a);\n    if( a % 2 != 0 )\n        a = a + 3;\n    else\n        a++;\n}",["1 4 5 8 9"],"a คี่บวก 3 a คู่บวก 1: 1 (คี่) → 4 (คู่) → 5 (คี่) → 8 (คู่) → 9 (คี่) → 12 หยุด"],["int a = 0;\nwhile( a > 0 )\n{\n    printf(\"%d \",a);\n    a++;\n}",["ไม่แสดงอะไรเลย"],"while ตรวจเงื่อนไขก่อนเข้าลูป a = 0 ไม่มากกว่า 0 จึงไม่เข้าลูปเลยสักรอบ",["ไม่แสดงอะไรเลย","0","0 1 2 3 … ไม่หยุด","0 1"]],["int a = 0;\ndo\n{\n    printf(\"%d \",a);\n    a++;\n}\nwhile( a > 0 );",["0 1 2 3 … ไม่หยุด"],"do-while ทำก่อน 1 รอบแล้วค่อยตรวจ: พิมพ์ 0 แล้ว a เป็น 1 ซึ่งมากกว่า 0 และ a เพิ่มขึ้นตลอด เงื่อนไขจึงจริงตลอดและพิมพ์ไม่หยุด",["ไม่แสดงอะไรเลย","0","0 1 2 3 … ไม่หยุด","0 1"]],["int i = 0;\ndo\n{\n    printf(\"%d \",++i);\n    i = i + 2;\n}\nwhile( i < 10 );",["1 4 7 10"],"++i: เป็น 1 พิมพ์ 1 → +2 = 3 → 4 พิมพ์ 4 → 6 → 7 → 9 → 10 พิมพ์ 10 → 12 หยุด (ผลจากการรันจริง)"],["int i = 0;\ndo\n{\n    printf(\"%d \",i++);\n    i = i + 2;\n}\nwhile( i < 10 );",["0 3 6 9"],"i++: พิมพ์ 0 แล้ว i เป็น 1 → +2 = 3 → พิมพ์ 3 → 6 → พิมพ์ 6 → 9 → พิมพ์ 9 → 12 หยุด"],["int i = 0;\ndo\n{\n    printf(\"%d \",++i);\n    printf(\"%d \",i++);\n    i = i + 2;\n}\nwhile( i < 10 );",["1 1 5 5 9 9"],"แต่ละรอบ ++i พิมพ์ค่าใหม่ แล้ว i++ พิมพ์ค่าเดิมซ้ำก่อนบวก: 1 1 (i = 2 → 4) แล้ว 5 5 (i = 6 → 8) แล้ว 9 9 (i = 10 → 12) หยุด"]];
 if (typeof module !== 'undefined') module.exports = {EX, QUIZ19, QUIZ20, QUIZ9A, QUIZ9B, QUIZLT2 };
 
 </script>
@@ -4211,7 +4259,7 @@ const wk = e => e.wk || 2;
 const GROUPS = [{ wk: 1, name: 'Week 1 · printf และ escape' }, { wk: 2, name: 'Week 2 · ตัวแปรและการคำนวณ' }, { wk: 3, name: 'Week 3 · if-else และโจทย์คิด' }, { wk: 4, name: 'Week 4 · for และลูปซ้อน' }, { wk: 5, name: 'Week 5 · while และรูปแบบ' }, { wk: 6, name: 'Week 6 · อาร์เรย์' }, { wk: 7, name: 'Week 7 · เรียงข้อมูลและ 2 มิติ' }, { wk: 9, name: 'Week 9 · ฟังก์ชัน' }, { wk: 10, name: 'Lab Test · ฝึกก่อนสอบ' }, { wk: 11, name: 'Lab Test 2 · ลูปซ้อนวาดรูป' }];
 const QINFO = {
   quiz: { wk: 2, no: '19', title: 'ทบทวนชนิดข้อมูล (19–20)', crumb: 'Week 2 · ข้อ 19–20', mtitle: 'ทบทวนชนิดข้อมูล', view: 'quizview', key: 'ข้อ 19 20 ทบทวนชนิดข้อมูล' },
-  quiz11: { wk: 11, no: 'ท', title: 'ทายผลลูป for', crumb: 'Lab Test 2 · ทายผล', mtitle: 'ทายผลลูป for', view: 'quizview11', key: 'ทายผล trace for loop ลูปซ้อน lab test 2' },
+  quiz11: { wk: 11, no: 'ท', title: 'ทายผลลูป (แนวข้อสอบ)', crumb: 'Lab Test 2 · ทายผล', mtitle: 'ทายผลลูป for / while', view: 'quizview11', key: 'ทายผล trace for while do-while i++ ++i ลูปซ้อน แนวข้อสอบ lab test 2' },
   quiz9: { wk: 9, no: '12', title: 'ทายผลฟังก์ชันคณิต (12–13)', crumb: 'Week 9 · ข้อ 12–13', mtitle: 'ทายผลฟังก์ชันคณิตศาสตร์', view: 'quizview9', key: 'ข้อ 12 13 ทายผล fabs ceil floor pointer' }
 };
 const QZ = { 2: 'quiz', 9: 'quiz9', 11: 'quiz11' };
@@ -4683,14 +4731,26 @@ numQuiz($('q20'), QUIZ20, 'y =', v => v.toFixed(6), i => `${i + 1}.`);
 numQuiz($('q9a'), QUIZ9A, 'x =', v => v.toFixed(1), i => `${String.fromCharCode(97 + i)})`);
 (function traceQuiz(el, data) {
   const nt = v => v.trim().split(/\s+/).filter(Boolean).join(' ');
-  el.innerHTML = data.map((q, i) => `<section class="card tq" data-i="${i}"><h2>ข้อ ${i + 1}</h2><pre class="solcode">${esc(q[0])}</pre><form class="opts"><input class="wide" autocomplete="off" spellcheck="false" aria-label="ผลลัพธ์ข้อ ${i + 1}" placeholder="ผลลัพธ์"><button type="submit">ตรวจ</button></form><p class="fb" aria-live="polite"></p></section>`).join('');
+  let n = 0;
+  el.innerHTML = data.map((q, i) => {
+    if (typeof q === 'string') return `<h3 class="tqsec">${esc(q)}</h3>`;
+    n++;
+    const ans = q[3] ? `<div class="opts">${q[3].map(o => `<button type="button" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`
+      : `<form class="opts"><input class="wide" autocomplete="off" spellcheck="false" aria-label="ผลลัพธ์ข้อ ${n}" placeholder="ผลลัพธ์"><button type="submit">ตรวจ</button></form>`;
+    return `<section class="card tq" data-i="${i}"><h2>ข้อ ${n}</h2><pre class="solcode">${esc(q[0])}</pre>${ans}<p class="fb" aria-live="polite"></p></section>`;
+  }).join('');
+  const show = (row, ok) => { const q = data[row.dataset.i], fb = row.querySelector('.fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no'); fb.textContent = (ok ? 'ถูกต้อง · ' : 'ยังไม่ใช่ คำตอบคือ ' + q[1][0] + ' · ') + q[2]; };
   el.addEventListener('submit', e => {
     e.preventDefault();
-    const row = e.target.closest('.tq'), q = data[row.dataset.i], v = nt(e.target.querySelector('input').value), fb = row.querySelector('.fb');
-    if (!v) { fb.className = 'fb no'; fb.textContent = 'พิมพ์ผลลัพธ์ก่อนกดตรวจ'; return; }
-    const ok = q[1].includes(v);
-    fb.className = 'fb ' + (ok ? 'ok' : 'no');
-    fb.textContent = (ok ? 'ถูกต้อง · ' : 'ยังไม่ใช่ คำตอบคือ ' + q[1][0] + ' · ') + q[2];
+    const row = e.target.closest('.tq'), v = nt(e.target.querySelector('input').value);
+    if (!v) { const fb = row.querySelector('.fb'); fb.className = 'fb no'; fb.textContent = 'พิมพ์ผลลัพธ์ก่อนกดตรวจ'; return; }
+    show(row, data[row.dataset.i][1].includes(v));
+  });
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-o]'); if (!b) return;
+    const row = b.closest('.tq'), ok = data[row.dataset.i][1].includes(b.dataset.o);
+    row.querySelectorAll('[data-o]').forEach(x => x.classList.remove('ok', 'no'));
+    b.classList.add(ok ? 'ok' : 'no'); show(row, ok);
   });
 })($('qlt2'), QUIZLT2);
 numQuiz($('q9b'), QUIZ9B, 'ผลลัพธ์', v => Number.isInteger(v) ? String(v) : v.toFixed(2), i => `${i + 1}.`);
