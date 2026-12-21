@@ -55,6 +55,12 @@ code,pre,kbd{font-family:var(--mono)}pre{margin:0}
 .pbar{display:block;width:90px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--ac);transition:width .4s}
 @media(min-width:1100px){.picker .menu-ic{display:none}.picker{pointer-events:none}}
 @media(max-width:899px){.top{padding:0 8px 0 4px;gap:6px}.brand,.nb{display:none}.pbar{display:none}.prog{min-height:36px;padding:0 10px}}
+.exbar{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.clock{display:flex;align-items:center;min-height:40px;padding:0 14px;border-radius:99px;background:var(--acs);color:var(--ac);font:600 17px var(--mono);font-variant-numeric:tabular-nums}
+.clock.low{background:var(--pens);color:var(--penink)}
+body.exam .prog,body.exam .nb{display:none}body.exam .sbox{display:none}
+body.exam .ptabs [data-p=hint],body.exam .ptabs [data-p=sol],body.exam .ptabs [data-p=peer],body.exam #sharetoggle{display:none}
+@media(max-width:899px){.clock{min-height:36px;padding:0 10px;font-size:15px}.exbar .btn{min-height:36px;padding:0 10px}}
 </style>
 <header class="top">
   <div class="brand"><div class="logo">C</div><b>C Lab</b></div>
@@ -63,6 +69,7 @@ code,pre,kbd{font-family:var(--mono)}pre{margin:0}
     <span><small id="mcrumb"></small><strong id="mtitle"></strong></span>
   </button>
   <div class="nb"><button class="btn" id="prev" type="button"></button><button class="btn" id="next" type="button"></button></div>
+  <div class="exbar" id="exbar" hidden><span class="clock" id="clock" role="timer" aria-label="เวลาที่เหลือ">60:00</span><button class="btn" id="exsubmit" type="button">ส่งข้อสอบ</button></div>
   <button class="prog" id="progbtn" type="button" aria-haspopup="dialog"><span>ผ่าน <b id="pc">0</b>/<span id="pt">0</span></span><span class="pbar"><i id="pbar"></i></span></button>
 </header>
 
@@ -74,7 +81,8 @@ code,pre,kbd{font-family:var(--mono)}pre{margin:0}
 .filt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;background:var(--soft);border-radius:9px}
 .filt button{min-height:32px;border:0;border-radius:7px;background:transparent;font-size:13px;color:var(--mute)}
 .filt button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.jump{color:var(--ac);font-weight:600}
+.jump{color:var(--ac);font-weight:600}.exstart{font-weight:600}.exstart svg{color:var(--mute)}
+.exhead{display:grid;gap:2px;padding:4px 8px 12px;margin-bottom:6px;border-bottom:1px solid var(--line)}.exhead b{font-size:15px}.exhead span{font-size:13px;color:var(--mute)}
 .gh{width:100%;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 8px;border:0;background:transparent;border-radius:8px;font-weight:600;font-size:14px;text-align:left}
 .gh svg{flex:none;transition:transform .2s;color:var(--mute)}.gh[aria-expanded=true] svg{transform:rotate(90deg)}
 .gh .cnt{margin-left:auto;font:500 12px var(--mono);color:var(--mute)}.gh .cnt.full{color:var(--ac)}
@@ -92,6 +100,7 @@ code,pre,kbd{font-family:var(--mono)}pre{margin:0}
       <input id="q" type="search" placeholder="ค้นหา เช่น เกรด, sort, ข้อ 5" aria-label="ค้นหาโจทย์" autocomplete="off">
       <div class="filt" role="group" aria-label="กรองตามสถานะ"><button type="button" data-f="all" aria-pressed="true">ทั้งหมด</button><button type="button" data-f="todo" aria-pressed="false">ยังไม่ผ่าน</button><button type="button" data-f="ok" aria-pressed="false">ผ่านแล้ว</button></div>
       <button class="btn jump" id="jump" type="button">ข้อถัดไปที่ยังไม่ผ่าน →</button>
+      <button class="btn exstart" id="exstart" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg>สอบจำลอง</button>
     </div>
     <nav id="nav"></nav>
   </aside>
@@ -124,7 +133,9 @@ code,pre,kbd{font-family:var(--mono)}pre{margin:0}
 .sample.one .sb{grid-template-columns:minmax(0,1fr)}
 .note{margin:12px 0 0;font-size:13px;color:var(--mute)}
 .solgate{padding:18px;border:1px dashed var(--line);border-radius:10px;text-align:center;color:var(--mute)}
-.solgate p{margin:0 0 12px}
+.solgate p{margin:0 0 12px}.solgate p:last-child{margin:0}.solgate svg{color:var(--mute);margin-bottom:6px}.solgate small{display:block;font-size:13px;margin-top:4px}
+.peerhead{display:grid;gap:10px;justify-items:start;padding-bottom:16px;margin-bottom:8px;border-bottom:1px solid var(--line)}.peerhead p{margin:0;font-size:14px;color:var(--mute)}
+.giscus{min-height:40px}
 .solcode{background:var(--bench);color:var(--btext);border-radius:10px;padding:14px;font-size:13px;line-height:1.6;overflow-x:auto;margin-bottom:12px}
 </style>
   <main class="main" id="exview">
@@ -140,6 +151,7 @@ code,pre,kbd{font-family:var(--mono)}pre{margin:0}
         <button type="button" role="tab" data-p="desc" aria-selected="true">โจทย์</button>
         <button type="button" role="tab" data-p="hint" aria-selected="false">คำใบ้</button>
         <button type="button" role="tab" data-p="sol" aria-selected="false">เฉลย</button>
+        <button type="button" role="tab" data-p="peer" aria-selected="false">โค้ดเพื่อน</button>
       </div>
       <div class="pbody">
         <div data-pp="desc">
@@ -154,6 +166,7 @@ code,pre,kbd{font-family:var(--mono)}pre{margin:0}
           <div class="solgate" id="solgate"><p>ลองทำเองก่อน ติดตรงไหนค่อยเปิดดู</p><button class="btn" id="showsol" type="button">แสดงเฉลย</button></div>
           <div id="solbox" hidden><pre class="solcode" id="solcode"></pre><p class="desc" id="explain"></p><button class="btn" id="usesol" type="button"></button></div>
         </div>
+        <div data-pp="peer" hidden><div id="peer"></div><div id="giscus" class="giscus"></div></div>
       </div>
     </section>
 
@@ -212,7 +225,7 @@ code,pre,kbd{font-family:var(--mono)}pre{margin:0}
 .stdin,.term{display:flex;flex-direction:column;min-height:0}
 .stdin{border-right:1px solid var(--bline)}
 .ph{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;min-height:40px;font-size:12px;color:var(--bmute);flex:none}
-.ph b{color:var(--btext);font-weight:600;font-size:12px}
+.ph b{color:var(--btext);font-weight:600;font-size:12px}.ph>label,.ph>b{flex:none}
 .chips{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .chips button{flex:none;min-height:28px;padding:0 9px;border:1px solid var(--bline);border-radius:99px;background:transparent;color:var(--bmute);font-size:12px}
 .chips button[aria-pressed=true]{border-color:var(--bac);color:var(--bac)}
@@ -290,7 +303,8 @@ code,pre,kbd{font-family:var(--mono)}pre{margin:0}
 .qrow .q{font-weight:500}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
 .opts button,.opts input{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font:600 14px var(--mono);padding:0 12px}
-.opts input{width:110px;font-size:16px;color:var(--ink)}
+.opts input{width:110px;font-size:16px;color:var(--ink)}.opts input.wide{flex:1;min-width:0;max-width:320px}
+.tq pre{margin:4px 0 12px}.tq .opts{margin-bottom:8px}.tq .fb{margin-bottom:8px}
 .opts button.ok{background:var(--ac);border-color:var(--ac);color:var(--acink)}.opts button.no{border-color:var(--pen);color:var(--pen)}
 .fb{grid-column:1/-1;margin:0;font-size:14px}.fb.ok{color:var(--ac)}.fb.no{color:var(--penink)}
 .given{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.given code{background:var(--soft);padding:5px 10px;border-radius:6px;font-size:13px}
@@ -330,6 +344,12 @@ main() {
     printf("%d\n", x);
     printf("%d\n", y);
 }</pre><div id="q9b"></div></section>
+  </div></main>
+  <main class="quiz" id="quizview11" hidden><div class="wrap">
+    <div class="wk" style="color:var(--mute);font-size:13px">Lab Test 2 › ทายผล</div>
+    <h1>ทายผลลูป for</h1>
+    <p class="lead">ทุกข้อเริ่มด้วย <code>int a = 0, b = 0;</code> และ <code>int i, j;</code> อ่านโค้ดแล้วพิมพ์สิ่งที่โปรแกรมแสดงออกมา ถ้ามีหลายค่าหรือหลายบรรทัด ให้คั่นด้วยช่องว่าง</p>
+    <div id="qlt2"></div>
   </div></main>
 </div>
 
@@ -395,6 +415,40 @@ main() {
   <p class="foot">ตัวรันโค้ดจำลองภาษา C ในเบราว์เซอร์ รองรับ int, float, double, char, long long, อาร์เรย์ 1–3 มิติ, if, switch, ลูป, ฟังก์ชัน, printf, scanf และ string.h, math.h บางตัว ยังไม่รองรับ pointer ของตัวแปรเดี่ยว, struct และไฟล์ ก่อนส่งงานควรลองกับ grader จริงอีกครั้ง</p>
 </div></div>
 
+<style>
+.seg{display:inline-grid;grid-auto-flow:column;gap:2px;padding:3px;background:var(--soft);border-radius:9px;margin-top:6px}
+.seg button{min-height:36px;padding:0 14px;border:0;border-radius:7px;background:transparent;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips2 button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--paper);font-size:13px;color:var(--mute)}
+.chips2 button[aria-pressed=true]{border-color:var(--ac);background:var(--acs);color:var(--ac);font-weight:600}
+.mcard .ck{display:flex;align-items:center;gap:8px;font-weight:400;margin-top:16px}.ck input{width:18px;height:18px;accent-color:var(--ac)}
+.hist{margin-top:18px;font-size:13px;color:var(--mute)}.hist b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}.hist div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--line)}.hist span:last-child{font-family:var(--mono)}
+.mcard .row.end{margin-top:20px}
+.score{display:flex;align-items:baseline;gap:14px;margin:4px 0 14px}.score b{font:600 44px/1 var(--mono);font-variant-numeric:tabular-nums}.score b small{font-size:22px;color:var(--mute)}.score span{font-size:14px;color:var(--mute)}
+.exr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.exr span{flex:1}.exr small{color:var(--mute);font-size:12px;white-space:nowrap}
+</style>
+<div class="modal" id="exsetup" hidden><div class="mcard" role="dialog" aria-modal="true" aria-labelledby="exh">
+  <div class="mhead"><h2 id="exh">สอบจำลอง</h2><button class="x" id="exclose" type="button" aria-label="ปิด">×</button></div>
+  <p>สุ่มโจทย์จากบทที่เลือกและจับเวลา ระหว่างสอบจะซ่อนคำใบ้ เฉลย และโค้ดเพื่อนไว้จนกว่าจะส่ง</p>
+  <label id="exwl">บทที่ออกสอบ</label><div class="chips2" id="exweeks" role="group" aria-labelledby="exwl"></div>
+  <label id="exnl">จำนวนข้อ</label><div class="seg" id="excount" role="group" aria-labelledby="exnl"><button type="button" data-v="2">2 ข้อ</button><button type="button" data-v="3">3 ข้อ</button><button type="button" data-v="4">4 ข้อ</button></div>
+  <label id="extl">เวลา</label><div class="seg" id="extime" role="group" aria-labelledby="extl"><button type="button" data-v="30">30 นาที</button><button type="button" data-v="60">60 นาที</button><button type="button" data-v="90">90 นาที</button></div>
+  <label class="ck"><input type="checkbox" id="exfresh" checked>เลือกข้อที่ยังไม่เคยผ่านก่อน</label>
+  <div class="hist" id="exhist"></div>
+  <div class="row end"><button class="go" id="exgo" type="button">เริ่มสอบ</button><span class="msg bad" id="exmsg" aria-live="polite"></span></div>
+</div></div>
+<div class="modal" id="exdone" hidden><div class="mcard" role="dialog" aria-modal="true" aria-labelledby="exdh">
+  <div class="mhead"><h2 id="exdh">ผลสอบจำลอง</h2><button class="x" id="exdclose" type="button" aria-label="ปิด">×</button></div>
+  <div class="score" id="exscore"></div>
+  <div id="exlist"></div>
+  <div class="row end"><button class="go" id="exreview" type="button"></button><button class="btn" id="exagain" type="button">สอบอีกรอบ</button></div>
+</div></div>
+
+<script>
+/* ตั้งค่ากล่อง "โค้ดเพื่อน" (giscus) — เอาค่า repoId กับ categoryId จาก https://giscus.app มาใส่ */
+const GISCUS = { repo: 'koa901/c-practice', repoId: '', category: 'Announcements', categoryId: '' };
+</script>
 <script>
 const W1 = [
 { id: 'w1-1', title: 'แสดงชื่อภาควิชา', tag: 'printf',
@@ -3090,7 +3144,299 @@ const LT = [
  }
 ];
 EX.push(...LT);
-if (typeof module !== 'undefined') module.exports = { EX, QUIZ19, QUIZ20, QUIZ9A, QUIZ9B };
+const LT2 = [
+ {
+  "id": "lt2-1",
+  "wk": 11,
+  "title": "สี่เหลี่ยมทึบ",
+  "tag": "for ซ้อน",
+  "desc": "รับ n แล้ววาดสี่เหลี่ยมจัตุรัสขนาด n × n ด้วย *<br><small>ห้ามพิมพ์ช่องว่างต่อท้ายบรรทัด</small>",
+  "tests": [
+   [
+    "3",
+    "***\n***\n***"
+   ],
+   [
+    "5",
+    "*****\n*****\n*****\n*****\n*****"
+   ],
+   [
+    "1",
+    "*"
+   ]
+  ],
+  "hint": "ลูปนอกนับแถว 1 ถึง n ลูปในพิมพ์ * แถวละ n ตัว จบแถวแล้ว printf(\"\\n\")",
+  "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= n; j++) {\n            printf(\"*\");\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+  "explain": "ลูปนอกคุมว่ามีกี่แถว ลูปในคุมว่าแถวนั้นมีกี่ตัว รูปนี้ทุกแถวมี n ตัวเท่ากัน"
+ },
+ {
+  "id": "lt2-2",
+  "wk": 11,
+  "title": "สามเหลี่ยมชิดซ้าย",
+  "tag": "for ซ้อน",
+  "desc": "รับ n แล้ววาดสามเหลี่ยมมุมฉากชิดซ้าย แถวที่ i มี * จำนวน i ตัว<br><small>ห้ามพิมพ์ช่องว่างต่อท้ายบรรทัด</small>",
+  "tests": [
+   [
+    "3",
+    "*\n**\n***"
+   ],
+   [
+    "5",
+    "*\n**\n***\n****\n*****"
+   ],
+   [
+    "1",
+    "*"
+   ]
+  ],
+  "hint": "จำนวน * ขึ้นกับเลขแถว ลูปในจึงวิ่ง j = 1 ถึง i",
+  "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= i; j++) {\n            printf(\"*\");\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+  "explain": "แถว 1 มี 1 ตัว แถว 2 มี 2 ตัว … ลูปในจึงใช้ j <= i แทน j <= n"
+ },
+ {
+  "id": "lt2-3",
+  "wk": 11,
+  "title": "สามเหลี่ยมชิดซ้ายกลับหัว",
+  "tag": "for นับถอยหลัง",
+  "desc": "รับ n แล้ววาดสามเหลี่ยมชิดซ้ายกลับหัว แถวแรกมี n ตัว แล้วลดลงแถวละ 1<br><small>ห้ามพิมพ์ช่องว่างต่อท้ายบรรทัด</small>",
+  "tests": [
+   [
+    "3",
+    "***\n**\n*"
+   ],
+   [
+    "5",
+    "*****\n****\n***\n**\n*"
+   ],
+   [
+    "1",
+    "*"
+   ]
+  ],
+  "hint": "ให้ลูปนอกนับถอยหลัง i = n ถึง 1 ด้วย i-- แล้วลูปในพิมพ์ i ตัว",
+  "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = n; i >= 1; i--) {\n        for (j = 1; j <= i; j++) {\n            printf(\"*\");\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+  "explain": "ใช้โครงเดียวกับข้อ 2 แค่กลับทิศลูปนอก หรือจะใช้ i ขึ้นแล้วพิมพ์ n - i + 1 ตัวก็ได้"
+ },
+ {
+  "id": "lt2-4",
+  "wk": 11,
+  "title": "สามเหลี่ยมชิดขวา",
+  "tag": "ช่องว่าง + ดาว",
+  "desc": "รับ n แล้ววาดสามเหลี่ยมมุมฉากชิดขวา (ใช้ช่องว่างดันดาวไปทางขวา)<br><small>ห้ามพิมพ์ช่องว่างต่อท้ายบรรทัด</small>",
+  "tests": [
+   [
+    "3",
+    "  *\n **\n***"
+   ],
+   [
+    "5",
+    "    *\n   **\n  ***\n ****\n*****"
+   ],
+   [
+    "1",
+    "*"
+   ]
+  ],
+  "hint": "แถวที่ i: พิมพ์ช่องว่าง n - i ตัว แล้วพิมพ์ * i ตัว ห้ามพิมพ์ช่องว่างหลังดาว",
+  "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= n - i; j++) {\n            printf(\" \");\n        }\n        for (j = 1; j <= i; j++) {\n            printf(\"*\");\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+  "explain": "ใช้ลูปใน 2 ตัวต่อกัน ตัวแรกพิมพ์ \" \" ตัวที่สองพิมพ์ \"*\" ช่องว่าง + ดาว = n ทุกแถว"
+ },
+ {
+  "id": "lt2-5",
+  "wk": 11,
+  "title": "สี่เหลี่ยมด้านขนาน",
+  "tag": "ช่องว่าง + ดาว",
+  "desc": "รับ n แล้ววาดสี่เหลี่ยมด้านขนาน n แถว แถวละ n ดาว โดยแต่ละแถวเยื้องไปทางขวาทีละ 1 ช่อง<br><small>ห้ามพิมพ์ช่องว่างต่อท้ายบรรทัด</small>",
+  "tests": [
+   [
+    "3",
+    "***\n ***\n  ***"
+   ],
+   [
+    "5",
+    "*****\n *****\n  *****\n   *****\n    *****"
+   ],
+   [
+    "1",
+    "*"
+   ]
+  ],
+  "hint": "แถวที่ i: ช่องว่าง i - 1 ตัว แล้ว * n ตัว",
+  "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j < i; j++) {\n            printf(\" \");\n        }\n        for (j = 1; j <= n; j++) {\n            printf(\"*\");\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+  "explain": "ช่องว่างเพิ่มตามแถว แต่ดาวคงที่ n ตัว"
+ },
+ {
+  "id": "lt2-6",
+  "wk": 11,
+  "title": "พีระมิด",
+  "tag": "สูตร 2i − 1",
+  "desc": "รับ n แล้ววาดพีระมิดสูง n แถว แถวที่ i มี * จำนวน 2i − 1 ตัว อยู่ตรงกลาง<br><small>ห้ามพิมพ์ช่องว่างต่อท้ายบรรทัด</small>",
+  "tests": [
+   [
+    "3",
+    "  *\n ***\n*****"
+   ],
+   [
+    "5",
+    "    *\n   ***\n  *****\n *******\n*********"
+   ],
+   [
+    "1",
+    "*"
+   ]
+  ],
+  "hint": "ช่องว่าง n - i ตัว แล้ว * 2*i - 1 ตัว (1, 3, 5, …)",
+  "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= n - i; j++) {\n            printf(\" \");\n        }\n        for (j = 1; j <= 2 * i - 1; j++) {\n            printf(\"*\");\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+  "explain": "ดาวเพิ่มแถวละ 2 ตัว (ซ้ายหนึ่ง ขวาหนึ่ง) ส่วนช่องว่างข้างหน้าลดแถวละ 1"
+ },
+ {
+  "id": "lt2-7",
+  "wk": 11,
+  "title": "พีระมิดกลับหัว",
+  "tag": "สูตร 2i − 1",
+  "desc": "รับ n แล้ววาดพีระมิดกลับหัว แถวแรกมี 2n − 1 ตัว แล้วลดลงแถวละ 2<br><small>ห้ามพิมพ์ช่องว่างต่อท้ายบรรทัด</small>",
+  "tests": [
+   [
+    "3",
+    "*****\n ***\n  *"
+   ],
+   [
+    "5",
+    "*********\n *******\n  *****\n   ***\n    *"
+   ],
+   [
+    "1",
+    "*"
+   ]
+  ],
+  "hint": "ใช้สูตรเดียวกับข้อพีระมิด แต่ให้ลูปนอกนับถอยหลัง i = n ถึง 1",
+  "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = n; i >= 1; i--) {\n        for (j = 1; j <= n - i; j++) {\n            printf(\" \");\n        }\n        for (j = 1; j <= 2 * i - 1; j++) {\n            printf(\"*\");\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+  "explain": "ช่องว่าง n - i และดาว 2i - 1 เหมือนเดิม แค่ i วิ่งจาก n ลงมา"
+ },
+ {
+  "id": "lt2-8",
+  "wk": 11,
+  "title": "สี่เหลี่ยมกลวง",
+  "tag": "if ในลูปซ้อน",
+  "desc": "รับ n แล้ววาดสี่เหลี่ยม n × n ที่มี * เฉพาะขอบ ข้างในเป็นช่องว่าง<br><small>ห้ามพิมพ์ช่องว่างต่อท้ายบรรทัด</small>",
+  "tests": [
+   [
+    "5",
+    "*****\n*   *\n*   *\n*   *\n*****"
+   ],
+   [
+    "4",
+    "****\n*  *\n*  *\n****"
+   ],
+   [
+    "1",
+    "*"
+   ]
+  ],
+  "hint": "พิมพ์ * เมื่ออยู่แถวแรก แถวสุดท้าย คอลัมน์แรก หรือคอลัมน์สุดท้าย นอกนั้นพิมพ์ \" \"",
+  "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= n; j++) {\n            if (i == 1 || i == n || j == 1 || j == n) {\n                printf(\"*\");\n            } else {\n                printf(\" \");\n            }\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+  "explain": "ในลูปในใช้ if (i == 1 || i == n || j == 1 || j == n) ตรวจว่าช่องนั้นเป็นขอบหรือไม่"
+ },
+ {
+  "id": "lt2-9",
+  "wk": 11,
+  "title": "ข้าวหลามตัด",
+  "tag": "พีระมิด 2 ท่อน",
+  "desc": "รับ n แล้ววาดข้าวหลามตัด: ครึ่งบนเป็นพีระมิดสูง n แถว ครึ่งล่างเป็นพีระมิดกลับหัวสูง n − 1 แถว (รวม 2n − 1 แถว)<br><small>ห้ามพิมพ์ช่องว่างต่อท้ายบรรทัด</small>",
+  "tests": [
+   [
+    "3",
+    "  *\n ***\n*****\n ***\n  *"
+   ],
+   [
+    "5",
+    "    *\n   ***\n  *****\n *******\n*********\n *******\n  *****\n   ***\n    *"
+   ],
+   [
+    "1",
+    "*"
+   ]
+  ],
+  "hint": "เขียนลูปพีระมิด 2 ชุดต่อกัน ชุดแรก i = 1 ถึง n ชุดที่สอง i = n - 1 ลงมาถึง 1",
+  "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= n - i; j++) {\n            printf(\" \");\n        }\n        for (j = 1; j <= 2 * i - 1; j++) {\n            printf(\"*\");\n        }\n        printf(\"\\n\");\n    }\n    for (i = n - 1; i >= 1; i--) {\n        for (j = 1; j <= n - i; j++) {\n            printf(\" \");\n        }\n        for (j = 1; j <= 2 * i - 1; j++) {\n            printf(\"*\");\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+  "explain": "ครึ่งล่างไม่ซ้ำแถวที่กว้างที่สุด จึงเริ่มที่ n - 1"
+ },
+ {
+  "id": "lt2-10",
+  "wk": 11,
+  "title": "สามเหลี่ยมกลวง",
+  "tag": "if ในลูปซ้อน",
+  "desc": "รับ n แล้ววาดสามเหลี่ยมชิดซ้ายแบบกลวง มีดาวเฉพาะขอบซ้าย ขอบเอียง และฐาน<br><small>ห้ามพิมพ์ช่องว่างต่อท้ายบรรทัด</small>",
+  "tests": [
+   [
+    "5",
+    "*\n**\n* *\n*  *\n*****"
+   ],
+   [
+    "4",
+    "*\n**\n* *\n****"
+   ],
+   [
+    "2",
+    "*\n**"
+   ]
+  ],
+  "hint": "แถวที่ i มี i ช่อง พิมพ์ * เมื่อ j == 1 หรือ j == i หรือเป็นแถวสุดท้าย",
+  "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= i; j++) {\n            if (j == 1 || j == i || i == n) {\n                printf(\"*\");\n            } else {\n                printf(\" \");\n            }\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+  "explain": "ลูปในวิ่ง j = 1 ถึง i เหมือนสามเหลี่ยมปกติ แค่เปลี่ยนช่องข้างในเป็นช่องว่าง"
+ },
+ {
+  "id": "lt2-11",
+  "wk": 11,
+  "title": "ตัว X",
+  "tag": "if ในลูปซ้อน",
+  "desc": "รับ n (เลขคี่) แล้ววาดตัว X ขนาด n × n ด้วย * ห้ามมีช่องว่างต่อท้ายบรรทัด<br><small>ห้ามพิมพ์ช่องว่างต่อท้ายบรรทัด</small>",
+  "tests": [
+   [
+    "5",
+    "*   *\n * *\n  *\n * *\n*   *"
+   ],
+   [
+    "3",
+    "* *\n *\n* *"
+   ],
+   [
+    "7",
+    "*     *\n *   *\n  * *\n   *\n  * *\n *   *\n*     *"
+   ]
+  ],
+  "hint": "ช่องที่เป็นดาวคือ j == i (เส้นทแยงลง) และ j == n - i + 1 (เส้นทแยงขึ้น)",
+  "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= n; j++) {\n            if (j == i || j == n - i + 1) {\n                printf(\"*\");\n            } else if (j < i || j < n - i + 1) {\n                printf(\" \");\n            }\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+  "explain": "ช่องว่างพิมพ์เฉพาะก่อนดาวตัวสุดท้ายของแถว (j < i หรือ j < n - i + 1) จึงไม่มีช่องว่างท้ายบรรทัด"
+ },
+ {
+  "id": "lt2-12",
+  "wk": 11,
+  "title": "บ้าน",
+  "tag": "รวมหลายรูป",
+  "desc": "รับ n แล้ววาดบ้าน: หลังคาเป็นพีระมิดสูง n แถว ตัวบ้านเป็นสี่เหลี่ยมกลวงกว้าง 2n − 1 สูง n แถว (แถวสุดท้ายเป็นพื้นทึบ)<br><small>ห้ามพิมพ์ช่องว่างต่อท้ายบรรทัด</small>",
+  "tests": [
+   [
+    "3",
+    "  *\n ***\n*****\n*   *\n*   *\n*****"
+   ],
+   [
+    "4",
+    "   *\n  ***\n *****\n*******\n*     *\n*     *\n*     *\n*******"
+   ],
+   [
+    "2",
+    " *\n***\n* *\n***"
+   ]
+  ],
+  "hint": "เขียนพีระมิดก่อน แล้วต่อด้วยลูปตัวบ้าน: พิมพ์ * เมื่อ j == 1, j == 2n - 1 หรือเป็นแถวสุดท้าย",
+  "sol": "#include<stdio.h>\n\nint main() {\n    int n, i, j;\n\n    scanf(\"%d\", &n);\n\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= n - i; j++) {\n            printf(\" \");\n        }\n        for (j = 1; j <= 2 * i - 1; j++) {\n            printf(\"*\");\n        }\n        printf(\"\\n\");\n    }\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j <= 2 * n - 1; j++) {\n            if (i == n || j == 1 || j == 2 * n - 1) {\n                printf(\"*\");\n            } else {\n                printf(\" \");\n            }\n        }\n        printf(\"\\n\");\n    }\n\n    return 0;\n}",
+  "explain": "แยกเป็น 2 ส่วนแล้วต่อกัน หลังคาใช้สูตรพีระมิด ตัวบ้านใช้หลักเดียวกับสี่เหลี่ยมกลวง"
+ }
+];
+EX.push(...LT2);
+const QUIZLT2 = [["for(i=0 ; i <= 5 ; i++)\n{\n    a = a + i;\n}\nprintf(\"%f \",a);",["0.000000","0"],"a เป็น int แต่สั่งพิมพ์ด้วย %f ซึ่งใช้กับ float/double ผลจึงผิด ส่วนใหญ่ได้ 0.000000 (บางเครื่องได้ค่าขยะ) ทั้งที่ a จริงๆ คือ 0+1+2+3+4+5 = 15 ถ้าใช้ %d จะได้ 15"],["for(i=0 ; i < 5 ; i++)\n{\n    a = a + i*i;\n}\nprintf(\"%d \",a);",["30"],"บวกกำลังสองของ 0 ถึง 4: 0 + 1 + 4 + 9 + 16 = 30 (i < 5 จึงไม่รวม 5)"],["for(i=0 ; i < 5 ; i++)\n{\n    a += a + i;\n    printf(\"%d \",a);\n}\nprintf(\"%d \",a);",["0 1 4 11 26 26"],"a += a + i คือ a = a + a + i: 0 → 0+0+0=0 → 0+0+1=1 → 1+1+2=4 → 4+4+3=11 → 11+11+4=26 แล้วพิมพ์ a อีกครั้งนอกลูป"],["for(i=0 ; i < 5 ; i++)\n{\n    for(j=0 ; j < 5 ; j++)\n    {\n        b = i + j;\n    }\n    a = a + b;\n    printf(\"%d \",b);\n}\nprintf(\"%d \",a);",["4 5 6 7 8 30"],"ลูปในเขียนทับ b ทุกรอบ ค่าที่เหลือคือรอบสุดท้าย j = 4 จึงได้ b = i + 4 คือ 4 5 6 7 8 แล้ว a = 4+5+6+7+8 = 30"],["for(i=1 ; i <= 3 ; i++)\n{\n    for(j=1 ; j <= i ; j++)\n    {\n        printf(\"%d\",j);\n    }\n    printf(\"\\n\");\n}",["1 12 123"],"แถวที่ i พิมพ์ 1 ถึง i ติดกัน: 1 / 12 / 123 (พิมพ์คำตอบคั่นด้วยช่องว่างแทนการขึ้นบรรทัดได้)"],["for(i=0 ; i < 3 ; i++)\n{\n    for(j=0 ; j < 2 ; j++)\n    {\n        printf(\"%d%d \",i,j);\n    }\n}",["00 01 10 11 20 21"],"ลูปในวิ่งครบ j = 0, 1 ก่อน ลูปนอกจึงขยับ i: 00 01 แล้ว 10 11 แล้ว 20 21"],["for(i=0 ; i < 4 ; i++)\n{\n    for(j=0 ; j <= i ; j++)\n    {\n        a++;\n    }\n}\nprintf(\"%d\",a);",["10"],"รอบ i = 0, 1, 2, 3 ลูปในทำ 1, 2, 3, 4 ครั้ง รวม 10 ครั้ง (เท่ากับจำนวนดาวในสามเหลี่ยมสูง 4)"],["for(i=5 ; i > 0 ; i -= 2)\n{\n    for(j=0 ; j < i ; j++)\n    {\n        printf(\"*\");\n    }\n    printf(\"\\n\");\n}",["***** *** *"],"i = 5, 3, 1 (ลดทีละ 2) แต่ละแถวพิมพ์ * i ตัว: ***** / *** / *"]];
+if (typeof module !== 'undefined') module.exports = {EX, QUIZ19, QUIZ20, QUIZ9A, QUIZ9B, QUIZLT2 };
 
 </script>
 <script>
@@ -3859,17 +4205,23 @@ let st = { code: {}, pass: {}, tried: {}, cur: EX[0].id, open: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) st = Object.assign(st, s); } catch (e) {}
 st.open = st.open || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
-const lab = e => e.id.replace(/^(w\d|lt)-/, '');
-const wkName = w => w === 10 ? 'Lab Test' : `Week ${w}`;
+const lab = e => e.id.replace(/^(w\d|lt2?)-/, '');
+const wkName = w => w === 10 ? 'Lab Test' : w === 11 ? 'Lab Test 2' : `Week ${w}`;
 const wk = e => e.wk || 2;
-const GROUPS = [{ wk: 1, name: 'Week 1 · printf และ escape' }, { wk: 2, name: 'Week 2 · ตัวแปรและการคำนวณ' }, { wk: 3, name: 'Week 3 · if-else และโจทย์คิด' }, { wk: 4, name: 'Week 4 · for และลูปซ้อน' }, { wk: 5, name: 'Week 5 · while และรูปแบบ' }, { wk: 6, name: 'Week 6 · อาร์เรย์' }, { wk: 7, name: 'Week 7 · เรียงข้อมูลและ 2 มิติ' }, { wk: 9, name: 'Week 9 · ฟังก์ชัน' }, { wk: 10, name: 'Lab Test · ฝึกก่อนสอบ' }];
+const GROUPS = [{ wk: 1, name: 'Week 1 · printf และ escape' }, { wk: 2, name: 'Week 2 · ตัวแปรและการคำนวณ' }, { wk: 3, name: 'Week 3 · if-else และโจทย์คิด' }, { wk: 4, name: 'Week 4 · for และลูปซ้อน' }, { wk: 5, name: 'Week 5 · while และรูปแบบ' }, { wk: 6, name: 'Week 6 · อาร์เรย์' }, { wk: 7, name: 'Week 7 · เรียงข้อมูลและ 2 มิติ' }, { wk: 9, name: 'Week 9 · ฟังก์ชัน' }, { wk: 10, name: 'Lab Test · ฝึกก่อนสอบ' }, { wk: 11, name: 'Lab Test 2 · ลูปซ้อนวาดรูป' }];
 const QINFO = {
   quiz: { wk: 2, no: '19', title: 'ทบทวนชนิดข้อมูล (19–20)', crumb: 'Week 2 · ข้อ 19–20', mtitle: 'ทบทวนชนิดข้อมูล', view: 'quizview', key: 'ข้อ 19 20 ทบทวนชนิดข้อมูล' },
+  quiz11: { wk: 11, no: 'ท', title: 'ทายผลลูป for', crumb: 'Lab Test 2 · ทายผล', mtitle: 'ทายผลลูป for', view: 'quizview11', key: 'ทายผล trace for loop ลูปซ้อน lab test 2' },
   quiz9: { wk: 9, no: '12', title: 'ทายผลฟังก์ชันคณิต (12–13)', crumb: 'Week 9 · ข้อ 12–13', mtitle: 'ทายผลฟังก์ชันคณิตศาสตร์', view: 'quizview9', key: 'ข้อ 12 13 ทายผล fabs ceil floor pointer' }
 };
-const QZ = { 2: 'quiz', 9: 'quiz9' };
+const QZ = { 2: 'quiz', 9: 'quiz9', 11: 'quiz11' };
 const ORDER = GROUPS.flatMap(g => [...EX.filter(e => wk(e) === g.wk).map(e => e.id), ...(QZ[g.wk] ? [QZ[g.wk]] : [])]);
-const nm = k => { const m = /^w(\d)-(.+)$/.exec(k); return QINFO[k] ? `W${QINFO[k].wk} ${QINFO[k].crumb.split(' · ')[1]}` : m ? `W${m[1]} ข้อ ${m[2]}` : /^lt-/.test(k) ? `Lab Test ข้อ ${k.slice(3)}` : `ข้อ ${k}`; };
+const nm = k => { const m = /^w(\d)-(.+)$/.exec(k); return QINFO[k] ? (QINFO[k].wk > 9 ? QINFO[k].crumb : `W${QINFO[k].wk} ${QINFO[k].crumb.split(' · ')[1]}`) : m ? `W${m[1]} ข้อ ${m[2]}` : /^lt2-/.test(k) ? `Lab Test 2 ข้อ ${k.slice(4)}` : /^lt-/.test(k) ? `Lab Test ข้อ ${k.slice(3)}` : `ข้อ ${k}`; };
+const inExam = () => !!(st.exam && !st.exam.done);
+const order = () => inExam() ? st.exam.ids : ORDER;
+const cs = () => inExam() ? st.exam.code : st.code;
+const exNo = id => st.exam.ids.indexOf(id) + 1;
+const label = id => inExam() ? `ข้อสอบ ${exNo(id)}` : nm(id);
 const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
 let filt = 'all', query = '';
@@ -3878,12 +4230,13 @@ const ICON = {
   no: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--pen)" stroke-width="2.4" stroke-linecap="round" role="img" aria-label="ยังไม่ผ่าน"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
   todo: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--line)" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>',
   quiz: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17v.1"/></svg>',
+  lock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   bulb: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>',
   okd: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#82A8FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="ผ่าน"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>',
   nod: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#FB8B4E" stroke-width="2.4" stroke-linecap="round" role="img" aria-label="ไม่ผ่าน"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>'
 };
-const status = id => st.pass[id] ? 'ok' : st.tried[id] ? 'no' : 'todo';
+const status = id => inExam() ? (st.exam.pass[id] ? 'ok' : st.exam.tried[id] ? 'no' : 'todo') : st.pass[id] ? 'ok' : st.tried[id] ? 'no' : 'todo';
 
 let ex = null, errLine = 0, last = {};
 const ownMem = {};
@@ -3891,6 +4244,13 @@ const code = $('code'), hl = $('hl'), gut = $('gut'), ownin = $('ownin');
 
 /* ---------- navigation ---------- */
 function renderNav() {
+  if (inExam()) {
+    const E = st.exam;
+    $('nav').innerHTML = `<div class="exhead"><b>สอบจำลอง · ${E.ids.length} ข้อ</b><span>ทำผ่านแล้ว ${E.ids.filter(k => E.pass[k]).length} ข้อ · เวลา ${E.dur} นาที</span></div>`
+      + E.ids.map((id, k) => `<button type="button" class="it" data-id="${id}" aria-current="${st.cur === id}">${ICON[status(id)]}<span class="no">${k + 1}</span><span class="tt">${esc(EX.find(e => e.id === id).title)}</span></button>`).join('')
+      + '<p class="nores">คำใบ้ เฉลย โค้ดเพื่อน และการแชร์ถูกปิดไว้จนกว่าจะส่งข้อสอบ</p>';
+    return;
+  }
   const cw = QINFO[st.cur] ? QINFO[st.cur].wk : wk(EX.find(e => e.id === st.cur) || EX[0]);
   const q = query.trim().toLowerCase(), filtering = !!q || filt !== 'all';
   const hit = e => (filt === 'all' || (filt === 'ok') === !!st.pass[e.id]) && (!q || `ข้อ ${lab(e)} ${e.title} ${e.tag}`.toLowerCase().includes(q));
@@ -3962,6 +4322,7 @@ function setDock(d) {
 function setPTab(p) {
   document.querySelectorAll('.ptabs [data-p]').forEach(b => b.setAttribute('aria-selected', b.dataset.p === p));
   document.querySelectorAll('[data-pp]').forEach(d => d.hidden = d.dataset.pp !== p);
+  if (p === 'peer' && ex) renderPeer();
 }
 const PLAY = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>';
 const CHECK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -3974,23 +4335,24 @@ function renderBar() {
 }
 
 function openEx(id, keepTab) {
-  if (!ORDER.includes(id)) id = EX[0].id;
+  if (!order().includes(id)) id = order()[0];
   st.cur = id; save();
   document.body.classList.remove('nav');
   const qi = QINFO[id], quiz = !!qi;
   document.body.classList.toggle('quiz', quiz);
   $('exview').hidden = quiz;
   for (const k in QINFO) $(QINFO[k].view).hidden = k !== id;
-  const i = ORDER.indexOf(id), pv = ORDER[i - 1], nx = ORDER[i + 1];
+  const O = order(), i = O.indexOf(id), pv = O[i - 1], nx = O[i + 1];
   $('prev').hidden = !pv; $('next').hidden = !nx;
-  if (pv) { $('prev').textContent = '← ' + nm(pv); $('prev').dataset.go = pv; }
-  if (nx) { $('next').textContent = nm(nx) + ' →'; $('next').dataset.go = nx; }
+  if (pv) { $('prev').textContent = '← ' + label(pv); $('prev').dataset.go = pv; }
+  if (nx) { $('next').textContent = label(nx) + ' →'; $('next').dataset.go = nx; }
   if (quiz) { renderNav(); $('mcrumb').textContent = qi.crumb; $('mtitle').textContent = qi.mtitle; document.title = `${qi.mtitle} · C Lab`; return; }
   ex = EX.find(e => e.id === id);
   renderNav();
-  $('qno').textContent = lab(ex);
-  $('crumb').textContent = `${wkName(wk(ex))} · ${ex.tag}`; $('title').textContent = ex.title;
-  $('mcrumb').textContent = `${wkName(wk(ex))} · ข้อ ${lab(ex)}`; $('mtitle').textContent = ex.title;
+  const ie = inExam();
+  $('qno').textContent = ie ? exNo(id) : lab(ex);
+  $('crumb').textContent = ie ? `สอบจำลอง · ข้อ ${exNo(id)} จาก ${st.exam.ids.length}` : `${wkName(wk(ex))} · ${ex.tag}`; $('title').textContent = ex.title;
+  $('mcrumb').textContent = ie ? `สอบจำลอง · ข้อ ${exNo(id)}/${st.exam.ids.length}` : `${wkName(wk(ex))} · ข้อ ${lab(ex)}`; $('mtitle').textContent = ex.title;
   document.title = `${ex.title} · C Lab`;
   $('desc').innerHTML = ex.desc;
   $('tags').innerHTML = ex.tag.split(/\s+\+\s+/).map(t => `<span class="tag">${esc(t)}</span>`).join('') + `<span class="tag">${ex.tests.length} ชุดทดสอบ</span>`;
@@ -4002,7 +4364,8 @@ function openEx(id, keepTab) {
   $('solgate').hidden = false; $('solbox').hidden = true;
   setPTab('desc');
   armReset(); armSol();
-  code.value = st.code[ex.id] ?? TEMPLATE;
+  code.value = cs()[ex.id] ?? TEMPLATE;
+  $('giscus').innerHTML = '';
   errLine = 0; code.scrollTop = 0; code.scrollLeft = 0; paint(); setDirty(false);
   const samp = ex.tests.map((t, k) => [t[0], k]).filter(t => t[0] !== '');
   $('samples').innerHTML = samp.map(([, k], j) => `<button type="button" data-k="${k}" aria-pressed="false">ตัวอย่าง ${j + 1}</button>`).join('');
@@ -4065,7 +4428,8 @@ function check() {
     }
     const pass = rows.filter(x => x.ok).length, all = pass === ex.tests.length && !err;
     st.tried[ex.id] = true; if (all) st.pass[ex.id] = true;
-    st.code[ex.id] = src; save();
+    if (inExam()) { st.exam.tried[ex.id] = true; if (all) st.exam.pass[ex.id] = true; }
+    cs()[ex.id] = src; save();
     last[ex.id] = { rows, err, pass, all };
     errLine = err ? err.line : 0; paint(); setDirty(false);
     renderNav(); renderRes(last[ex.id]);
@@ -4098,8 +4462,13 @@ function renderRes(R) {
       ${x.tip ? `<div class="tip">${ICON.bulb}<span>${esc(x.tip)}</span></div>` : ''}
       ${x.inp ? `<div style="margin-top:8px"><button type="button" class="tbtn" data-tryin="${i}">${PLAY} เปิดชุดนี้ใน Console</button></div>` : ''}</div></div>`;
   }).join('');
-  const nt = nextTodo();
-  if (R.all) h += `<div class="rrow">${nt ? `<button class="go" type="button" data-go="${nt}">ข้อถัดไปที่ยังไม่ผ่าน: ${nm(nt)} →</button>` : '<b>ผ่านครบทุกข้อแล้ว เก่งมาก</b>'}</div>`;
+  if (R.all && inExam()) {
+    const left = st.exam.ids.find(k => !st.exam.pass[k] && k !== ex.id);
+    h += `<div class="rrow">${left ? `<button class="go" type="button" data-go="${left}">ไปข้อสอบ ${exNo(left)} →</button>` : '<button class="go" type="button" data-exfinish="1">ทำผ่านครบแล้ว ส่งข้อสอบเลย</button>'}</div>`;
+  } else if (R.all) {
+    const nt = nextTodo();
+    h += `<div class="rrow">${nt ? `<button class="go" type="button" data-go="${nt}">ข้อถัดไปที่ยังไม่ผ่าน: ${nm(nt)} →</button>` : '<b>ผ่านครบทุกข้อแล้ว เก่งมาก</b>'}</div>`;
+  }
   $('res').innerHTML = h;
 }
 
@@ -4154,7 +4523,7 @@ function ins(text) {
   persist();
 }
 let tmr;
-const persist = () => { clearTimeout(tmr); tmr = setTimeout(() => { if (ex) { st.code[ex.id] = code.value; save(); } }, 400); };
+const persist = () => { clearTimeout(tmr); tmr = setTimeout(() => { if (ex) { cs()[ex.id] = code.value; save(); } }, 400); };
 code.addEventListener('input', () => {
   if (/[“”‘’]/.test(code.value)) { const p = code.selectionStart; code.value = code.value.replace(/[“”]/g, '"').replace(/[‘’]/g, "'"); code.setSelectionRange(p, p); }
   errLine = 0; paint(); persist(); setDirty(true);
@@ -4203,7 +4572,7 @@ function twoStep(btn, label, armed, act) {
     setTimeout(() => { if (btn.dataset.armed) resetB(); }, 4000);
   };
 }
-const setCode = v => { code.value = v; st.code[ex.id] = v; save(); errLine = 0; paint(); };
+const setCode = v => { code.value = v; cs()[ex.id] = v; save(); errLine = 0; paint(); };
 const armReset = () => twoStep($('reset'), 'เริ่มใหม่', 'กดอีกครั้งเพื่อล้างโค้ด', () => { setCode(TEMPLATE); delete last[ex.id]; renderRes(); setDock('con'); });
 const armSol = () => twoStep($('usesol'), 'ใส่เฉลยลงในตัวแก้โค้ด', 'กดอีกครั้งเพื่อแทนที่โค้ดของคุณ', () => { setCode(ex.sol + '\n'); if (mq.matches) setTab('code'); });
 
@@ -4288,7 +4657,7 @@ twoStep($('bload'), 'กู้คืน', 'กดอีกครั้งเพ�
     m.className = 'msg'; m.textContent = 'กู้คืนเรียบร้อย รวมกับข้อมูลเดิมในเครื่องนี้แล้ว';
   } catch (e) { m.className = 'msg bad'; m.textContent = 'รหัสไม่ถูกต้อง ลองคัดลอกใหม่ทั้งหมดอีกครั้ง'; }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.body.classList.remove('nav'); if (!$('modal').hidden) closeModal(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.body.classList.remove('nav'); if (!$('modal').hidden) closeModal(); if (!$('exsetup').hidden) $('exsetup').hidden = true; if (!$('exdone').hidden) $('exdone').hidden = true; } });
 
 /* ---------- quizzes ---------- */
 $('q19').innerHTML = QUIZ19.map((q, i) => `<div class="qrow" data-i="${i}"><span class="q">${i + 1}. ${esc(q[0])}</span><div class="opts">${['int', 'float', 'char', 'char[ ]'].map(o => `<button type="button" data-o="${o}">${o}</button>`).join('')}</div><p class="fb"></p></div>`).join('');
@@ -4312,11 +4681,121 @@ function numQuiz(el, data, ph, show, label) {
 }
 numQuiz($('q20'), QUIZ20, 'y =', v => v.toFixed(6), i => `${i + 1}.`);
 numQuiz($('q9a'), QUIZ9A, 'x =', v => v.toFixed(1), i => `${String.fromCharCode(97 + i)})`);
+(function traceQuiz(el, data) {
+  const nt = v => v.trim().split(/\s+/).filter(Boolean).join(' ');
+  el.innerHTML = data.map((q, i) => `<section class="card tq" data-i="${i}"><h2>ข้อ ${i + 1}</h2><pre class="solcode">${esc(q[0])}</pre><form class="opts"><input class="wide" autocomplete="off" spellcheck="false" aria-label="ผลลัพธ์ข้อ ${i + 1}" placeholder="ผลลัพธ์"><button type="submit">ตรวจ</button></form><p class="fb" aria-live="polite"></p></section>`).join('');
+  el.addEventListener('submit', e => {
+    e.preventDefault();
+    const row = e.target.closest('.tq'), q = data[row.dataset.i], v = nt(e.target.querySelector('input').value), fb = row.querySelector('.fb');
+    if (!v) { fb.className = 'fb no'; fb.textContent = 'พิมพ์ผลลัพธ์ก่อนกดตรวจ'; return; }
+    const ok = q[1].includes(v);
+    fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    fb.textContent = (ok ? 'ถูกต้อง · ' : 'ยังไม่ใช่ คำตอบคือ ' + q[1][0] + ' · ') + q[2];
+  });
+})($('qlt2'), QUIZLT2);
 numQuiz($('q9b'), QUIZ9B, 'ผลลัพธ์', v => Number.isInteger(v) ? String(v) : v.toFixed(2), i => `${i + 1}.`);
+
+/* ---------- friends' code (giscus) ---------- */
+function renderPeer() {
+  const box = $('peer'), g = $('giscus');
+  g.innerHTML = '';
+  if (typeof GISCUS === 'undefined' || !GISCUS.repoId || !GISCUS.categoryId) {
+    box.innerHTML = `<div class="solgate"><p><b>ยังไม่ได้เปิดใช้</b></p><p>เจ้าของเว็บต้องตั้งค่า giscus ก่อน (วิธีอยู่ใน README)</p></div>`; return;
+  }
+  if (!st.pass[ex.id]) {
+    box.innerHTML = `<div class="solgate">${ICON.lock}<p>ทำข้อนี้ผ่านก่อน แล้วจะเห็นโค้ดที่เพื่อนโพสต์ไว้<small>ดูวิธีของคนอื่นหลังทำได้เอง จะได้ฝึกจริง ไม่ใช่ลอก</small></p></div>`; return;
+  }
+  box.innerHTML = `<div class="peerhead"><p>โพสต์โค้ดของคุณให้เพื่อนดู หรือดูว่าเพื่อนเขียนต่างจากเรายังไง ต้องเข้าสู่ระบบ GitHub ก่อนโพสต์หรือกดถูกใจ</p><button class="btn" id="peercopy" type="button">คัดลอกโค้ดของฉันไปโพสต์</button></div>`;
+  $('peercopy').onclick = async () => {
+    const b = $('peercopy'), t = '```c\n' + code.value.trim() + '\n```';
+    try { await navigator.clipboard.writeText(t); b.textContent = 'คัดลอกแล้ว วางในช่องคอมเมนต์ได้เลย'; } catch (e) { b.textContent = 'คัดลอกไม่ได้ ให้คัดลอกจากตัวแก้โค้ดเอง'; }
+    setTimeout(() => { if ($('peercopy')) $('peercopy').textContent = 'คัดลอกโค้ดของฉันไปโพสต์'; }, 2500);
+  };
+  const sc = document.createElement('script');
+  sc.src = 'https://giscus.app/client.js'; sc.async = true; sc.crossOrigin = 'anonymous';
+  const cfg = { repo: GISCUS.repo, 'repo-id': GISCUS.repoId, category: GISCUS.category, 'category-id': GISCUS.categoryId, mapping: 'specific', term: `C Lab · ${ex.id}`, strict: '1', 'reactions-enabled': '1', 'emit-metadata': '0', 'input-position': 'top', theme: 'preferred_color_scheme', lang: 'en', loading: 'lazy' };
+  for (const k in cfg) sc.setAttribute('data-' + k, cfg[k]);
+  g.appendChild(sc);
+}
+
+/* ---------- mock exam ---------- */
+let tick = null;
+const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const pref = () => Object.assign({ weeks: GROUPS.map(g => g.wk), n: 3, dur: 60, fresh: true }, st.exPref || {});
+function pressSeg(el, v) { el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === +v))); }
+function openSetup() {
+  const P = pref();
+  $('exweeks').innerHTML = GROUPS.map(g => `<button type="button" data-w="${g.wk}" aria-pressed="${P.weeks.includes(g.wk)}">${wkName(g.wk)}</button>`).join('');
+  pressSeg($('excount'), P.n); pressSeg($('extime'), P.dur); $('exfresh').checked = P.fresh;
+  const H = st.hist || [];
+  $('exhist').innerHTML = H.length ? '<b>ผลสอบล่าสุด</b>' + H.map(x => `<div><span>${new Date(x.at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })} · ผ่าน ${x.p}/${x.n} ข้อ</span><span>${fmt(x.used)} / ${x.dur}:00</span></div>`).join('') : '';
+  $('exmsg').textContent = '';
+  document.body.classList.remove('nav');
+  $('exsetup').hidden = false; $('exgo').focus();
+}
+const picked = el => { const b = el.querySelector('[aria-pressed=true]'); return b ? +b.dataset.v : 0; };
+function startExam() {
+  const weeks = [...$('exweeks').querySelectorAll('[aria-pressed=true]')].map(b => +b.dataset.w);
+  const n = picked($('excount')), dur = picked($('extime')), fresh = $('exfresh').checked;
+  const pool = EX.filter(e => weeks.includes(wk(e)));
+  if (!weeks.length) { $('exmsg').textContent = 'เลือกอย่างน้อย 1 บท'; return; }
+  if (pool.length < n) { $('exmsg').textContent = `บทที่เลือกมีโจทย์แค่ ${pool.length} ข้อ`; return; }
+  const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const list = fresh ? [...mix(pool.filter(e => !st.pass[e.id])), ...mix(pool.filter(e => st.pass[e.id]))] : mix(pool);
+  const ids = list.slice(0, n).map(e => e.id).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+  st.exPref = { weeks, n, dur, fresh };
+  st.exam = { ids, start: Date.now(), dur, code: {}, pass: {}, tried: {}, was: Object.fromEntries(ids.map(k => [k, !!st.pass[k]])) };
+  ids.forEach(k => delete last[k]);
+  save();
+  $('exsetup').hidden = true;
+  enterExamUI(); openEx(ids[0]);
+}
+function enterExamUI() {
+  document.body.classList.add('exam'); $('exbar').hidden = false;
+  twoStep($('exsubmit'), 'ส่งข้อสอบ', 'กดอีกครั้งเพื่อส่ง', () => finishExam(false));
+  clearInterval(tick); tick = setInterval(tickClock, 1000); tickClock();
+}
+function tickClock() {
+  if (!inExam()) return;
+  const left = st.exam.start + st.exam.dur * 60000 - Date.now();
+  $('clock').textContent = fmt(left); $('clock').classList.toggle('low', left < 5 * 60000);
+  if (left <= 0) finishExam(true);
+}
+function finishExam(auto) {
+  const E = st.exam; if (!E || E.done) return;
+  if (ex && E.ids.includes(ex.id) && document.body.classList.contains('exam')) E.code[ex.id] = code.value;
+  E.done = true; E.end = Math.min(Date.now(), E.start + E.dur * 60000);
+  for (const k of E.ids) { const c = E.code[k]; if (c && c.trim() !== TEMPLATE.trim() && (!E.was[k] || E.pass[k])) st.code[k] = c; delete last[k]; }
+  const p = E.ids.filter(k => E.pass[k]).length;
+  st.hist = [{ at: E.start, n: E.ids.length, p, used: E.end - E.start, dur: E.dur }, ...(st.hist || [])].slice(0, 5);
+  save();
+  clearInterval(tick); document.body.classList.remove('exam'); $('exbar').hidden = true;
+  $('exscore').innerHTML = `<b>${p}<small>/${E.ids.length}</small></b><span>${auto ? 'หมดเวลา · ' : ''}ใช้เวลา ${fmt(E.end - E.start)} จาก ${E.dur} นาที</span>`;
+  $('exlist').innerHTML = E.ids.map((k, i) => `<div class="exr">${E.pass[k] ? ICON.ok : ICON.no}<span>ข้อ ${i + 1} · ${esc(EX.find(e => e.id === k).title)}</span><small>${nm(k)}</small></div>`).join('');
+  const miss = E.ids.find(k => !E.pass[k]);
+  $('exreview').textContent = miss ? 'ทบทวนข้อที่ไม่ผ่าน' : 'กลับไปฝึกต่อ';
+  $('exreview').dataset.to = miss || E.ids[0];
+  if (ex) openEx(ex.id, true);
+  $('exdone').hidden = false; $('exreview').focus();
+}
+$('exstart').addEventListener('click', openSetup);
+$('exclose').addEventListener('click', () => $('exsetup').hidden = true);
+$('exsetup').addEventListener('click', e => {
+  if (e.target === $('exsetup')) { $('exsetup').hidden = true; return; }
+  const w = e.target.closest('[data-w]'); if (w) { w.setAttribute('aria-pressed', w.getAttribute('aria-pressed') !== 'true'); $('exmsg').textContent = ''; return; }
+  const v = e.target.closest('.seg [data-v]'); if (v) pressSeg(v.parentElement, v.dataset.v);
+});
+$('exgo').addEventListener('click', startExam);
+$('exdclose').addEventListener('click', () => $('exdone').hidden = true);
+$('exdone').addEventListener('click', e => { if (e.target === $('exdone')) $('exdone').hidden = true; });
+$('exreview').addEventListener('click', () => { $('exdone').hidden = true; openEx($('exreview').dataset.to); });
+$('exagain').addEventListener('click', () => { $('exdone').hidden = true; openSetup(); });
+document.addEventListener('click', e => { if (e.target.closest('[data-exfinish]')) finishExam(false); });
 
 /* ---------- boot ---------- */
 if (document.fonts) document.fonts.ready.then(() => { paint(); paintIn(); });
-try { const h = location.hash; if (h.startsWith('#s=')) { const d = dec(h.slice(3)); if (EX.some(e => e.id === d.i) && typeof d.c === 'string') incoming = d; } } catch (e) {}
+try { const h = location.hash; if (h.startsWith('#s=') && !inExam()) { const d = dec(h.slice(3)); if (EX.some(e => e.id === d.i) && typeof d.c === 'string') incoming = d; } } catch (e) {}
+if (st.exam && !st.exam.done) { if (Date.now() >= st.exam.start + st.exam.dur * 60000) finishExam(true); else enterExamUI(); }
 openEx(incoming ? incoming.i : st.cur);
 if (incoming) {
   $('shared').hidden = false; if (mq.matches) setTab('code');
